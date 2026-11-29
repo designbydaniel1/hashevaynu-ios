@@ -1,0 +1,16 @@
+{
+  "announcements": [
+    {
+      "id": "44e4c2715056",
+      "title": "PRE-CHANUKAH TOY DRIVE",
+      "body": "Monday, November 30th\n8:00 PM @ Hashevaynu",
+      "image": "https://images.squarespace-cdn.com/content/v1/5d6b53a89e0b8f0001645836/f634c805-629c-43ee-878c-26e45c7f5371/Toy1.jpeg",
+      "imageAspect": 0.75,
+      "link": null,
+      "date": "2026-11-30",
+      "showUntil": "2026-11-30"
+    }
+  ],
+  "source": "https://www.hashevaynu.org/push",
+  "updated": "2026-11-29T16:54:15Z"
+}
