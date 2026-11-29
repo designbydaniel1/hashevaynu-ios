@@ -61,6 +61,8 @@ jobs:
           shot series light -startTab series
           shot more light -startTab more
           shot saved light -startTab saved
+          shot map light -startTab daf -demoMap YES
+          shot speaker light -startTab series -demoSpeaker YES
           shot player light -demoPlayer YES
           shot search light -demoSearch YES
       - name: Keep the screenshots

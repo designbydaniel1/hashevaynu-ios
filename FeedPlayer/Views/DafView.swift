@@ -6,6 +6,7 @@ struct DafView: View {
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
+    @Environment(AppNavigation.self) private var nav
 
     private var masechtos: [Series] { playlists.playlists.filter { $0.category == "daf" } }
 
@@ -17,7 +18,7 @@ struct DafView: View {
                     if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
                         todayCard(today).padding(.horizontal).padding(.top, 14)
                     }
-                    SectionHeader(title: "Masechtos", note: "\(masechtos.count)")
+                    SectionHeader(title: "Daf map", note: "\(masechtos.count) masechtos")
                     ForEach(masechtos) { m in
                         NavigationLink(value: m) { masechtaRow(m) }.buttonStyle(.plain)
                         Divider().padding(.leading, 72)
@@ -26,7 +27,10 @@ struct DafView: View {
                 .padding(.bottom, 24)
             }
             .navigationTitle("Daf Yomi")
-            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
+            .navigationDestination(for: Series.self) { MasechtaMapView(series: $0) }
+            .navigationDestination(isPresented: Binding(get: { nav.demoMap && !masechtos.isEmpty }, set: { nav.demoMap = $0 })) {
+                if let m = masechtos.first { MasechtaMapView(series: m) }
+            }
             .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
@@ -57,15 +61,16 @@ struct DafView: View {
 
     private func masechtaRow(_ m: Series) -> some View {
         let learned = m.episodes.filter { library.progress(for: $0) == 1 }.count
+        let total = DafYomi.lastDaf(m.shortName.isEmpty ? m.name : m.shortName).map { $0 - 1 } ?? m.episodes.count
         return HStack(spacing: 12) {
             PlaylistTile(series: m, size: 48)
             VStack(alignment: .leading, spacing: 4) {
                 Text(m.shortName.isEmpty ? m.name : m.shortName).font(.headline)
                 if learned > 0 {
-                    ProgressView(value: Double(learned), total: Double(max(m.episodes.count, 1))).tint(Color.appBlue)
-                    Text("\(learned) of \(m.episodes.count) dafim").font(.caption).foregroundStyle(.secondary)
+                    ProgressView(value: Double(learned), total: Double(max(total, 1))).tint(Color.appBlue)
+                    Text("\(learned) of \(total) dafim").font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Text("\(m.episodes.count) dafim").font(.caption).foregroundStyle(.secondary)
+                    Text("\(total) dafim").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()

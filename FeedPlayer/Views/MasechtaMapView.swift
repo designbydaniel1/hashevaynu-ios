@@ -1,0 +1,195 @@
+import SwiftUI
+
+/// A masechta's daf map: every daf from 2 to the last, showing what you've
+/// learned, started, not yet listened to, and what hasn't been uploaded yet.
+struct MasechtaMapView: View {
+    let series: Series
+    @Environment(Library.self) private var library
+    @Environment(AudioPlayer.self) private var player
+    @State private var selected: Int?
+
+    private var name: String { series.shortName.isEmpty ? series.name : series.shortName }
+
+    /// Daf number -> shiur for that daf.
+    private var byDaf: [Int: Episode] {
+        var map: [Int: Episode] = [:]
+        for ep in series.episodes { if let d = DafYomi.daf(in: ep.title), map[d] == nil { map[d] = ep } }
+        return map
+    }
+
+    private var lastDaf: Int { DafYomi.lastDaf(name) ?? max(byDaf.keys.max() ?? 2, 2) }
+    /// The newest uploaded daf, outlined like "today".
+    private var latestDaf: Int? {
+        series.episodes.max { Shiurim.when($0) < Shiurim.when($1) }.flatMap { DafYomi.daf(in: $0.title) }
+    }
+
+    enum State { case learned, started(Double), notYet, coming }
+
+    private func state(_ d: Int) -> State {
+        guard let ep = byDaf[d] else { return .coming }
+        guard let p = library.progress(for: ep) else { return .notYet }
+        return p >= 1 ? .learned : .started(p)
+    }
+
+    var body: some View {
+        let dafim = Array(2...lastDaf)
+        let learned = dafim.filter { if case .learned = state($0) { return true }; return false }.count
+        let started = dafim.compactMap { d -> Int? in if case .started = state(d) { return d }; return nil }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header(learned: learned, total: dafim.count, started: started)
+                legend
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 7), spacing: 10) {
+                    ForEach(dafim, id: \.self) { d in
+                        Button { withAnimation(.snappy) { selected = selected == d ? nil : d } } label: { cell(d) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Daf \(d), \(label(state(d)))")
+                    }
+                }
+            }
+            .padding()
+            .padding(.bottom, selected == nil ? 0 : 150)
+        }
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+        .appBackground()
+        .safeAreaInset(edge: .bottom) {
+            if let d = selected { dafCard(d).transition(.move(edge: .bottom).combined(with: .opacity)) }
+        }
+    }
+
+    private func header(learned: Int, total: Int, started: [Int]) -> some View {
+        let pct = total > 0 ? Double(learned) / Double(total) : 0
+        return HStack(spacing: 18) {
+            ZStack {
+                Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 9)
+                Circle().trim(from: 0, to: pct).stroke(Color.appBlue, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(Int((pct * 100).rounded()))%").font(.title3.bold())
+            }
+            .frame(width: 92, height: 92)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).font(.largeTitle.bold())
+                Text("\(learned) of \(total) dafim learned").font(.headline)
+                if let first = started.first {
+                    Text("\(started.count) started · resume daf \(first)").font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 14) {
+            legendItem("Learned") { Circle().fill(Color.appBlueFill) }
+            legendItem("Started") { Circle().trim(from: 0, to: 0.5).fill(Color.appBlueFill).background(Circle().fill(Color.secondary.opacity(0.2))) }
+            legendItem("Not yet") { Circle().fill(Color.secondary.opacity(0.2)) }
+            legendItem("Coming") { Circle().strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2])) }
+        }
+        .font(.caption).foregroundStyle(.secondary)
+    }
+
+    private func legendItem<S: View>(_ text: String, @ViewBuilder _ swatch: () -> S) -> some View {
+        HStack(spacing: 5) { swatch().frame(width: 12, height: 12); Text(text) }
+    }
+
+    @ViewBuilder private func cell(_ d: Int) -> some View {
+        let st = state(d)
+        ZStack {
+            switch st {
+            case .learned:
+                Circle().fill(Color.appBlueFill)
+            case .started(let p):
+                Circle().fill(Color.secondary.opacity(0.15))
+                Circle().trim(from: 0, to: p).stroke(Color.appBlueFill, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90)).padding(2)
+            case .notYet:
+                Circle().fill(Color.secondary.opacity(0.15))
+            case .coming:
+                Circle().strokeBorder(Color.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
+            }
+            Text("\(d)").font(.subheadline.weight(.bold))
+                .foregroundStyle(isLearned(st) ? .white : (isComing(st) ? Color.secondary : .primary))
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .overlay {
+            if d == selected { Circle().stroke(Color.primary, lineWidth: 2.5).padding(-3) }
+            else if d == latestDaf { Circle().stroke(Color.appBlue, lineWidth: 2.5).padding(-3) }
+        }
+    }
+
+    private func isLearned(_ s: State) -> Bool { if case .learned = s { return true }; return false }
+    private func isComing(_ s: State) -> Bool { if case .coming = s { return true }; return false }
+
+    private func label(_ s: State) -> String {
+        switch s {
+        case .learned: return "learned"
+        case .started(let p): return "\(Int(p * 100))% listened"
+        case .notYet: return "not started yet"
+        case .coming: return "not uploaded yet"
+        }
+    }
+
+    /// The card for a tapped daf: play it, or mark it learned.
+    private func dafCard(_ d: Int) -> some View {
+        let ep = byDaf[d]
+        let st = state(d)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(name) \(d)a–\(d)b").font(.headline)
+                    Text(ep == nil ? "Coming soon" : label(st).capitalized(with: nil)).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button { withAnimation(.snappy) { selected = nil } } label: {
+                    Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 30, height: 30)
+                        .background(Color.secondary.opacity(0.15), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+            }
+            if let ep {
+                HStack(spacing: 10) {
+                    Button { player.play(ep) } label: {
+                        Label(isLearned(st) ? "Listen again" : "Play", systemImage: "play.fill")
+                            .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
+                            .background(Color.appBlueFill, in: Capsule()).foregroundStyle(.white)
+                    }
+                    Button { library.markFinished(ep, !isLearned(st)) } label: {
+                        Text(isLearned(st) ? "Mark not learned" : "Mark learned")
+                            .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
+                            .background(Color.secondary.opacity(0.15), in: Capsule()).foregroundStyle(.primary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(16)
+        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 22))
+        .shadow(color: .black.opacity(0.15), radius: 18, y: 6)
+        .padding(.horizontal, 12).padding(.bottom, 8)
+    }
+}
+
+/// Daf Yomi facts: how many dafim each masechta has, and the daf in a shiur title.
+enum DafYomi {
+    private static let last: [String: Int] = [
+        "brachos": 64, "berachos": 64, "shabbos": 157, "eiruvin": 105, "eruvin": 105, "pesachim": 121, "shekalim": 22,
+        "yoma": 88, "succah": 56, "sukkah": 56, "beitzah": 40, "roshhashana": 35, "roshhashanah": 35, "taanis": 31,
+        "megillah": 32, "moedkatan": 29, "chagigah": 27, "yevamos": 122, "kesubos": 112, "nedarim": 91, "nazir": 66,
+        "sota": 49, "sotah": 49, "gittin": 90, "kiddushin": 82, "babakamma": 119, "bavakamma": 119,
+        "babametziah": 119, "bavametzia": 119, "babametzia": 119, "bavabasra": 176, "babasra": 176, "sanhedrin": 113,
+        "makkos": 24, "shavuos": 49, "shevuos": 49, "avodahzara": 76, "avodahzarah": 76, "horayos": 14,
+        "zevachim": 120, "menachos": 110, "chullin": 142, "bechoros": 61, "eirachin": 34, "arachin": 34,
+        "temurah": 34, "kerisus": 28, "kereisos": 28, "meilah": 22, "niddah": 73
+    ]
+
+    static func lastDaf(_ masechta: String) -> Int? {
+        last[masechta.lowercased().filter(\.isLetter)]
+    }
+
+    /// "Eirachin 12a-12b (Daf Yomi)" -> 12
+    static func daf(in title: String) -> Int? {
+        guard let r = title.range(of: #"\b(\d{1,3})[ab]?\b"#, options: .regularExpression) else { return nil }
+        return Int(title[r].filter(\.isNumber))
+    }
+}

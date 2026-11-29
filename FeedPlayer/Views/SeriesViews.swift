@@ -3,6 +3,7 @@ import SwiftUI
 struct SeriesListView: View {
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(AppNavigation.self) private var nav
 
     var body: some View {
         NavigationStack {
@@ -25,6 +26,7 @@ struct SeriesListView: View {
             .navigationTitle("Series")
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
             .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0) }
+            .navigationDestination(isPresented: Binding(get: { nav.demoSpeaker }, set: { nav.demoSpeaker = $0 })) { SpeakerView(speaker: .avi) }
             .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
@@ -98,24 +100,35 @@ private struct SectionRow: View {
 private struct SpeakersRow: View {
     let playlists: [Series]
 
+    private func topics(_ sp: Speaker) -> String {
+        switch sp.id {
+        case "avi": return "Daf Yomi, Semicha, Halacha"
+        case "yehuda": return "Founding Director"
+        default: return "moonLight of Emuna, Chassidus"
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("By speaker").font(.title3.bold()).padding(.horizontal)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 18) {
-                    ForEach(Speaker.all) { sp in
-                        NavigationLink { SpeakerView(speaker: sp) } label: {
-                            VStack(spacing: 8) {
-                                AsyncImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
-                                    .frame(width: 88, height: 88)
-                                    .clipShape(Circle())
-                                Text(sp.name).font(.caption.weight(.semibold)).multilineTextAlignment(.center).frame(width: 96)
-                            }
+        VStack(alignment: .leading, spacing: 0) {
+            Text("By speaker").font(.title3.bold()).padding(.horizontal).padding(.bottom, 6)
+            ForEach(Speaker.all) { sp in
+                NavigationLink { SpeakerView(speaker: sp) } label: {
+                    HStack(spacing: 12) {
+                        AsyncImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
+                            .frame(width: 44, height: 44)
+                            .clipShape(Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(sp.name).font(.body.weight(.semibold))
+                            Text(topics(sp)).font(.caption).foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
                     }
+                    .padding(.horizontal).padding(.vertical, 10)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal)
+                .buttonStyle(.plain)
+                Divider().padding(.leading, 72)
             }
         }
     }
