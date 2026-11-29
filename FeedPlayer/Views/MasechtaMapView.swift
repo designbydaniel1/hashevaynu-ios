@@ -23,9 +23,9 @@ struct MasechtaMapView: View {
         series.episodes.max { Shiurim.when($0) < Shiurim.when($1) }.flatMap { DafYomi.daf(in: $0.title) }
     }
 
-    enum State { case learned, started(Double), notYet, coming }
+    enum DafState { case learned, started(Double), notYet, coming }
 
-    private func state(_ d: Int) -> State {
+    private func state(_ d: Int) -> DafState {
         guard let ep = byDaf[d] else { return .coming }
         guard let p = library.progress(for: ep) else { return .notYet }
         return p >= 1 ? .learned : .started(p)
@@ -117,10 +117,10 @@ struct MasechtaMapView: View {
         }
     }
 
-    private func isLearned(_ s: State) -> Bool { if case .learned = s { return true }; return false }
-    private func isComing(_ s: State) -> Bool { if case .coming = s { return true }; return false }
+    private func isLearned(_ s: DafState) -> Bool { if case .learned = s { return true }; return false }
+    private func isComing(_ s: DafState) -> Bool { if case .coming = s { return true }; return false }
 
-    private func label(_ s: State) -> String {
+    private func label(_ s: DafState) -> String {
         switch s {
         case .learned: return "learned"
         case .started(let p): return "\(Int(p * 100))% listened"
