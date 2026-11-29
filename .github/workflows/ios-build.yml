@@ -7,6 +7,9 @@ on:
     paths: ["FeedPlayer/**", "project.yml", ".github/workflows/ios-build.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ios-build-${{ github.ref }}
   cancel-in-progress: true
@@ -56,6 +59,16 @@ jobs:
         with:
           name: screenshots
           path: shots/
+      - name: Save the screenshots to the simulator-shots branch
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b simulator-shots
+          git config user.name "hashevaynu-build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Simulator screenshots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" simulator-shots
       - name: Show errors
         if: failure()
         run: |
