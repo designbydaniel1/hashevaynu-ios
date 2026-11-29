@@ -192,6 +192,7 @@ private struct LinkList: View {
             }
         }
         .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 16))
+        .tint(.primary)
     }
 
     private func detail(_ url: URL) -> String {
@@ -213,5 +214,6 @@ private struct FlowButtons: View {
                 }
             }
         }
+        .tint(.primary)
     }
 }
