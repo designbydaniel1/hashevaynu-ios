@@ -27,7 +27,7 @@ struct AnnouncementTile: View {
                     Button(cta.label) { AnnouncementDetailView.run(cta, nav: nav) }
                         .font(.subheadline.weight(.bold))
                         .padding(.horizontal, 16).frame(height: 34)
-                        .background(Color.appBlue, in: Capsule())
+                        .background(Color.appBlueFill, in: Capsule())
                         .foregroundStyle(.white)
                         .buttonStyle(.plain)
                         .padding(.top, 6)

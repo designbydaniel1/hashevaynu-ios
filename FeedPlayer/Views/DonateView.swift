@@ -46,7 +46,7 @@ struct DonateView: View {
                     HStack(spacing: 10) {
                         Link(destination: Links.phone) {
                             Text("Call Rabbi Zak").font(.headline).frame(maxWidth: .infinity).frame(height: 46)
-                                .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
+                                .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
                         }
                         Link(destination: URL(string: "mailto:\(Links.zelleEmail)?subject=Sponsor%20a%20shiur")!) { secondaryLabel("Email us") }
                     }
@@ -71,7 +71,7 @@ struct DonateView: View {
     private func primary(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.headline).frame(maxWidth: .infinity).frame(height: 46)
-                .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
+                .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
         }
         .buttonStyle(.plain)
     }

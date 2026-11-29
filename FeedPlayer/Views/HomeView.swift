@@ -117,7 +117,7 @@ struct SectionHeader: View {
             Spacer()
             if let note { Text(note).font(.subheadline).foregroundStyle(.secondary) }
             if let action, let onAction {
-                Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
+                Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlueFill)
             }
         }
         .padding(.horizontal)
@@ -156,14 +156,14 @@ struct LatestShiurCard: View {
                         .font(.headline)
                         .padding(.horizontal, 16).frame(height: 40)
                         .background(.white, in: Capsule())
-                        .foregroundStyle(Color.appBlue)
+                        .foregroundStyle(Color.appBlueFill)
                 }
                 .buttonStyle(.plain)
             }
         }
         .foregroundStyle(.white)
         .padding(18)
-        .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 18))
+        .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
@@ -183,7 +183,7 @@ struct ContinueCard: View {
             Button { player.play(episode) } label: {
                 Image(systemName: "play.fill").font(.callout)
                     .frame(width: 40, height: 40)
-                    .background(Color.appBlue, in: Circle())
+                    .background(Color.appBlueFill, in: Circle())
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)

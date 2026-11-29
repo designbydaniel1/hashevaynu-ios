@@ -45,14 +45,14 @@ struct DafView: View {
             Button { playing ? player.pause() : player.play(ep) } label: {
                 Label(playing ? "Pause" : "Play today’s daf", systemImage: playing ? "pause.fill" : "play.fill")
                     .font(.headline).padding(.horizontal, 16).frame(height: 40)
-                    .background(.white, in: Capsule()).foregroundStyle(Color.appBlue)
+                    .background(.white, in: Capsule()).foregroundStyle(Color.appBlueFill)
             }
             .buttonStyle(.plain)
         }
         .foregroundStyle(.white)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 22))
+        .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 22))
     }
 
     private func masechtaRow(_ m: Series) -> some View {

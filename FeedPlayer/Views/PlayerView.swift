@@ -48,7 +48,7 @@ struct PlayerView: View {
                         SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: 30))
                             .frame(width: 80, height: 80)
-                            .background(Color.appBlue, in: Circle())
+                            .background(Color.appBlueFill, in: Circle())
                             .foregroundStyle(.white)
                             .shadow(color: Color.appBlue.opacity(0.3), radius: 12, y: 6)
                     }

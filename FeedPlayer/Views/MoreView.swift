@@ -17,7 +17,8 @@ struct MoreView: View {
                         AnnouncementTile(announcement: a)
                             .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     }
-                    NavigationLink(value: AppNavigation.MoreRoute.donate) { supportTile }
+                    Button { nav.morePath.append(.donate) } label: { supportTile }
+                        .buttonStyle(.plain)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
                 .listRowSeparator(.hidden)
@@ -78,6 +79,8 @@ struct MoreView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            // Rows read as plain text, not blue links.
+            .tint(.primary)
             .navigationTitle("More")
             .navigationDestination(for: AppNavigation.MoreRoute.self) { route in
                 switch route { case .donate: DonateView() }
@@ -102,7 +105,7 @@ struct MoreView: View {
         }
         .foregroundStyle(.white)
         .padding(16)
-        .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 18))
+        .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func row(_ title: String, _ detail: String? = nil, url: URL) -> some View {
