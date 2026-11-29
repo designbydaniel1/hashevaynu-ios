@@ -57,10 +57,12 @@ struct RootView: View {
             if d.bool(forKey: "demoSeed") {
                 try? await Task.sleep(for: .seconds(3))
                 let recent = Shiurim.recent(feed: feed, playlists: playlists)
-                for ep in recent.prefix(2) where !library.isSaved(ep) { library.toggleSaved(ep) }
-                for ep in recent.dropFirst(2).prefix(2) { library.setPosition((ep.duration ?? 1200) * 0.4, for: ep) }
+                let notDaf = recent.filter { !$0.title.localizedCaseInsensitiveContains("daf yomi") }
+                for ep in notDaf.prefix(2) where !library.isSaved(ep) { library.toggleSaved(ep) }
+                for ep in notDaf.dropFirst(2).prefix(3) { library.setPosition((ep.duration ?? 1200) * 0.4, for: ep) }
                 if let daf = playlists.playlists.first(where: { $0.category == "daf" }) {
-                    for ep in daf.episodes.suffix(6) { library.markFinished(ep) }
+                    // Earlier dafim learned, the newest one left for today.
+                    for ep in daf.episodes.dropFirst(2).prefix(6) { library.markFinished(ep) }
                 }
             }
             if d.bool(forKey: "demoMap") { try? await Task.sleep(for: .seconds(3)); nav.demoMap = true }
