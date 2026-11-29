@@ -117,7 +117,7 @@ struct SectionHeader: View {
             Spacer()
             if let note { Text(note).font(.subheadline).foregroundStyle(.secondary) }
             if let action, let onAction {
-                Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlueFill)
+                Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
             }
         }
         .padding(.horizontal)
