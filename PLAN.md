@@ -18,7 +18,9 @@ The design lives in the claude.ai design canvas, and the working preview is the
   Mini player shows the shiur title only.
 - Search: All / Shiurim / Playlists.
 - More: announcement tile (no X), Support Hashevaynu tile opening the Donate page,
-  settings, WhatsApp groups, contact, follow.
+  WhatsApp groups, Contact, Follow (plain rows, no icons). Settings hidden until Day 2.
+  Contact has Directions (144-49 72nd Drive, Flushing): a menu to open Apple Maps or Google Maps
+  (Google only if installed).
 - Donate page: Zelle (copy email), PayPal, Send a check (payable to Hashevaynu, copy address),
   Sponsor a shiur (Call Rabbi Zak / Email us), tax-deductible note in the footer.
 - Look: off-white `#F8F6F1` background, brand blue `#0062E4` (dark mode `#5FA3FF`).
