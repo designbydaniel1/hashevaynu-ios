@@ -9,6 +9,7 @@ struct FeedPlayerApp: App {
     @State private var toasts = ToastCenter()
     @State private var playlists = PlaylistStore()
     @State private var announcements = AnnouncementStore()
+    @State private var downloads = DownloadStore()
 
     private let notificationDelegate = NotificationDelegate()
 
@@ -29,6 +30,7 @@ struct FeedPlayerApp: App {
                 .environment(toasts)
                 .environment(playlists)
                 .environment(announcements)
+                .environment(downloads)
         }
     }
 }

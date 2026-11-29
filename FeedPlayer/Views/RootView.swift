@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AnnouncementStore.self) private var announcements
     @Environment(AudioPlayer.self) private var player
+    @Environment(Library.self) private var library
     @State private var nav = AppNavigation()
     /// "system", "light" or "dark", set by the Dark mode switch on the More tab.
     @AppStorage("theme") private var theme = "system"
@@ -52,6 +53,16 @@ struct RootView: View {
             default: break
             }
             if d.bool(forKey: "demoSearch") { nav.showSearch = true }
+            // Screenshot mode: a little listening history so Continue listening, Saved and the map have content.
+            if d.bool(forKey: "demoSeed") {
+                try? await Task.sleep(for: .seconds(3))
+                let recent = Shiurim.recent(feed: feed, playlists: playlists)
+                for ep in recent.prefix(2) where !library.isSaved(ep) { library.toggleSaved(ep) }
+                for ep in recent.dropFirst(2).prefix(2) { library.setPosition((ep.duration ?? 1200) * 0.4, for: ep) }
+                if let daf = playlists.playlists.first(where: { $0.category == "daf" }) {
+                    for ep in daf.episodes.suffix(6) { library.markFinished(ep) }
+                }
+            }
             if d.bool(forKey: "demoMap") { try? await Task.sleep(for: .seconds(3)); nav.demoMap = true }
             if d.bool(forKey: "demoSpeaker") { try? await Task.sleep(for: .seconds(3)); nav.demoSpeaker = true }
             if d.bool(forKey: "demoPlayer") {

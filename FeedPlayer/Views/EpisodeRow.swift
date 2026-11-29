@@ -4,6 +4,7 @@ struct EpisodeRow: View {
     let episode: Episode
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
+    @Environment(DownloadStore.self) private var downloads
 
     private var isCurrent: Bool { player.current?.id == episode.id }
 
@@ -42,7 +43,7 @@ struct EpisodeRow: View {
                     .font(.headline)
                     .foregroundStyle(isCurrent ? Color.appBlue : .primary)
                     .lineLimit(2)
-                Text(Shiurim.meta(episode))
+                Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
                 .font(.caption).foregroundStyle(.secondary)
                 progressBar
                     .motion(Motion.check, value: library.progress(for: episode) == 1)

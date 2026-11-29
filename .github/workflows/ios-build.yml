@@ -55,6 +55,7 @@ jobs:
             xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
             sleep 14
             xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"; }
+          shot seeded light -demoSeed YES
           shot home light
           shot home dark
           shot daf light -startTab daf

@@ -97,10 +97,7 @@ struct PlayerView: View {
             } else {
                 ActionTile { Image(systemName: "square.and.arrow.up") }.opacity(0.4)
             }
-            Button { toasts.show("Downloads are coming soon", symbol: "arrow.down.circle") } label: {
-                ActionTile { Image(systemName: "arrow.down.to.line") }
-            }
-            .accessibilityLabel("Download")
+            DownloadButton(episode: ep)
             Button {
                 library.toggleSaved(ep)
                 let saved = library.isSaved(ep)
@@ -143,5 +140,63 @@ private struct ActionTile<Label: View>: View {
             .frame(maxWidth: .infinity).frame(height: 52)
             .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
             .contentShape(RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// Download for offline listening: tap to download, tap again to cancel or remove.
+private struct DownloadButton: View {
+    let episode: Episode
+    @Environment(DownloadStore.self) private var downloads
+    @Environment(ToastCenter.self) private var toasts
+    @State private var confirmRemove = false
+
+    var body: some View {
+        let status = downloads.status(episode)
+        Button {
+            switch status {
+            case .none, .failed: downloads.start(episode)
+            case .downloading: downloads.cancel(episode)
+            case .downloaded: confirmRemove = true
+            }
+        } label: {
+            ActionTile {
+                switch status {
+                case .downloading(let p):
+                    ZStack {
+                        Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 3)
+                        Circle().trim(from: 0, to: max(p, 0.03)).stroke(Color.appBlue, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Image(systemName: "stop.fill").font(.system(size: 8)).foregroundStyle(Color.appBlue)
+                    }
+                    .frame(width: 24, height: 24)
+                case .downloaded:
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.appBlue)
+                case .failed:
+                    Image(systemName: "exclamationmark.arrow.circlepath").foregroundStyle(.orange)
+                case .none:
+                    Image(systemName: "arrow.down.to.line")
+                }
+            }
+        }
+        .accessibilityLabel(label(status))
+        .confirmationDialog("Remove this download?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Remove download", role: .destructive) {
+                downloads.remove(episode)
+                toasts.show("Download removed", symbol: "trash")
+            }
+        } message: { Text("You can download it again any time.") }
+        .onChange(of: status) { old, new in
+            if case .downloading = old, new == .downloaded { toasts.show("Downloaded · plays offline", symbol: "checkmark.circle.fill") }
+            if new == .failed { toasts.show("Download didn’t finish. Tap to try again.", symbol: "exclamationmark.triangle") }
+        }
+    }
+
+    private func label(_ s: DownloadStore.Status) -> String {
+        switch s {
+        case .none: return "Download"
+        case .downloading(let p): return "Downloading, \(Int(p * 100)) percent. Tap to cancel"
+        case .downloaded: return "Downloaded. Tap to remove"
+        case .failed: return "Download failed. Tap to try again"
+        }
     }
 }

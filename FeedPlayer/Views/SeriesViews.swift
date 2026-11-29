@@ -202,24 +202,53 @@ struct PlaylistTile: View {
     }
 }
 
+/// A playlist page: cover, name and count, Play latest, then its shiurim.
 struct SeriesDetailView: View {
     let series: Series
+    @Environment(AudioPlayer.self) private var player
     @State private var oldestFirst = false
 
     var body: some View {
         let eps = oldestFirst ? Array(series.episodes.reversed()) : series.episodes
-        List(eps) { EpisodeRow(episode: $0).listRowBackground(Color.clear) }
-            .listStyle(.plain)
-            .appBackground()
-            .navigationTitle(series.shortName.isEmpty ? series.name : series.shortName)
-            .toolbar {
-                Menu {
-                    Picker("Order", selection: $oldestFirst) {
-                        Text("Newest first").tag(false)
-                        Text("Oldest first").tag(true)
+        List {
+            HStack(alignment: .top, spacing: 16) {
+                PlaylistTile(series: series, size: 120)
+                    .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(series.name).font(.title3.bold()).lineLimit(3)
+                    Text(series.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    if let first = eps.first {
+                        Button { player.play(first) } label: {
+                            Label(oldestFirst ? "Play from the start" : "Play latest", systemImage: "play.fill")
+                                .font(.subheadline.weight(.bold))
+                                .padding(.horizontal, 14).frame(height: 36)
+                                .background(Color.appBlueFill, in: Capsule())
+                                .foregroundStyle(.white)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
                     }
-                } label: { Image(systemName: "arrow.up.arrow.down") }
+                }
             }
+            .padding(.vertical, 8)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+
+            ForEach(eps) { EpisodeRow(episode: $0).listRowBackground(Color.clear) }
+        }
+        .listStyle(.plain)
+        .appBackground()
+        .navigationTitle(series.shortName.isEmpty ? series.name : series.shortName)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Menu {
+                Picker("Order", selection: $oldestFirst) {
+                    Text("Newest first").tag(false)
+                    Text("Oldest first").tag(true)
+                }
+            } label: { Image(systemName: "arrow.up.arrow.down") }
+            .accessibilityLabel("Order")
+        }
     }
 }
 

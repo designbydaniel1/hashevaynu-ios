@@ -56,7 +56,8 @@ final class AudioPlayer {
         duration = episode.duration ?? 0
         artwork = nil
 
-        let item = AVPlayerItem(url: episode.audioURL)
+        // Play the downloaded copy when there is one, so it works offline.
+        let item = AVPlayerItem(url: DownloadStore.localURL(for: episode) ?? episode.audioURL)
         player.replaceCurrentItem(with: item)
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(
