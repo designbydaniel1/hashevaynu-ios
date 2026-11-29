@@ -35,7 +35,8 @@ jobs:
             -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
       - name: Show errors
         if: failure()
-        run: grep -E "error:|warning: .*deprecated" build.log | sort -u | head -80 || true
+        run: |
+          grep -E "error:" build.log | sort -u | head -80 || true
       - name: Keep the build log
         if: always()
         uses: actions/upload-artifact@v4
