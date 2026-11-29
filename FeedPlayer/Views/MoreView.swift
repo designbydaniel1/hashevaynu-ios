@@ -1,121 +1,119 @@
 import SwiftUI
 import UIKit
-import UserNotifications
 
 struct MoreView: View {
-    @State private var copiedZelle = false
-    @State private var notify = NewShiurNotifier.enabled
-    @State private var notificationsBlocked = false
-    @Environment(ToastCenter.self) private var toasts
+    @Environment(AnnouncementStore.self) private var announcements
+    @Environment(AppNavigation.self) private var nav
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("theme") private var theme = "system"
+    @State private var directionsChoice = false
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.morePath) {
             List {
                 Section {
-                    Toggle(isOn: $notify) {
-                        HStack(spacing: 14) {
-                            Image(systemName: "bell.badge.fill")
-                                .foregroundStyle(.white)
-                                .frame(width: 30, height: 30)
-                                .background(Color.red, in: RoundedRectangle(cornerRadius: 7))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("New shiur alerts")
-                                Text("Once a day, when new shiurim are up").font(.caption).foregroundStyle(.secondary)
+                    ForEach(announcements.live) { a in
+                        AnnouncementTile(announcement: a)
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    }
+                    NavigationLink(value: AppNavigation.MoreRoute.donate) { supportTile }
+                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
+                .listRowSeparator(.hidden)
+                .listSectionSpacing(12)
+
+                Section("WhatsApp groups") {
+                    row("Announcements & Schedule", "Hashevaynu news and times", url: Links.announcementsWhatsApp)
+                    row("Daf Yomi", url: Links.dafWhatsApp)
+                    row("Mishnah Berurah Yomi", url: Links.mishnahBerurahWhatsApp)
+                }
+                Section("Contact") {
+                    row("Call", Links.phoneDisplay, url: Links.phone)
+                    row("Email", Links.zelleEmail, url: Links.email)
+                    row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
+                    row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
+                    Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
+                        .confirmationDialog("Directions to Hashevaynu", isPresented: $directionsChoice) {
+                            Button("Apple Maps") { UIApplication.shared.open(appleMaps) }
+                            if UIApplication.shared.canOpenURL(googleMapsApp) {
+                                Button("Google Maps") { UIApplication.shared.open(googleMapsApp) }
                             }
                         }
-                    }
-                    if notify && notificationsBlocked {
-                        Button("Allow notifications in iPhone Settings") {
-                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                Section("Appearance") {
+                    Toggle("Dark mode", isOn: Binding(
+                        get: { theme == "dark" || (theme == "system" && colorScheme == .dark) },
+                        set: { theme = $0 ? "dark" : "light" }))
+                        .tint(.green)
+                }
+                Section("Follow") {
+                    row("SoundCloud", url: Links.soundcloud)
+                    row("Spotify", url: Links.spotify)
+                    row("Apple Podcasts", url: Links.applePodcasts)
+                    row("Instagram", url: Links.instagram)
+                    row("YouTube", url: Links.youtube)
+                }
+                Section {
+                    Link(destination: URL(string: "mailto:designbydaniel@gmail.com?subject=Hashevaynu%20iOS%20app")!) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "text.bubble").font(.title3).foregroundStyle(Color.appBlue)
+                                .frame(width: 40, height: 40)
+                                .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Send us feedback").font(.headline).foregroundStyle(.primary)
+                                Text("Ideas, bugs or requests").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
                         }
                     }
-                } header: { Text("Notifications") } footer: {
-                    Text("At most one notification a day, only when something new was uploaded. Never on Shabbos.")
-                }
-                .onChange(of: notify) { _, on in
-                    NewShiurNotifier.enabled = on
-                    if on { Task { notificationsBlocked = !(await NewShiurNotifier.requestPermission()) } }
-                }
-                .task {
-                    let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-                    notificationsBlocked = status == .denied
-                }
-
-                Section {
-                    LinkRow("Announcements & Schedule", detail: "Join the Hashevaynu WhatsApp group",
-                            symbol: "megaphone.fill", url: Links.announcementsWhatsApp)
-                    LinkRow("Daf Yomi WhatsApp", symbol: "book.pages.fill", url: Links.dafWhatsApp)
-                    LinkRow("Mishnah Berurah Yomi WhatsApp", symbol: "calendar", url: Links.mishnahBerurahWhatsApp)
-                } header: { Text("Announcements") } footer: {
-                    Text("Schedules, events, shiurim and news are posted in the WhatsApp group.")
-                }
-
-                Section("Donate") {
-                    LinkRow("Make a Donation", detail: "Opens hashevaynu.org", symbol: "heart.fill", url: Links.donate)
-                    LinkRow("Donate with PayPal", symbol: "creditcard.fill", url: Links.paypal)
-                    Button {
-                        UIPasteboard.general.string = Links.zelleEmail
-                        copiedZelle = true
-                        toasts.show("Zelle email copied", symbol: "doc.on.doc.fill")
-                    } label: {
-                        RowLabel(title: "Donate with Zelle",
-                                 detail: copiedZelle ? "Email copied" : "Tap to copy \(Links.zelleEmail)",
-                                 symbol: "dollarsign.circle.fill")
-                    }
-                    LinkRow("Sponsor the Daf", detail: "$36/week or $100/month", symbol: "star.fill", url: Links.donate)
-                    LinkRow("Dedication Opportunities", symbol: "building.columns.fill", url: Links.dedications)
-                }
-
-                Section("Contact") {
-                    LinkRow("Call", detail: Links.phoneDisplay, symbol: "phone.fill", url: Links.phone)
-                    LinkRow("Email", detail: Links.zelleEmail, symbol: "envelope.fill", url: Links.email)
-                    LinkRow("Ask the Rabbi", symbol: "questionmark.bubble.fill", url: Links.ask)
-                    LinkRow("Directions", detail: Links.address, symbol: "map.fill", url: Links.maps)
-                    LinkRow("Simcha Hall Rentals", detail: Links.hallPhoneDisplay, symbol: "party.popper.fill", url: Links.hallPhone)
-                }
-
-                Section("Follow") {
-                    LinkRow("YouTube", symbol: "play.rectangle.fill", url: Links.youtube)
-                    LinkRow("Instagram", symbol: "camera.fill", url: Links.instagram)
-                    LinkRow("SoundCloud", symbol: "cloud.fill", url: Links.soundcloud)
-                    LinkRow("Spotify", symbol: "headphones", url: Links.spotify)
-                    LinkRow("Apple Podcasts", symbol: "mic.fill", url: Links.applePodcasts)
-                }
-
-                Section {
-                    LinkRow("About Hashevaynu", symbol: "info.circle.fill", url: Links.about)
-                    LinkRow("Website", detail: "hashevaynu.org", symbol: "globe", url: Links.website)
                 } footer: {
-                    Text("Hashevaynu is a 501(c)(3) non-profit. Tax ID 11-3295965.")
+                    VStack(spacing: 4) {
+                        Text("Hashevaynu for iPhone · Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                        Link("App design by Daniel", destination: URL(string: "https://designbydaniel.com")!).underline()
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity).padding(.top, 14)
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("More")
+            .navigationDestination(for: AppNavigation.MoreRoute.self) { route in
+                switch route { case .donate: DonateView() }
+            }
             .withMiniPlayer()
         }
     }
-}
 
-private struct LinkRow: View {
-    let title: String, detail: String?, symbol: String, url: URL
-    init(_ title: String, detail: String? = nil, symbol: String, url: URL) {
-        self.title = title; self.detail = detail; self.symbol = symbol; self.url = url
-    }
-    var body: some View {
-        Link(destination: url) { RowLabel(title: title, detail: detail, symbol: symbol) }
-    }
-}
+    private var appleMaps: URL { URL(string: "https://maps.apple.com/?daddr=Hashevaynu,+144-49+72nd+Drive,+Flushing,+NY+11367")! }
+    private var googleMapsApp: URL { URL(string: "comgooglemaps://?daddr=144-49+72nd+Drive,+Flushing,+NY+11367")! }
 
-private struct RowLabel: View {
-    let title: String, detail: String?, symbol: String
-    var body: some View {
+    private var supportTile: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 7))
+            Image(systemName: "heart.fill").font(.title3)
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.18), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Support Hashevaynu").font(.headline)
+                Text("Partner with us in spreading Torah").font(.subheadline).opacity(0.88)
+            }
+            Spacer()
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 18))
+    }
+
+    private func row(_ title: String, _ detail: String? = nil, url: URL) -> some View {
+        Link(destination: url) { rowLabel(title, detail) }
+    }
+
+    private func rowLabel(_ title: String, _ detail: String?) -> some View {
+        HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.primary)
-                if let detail { SwapText(detail).font(.caption).foregroundStyle(.secondary) }
+                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()
             Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)

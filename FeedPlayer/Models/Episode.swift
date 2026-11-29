@@ -14,6 +14,8 @@ struct Episode: Identifiable, Hashable, Codable {
     /// Designed-tile text and colour (hex) for shiurim whose playlist has no artwork.
     var badge: String? = nil
     var tint: String? = nil
+    /// Exact upload time from the playlist sync, to order same-day uploads.
+    var uploaded: Date? = nil
 }
 
 struct Podcast: Codable {

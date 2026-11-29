@@ -52,7 +52,7 @@ final class PlaylistStore {
         let tracks: [Track]
     }
     private struct Track: Decodable {
-        let id: String, title: String, link: URL?, date: String?, duration: Double?, audio: URL?, artwork: URL?
+        let id: String, title: String, link: URL?, date: String?, uploaded: String?, duration: Double?, audio: URL?, artwork: URL?
     }
 
     private static let dateFormat: DateFormatter = {
@@ -75,7 +75,8 @@ final class PlaylistStore {
                     pubDate: t.date.flatMap(dateFormat.date(from:)),
                     duration: t.duration, audioURL: audio,
                     imageURL: t.artwork ?? p.artwork, link: t.link,
-                    badge: p.badge, tint: p.color)
+                    badge: p.badge, tint: p.color,
+                    uploaded: t.uploaded.flatMap { ISO8601DateFormatter().date(from: $0) })
             }
             guard !episodes.isEmpty else { return nil }
             let count = p.trackCount ?? episodes.count

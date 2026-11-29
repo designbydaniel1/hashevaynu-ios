@@ -46,13 +46,23 @@ jobs:
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/FeedPlayer.app" -maxdepth 6 | head -1)
           xcrun simctl install "$DEV" "$APP"
           mkdir -p shots
-          for mode in light dark; do
+          # Allow notifications up front so the permission prompt doesn't cover the screenshots.
+          xcrun simctl privacy "$DEV" grant notifications org.hashevaynu.app || true
+          xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
+          shot() { name=$1; mode=$2; shift 2
             xcrun simctl ui "$DEV" appearance $mode
             xcrun simctl terminate "$DEV" org.hashevaynu.app || true
-            xcrun simctl launch "$DEV" org.hashevaynu.app
-            sleep 12
-            xcrun simctl io "$DEV" screenshot "shots/home-$mode.png"
-          done
+            xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
+            sleep 14
+            xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"; }
+          shot home light
+          shot home dark
+          shot daf light -startTab daf
+          shot series light -startTab series
+          shot more light -startTab more
+          shot saved light -startTab saved
+          shot player light -demoPlayer YES
+          shot search light -demoSearch YES
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4

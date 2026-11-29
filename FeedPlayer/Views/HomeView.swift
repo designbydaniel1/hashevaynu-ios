@@ -1,0 +1,196 @@
+import SwiftUI
+
+/// The Shiurim tab: announcement, the newest shiur, continue listening,
+/// playlists and the last 30 days of shiurim.
+struct HomeView: View {
+    @Environment(FeedStore.self) private var feed
+    @Environment(PlaylistStore.self) private var playlists
+    @Environment(AnnouncementStore.self) private var announcements
+    @Environment(Library.self) private var library
+    @Environment(AppNavigation.self) private var nav
+
+    var body: some View {
+        let recent = Shiurim.recent(feed: feed, playlists: playlists)
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    subtitle
+                    ForEach(announcements.forHome) { a in
+                        AnnouncementTile(announcement: a, dismissible: true).padding(.horizontal).padding(.top, 14)
+                    }
+                    if let latest = recent.first {
+                        LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
+                    }
+                    continueListening(recent)
+                    playlistRow
+                    latestList(recent)
+                }
+                .padding(.bottom, 24)
+            }
+            .navigationTitle("Hashevaynu")
+            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
+            .refreshable {
+                async let a: Void = feed.refresh()
+                async let b: Void = playlists.refresh()
+                async let c: Void = announcements.refresh()
+                _ = await (a, b, c)
+            }
+            .overlay {
+                if recent.isEmpty && feed.isLoading { ProgressView() }
+            }
+            .withMiniPlayer()
+        }
+    }
+
+    private var subtitle: some View {
+        let total = playlists.playlists.reduce(0) { $0 + $1.episodes.count }
+        return Text(playlists.playlists.isEmpty ? "Shiurim from Hashevaynu"
+                    : "\(playlists.playlists.count) playlists · \(total.formatted()) shiurim")
+            .font(.subheadline).foregroundStyle(.secondary)
+            .padding(.horizontal)
+    }
+
+    @ViewBuilder private func continueListening(_ recent: [Episode]) -> some View {
+        let started = Shiurim.all(feed: feed, playlists: playlists)
+            .filter { (library.progress(for: $0) ?? 0) > 0 && (library.progress(for: $0) ?? 0) < 1 }
+            .prefix(6)
+        if !started.isEmpty {
+            SectionHeader(title: "Continue listening")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(started)) { ContinueCard(episode: $0) }
+                }
+                .padding(.horizontal)
+            }
+        }
+    }
+
+    @ViewBuilder private var playlistRow: some View {
+        let items = Array(playlists.playlists.sorted { $0.created > $1.created }.prefix(10))
+        if !items.isEmpty {
+            SectionHeader(title: "Playlists", action: "See all \(playlists.playlists.count)") { nav.tab = .series }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(items) { s in
+                        NavigationLink(value: s) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                PlaylistTile(series: s, size: 132)
+                                Text(s.shortName.isEmpty ? s.name : s.shortName)
+                                    .font(.subheadline.weight(.semibold)).lineLimit(2)
+                                Text(s.subtitle).font(.caption).foregroundStyle(.secondary)
+                            }
+                            .frame(width: 132, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal)
+            }
+        }
+    }
+
+    @ViewBuilder private func latestList(_ recent: [Episode]) -> some View {
+        if !recent.isEmpty {
+            SectionHeader(title: "Latest shiurim", note: "Last 30 days")
+            ForEach(recent) { ep in
+                EpisodeRow(episode: ep).padding(.horizontal)
+                Divider().padding(.leading, 84)
+            }
+        }
+    }
+}
+
+/// "Continue listening", "Playlists  See all"
+struct SectionHeader: View {
+    let title: String
+    var note: String? = nil
+    var action: String? = nil
+    var onAction: (() -> Void)? = nil
+
+    init(title: String, note: String? = nil, action: String? = nil, onAction: (() -> Void)? = nil) {
+        self.title = title; self.note = note; self.action = action; self.onAction = onAction
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.title3.bold())
+            Spacer()
+            if let note { Text(note).font(.subheadline).foregroundStyle(.secondary) }
+            if let action, let onAction {
+                Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 26)
+        .padding(.bottom, 10)
+    }
+}
+
+/// The newest upload from any playlist, Daf or otherwise.
+struct LatestShiurCard: View {
+    let episode: Episode
+    @Environment(AudioPlayer.self) private var player
+
+    var body: some View {
+        let playing = player.current?.id == episode.id && player.isPlaying
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("LATEST SHIUR").font(.caption.weight(.bold)).tracking(1)
+                Spacer()
+                Text(Shiurim.meta(episode)).font(.caption)
+            }
+            .opacity(0.85)
+            HStack(spacing: 14) {
+                Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
+                    .padding(2)
+                    .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+                Text(episode.title).font(.title3.bold()).lineLimit(3)
+            }
+            HStack {
+                Text(Shiurim.speaker(of: episode)).font(.subheadline).opacity(0.9)
+                Spacer()
+                Button {
+                    playing ? player.pause() : player.play(episode)
+                } label: {
+                    Label(playing ? "Pause" : "Play", systemImage: playing ? "pause.fill" : "play.fill")
+                        .font(.headline)
+                        .padding(.horizontal, 16).frame(height: 40)
+                        .background(.white, in: Capsule())
+                        .foregroundStyle(Color.appBlue)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .background(Color.appBlue, in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+/// A half-finished shiur on the home screen: cover, title, progress, play.
+struct ContinueCard: View {
+    let episode: Episode
+    @Environment(AudioPlayer.self) private var player
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(episode.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                ProgressView(value: library.progress(for: episode) ?? 0).tint(Color.appBlue)
+            }
+            Button { player.play(episode) } label: {
+                Image(systemName: "play.fill").font(.callout)
+                    .frame(width: 40, height: 40)
+                    .background(Color.appBlue, in: Circle())
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Resume \(episode.title)")
+        }
+        .padding(12)
+        .frame(width: 270)
+        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+    }
+}

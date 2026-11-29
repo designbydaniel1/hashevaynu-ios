@@ -4,28 +4,13 @@ struct EpisodeRow: View {
     let episode: Episode
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
-    @Environment(ToastCenter.self) private var toasts
-
-    private func toggleSaved() {
-        library.toggleSaved(episode)
-        let saved = library.isSaved(episode)
-        toasts.show(saved ? "Saved for later" : "Removed from Saved",
-                    symbol: saved ? "bookmark.fill" : "bookmark.slash")
-    }
 
     private var isCurrent: Bool { player.current?.id == episode.id }
 
     var body: some View {
+        // Tap the row (or its play button) to play. Saving happens in the player.
         Button { player.play(episode) } label: { content }
             .buttonStyle(.plain)
-            .swipeActions(edge: .trailing) {
-                Button { toggleSaved() } label: {
-                    library.isSaved(episode)
-                        ? Label("Unsave", systemImage: "bookmark.slash")
-                        : Label("Save", systemImage: "bookmark")
-                }
-                .tint(.orange)
-            }
             .swipeActions(edge: .leading) {
                 if let link = episode.link {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
@@ -36,11 +21,6 @@ struct EpisodeRow: View {
             }
             .contextMenu {
                 Button { player.play(episode) } label: { Label("Play", systemImage: "play") }
-                Button { toggleSaved() } label: {
-                    library.isSaved(episode)
-                        ? Label("Remove from Saved", systemImage: "bookmark.slash")
-                        : Label("Save for Later", systemImage: "bookmark")
-                }
                 if let link = episode.link {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
                         Label("Share", systemImage: "square.and.arrow.up")
@@ -62,24 +42,23 @@ struct EpisodeRow: View {
                     .font(.headline)
                     .foregroundStyle(isCurrent ? Color.appBlue : .primary)
                     .lineLimit(2)
-                HStack(spacing: 6) {
-                    if let d = episode.pubDate { Text(d, style: .date) }
-                    if let dur = episode.duration { Text("· \(dur.clock)") }
-                    if library.isSaved(episode) {
-                        Image(systemName: "bookmark.fill").foregroundStyle(.orange)
-                            .transition(.iconSwap)
-                    }
-                }
+                Text(Shiurim.meta(episode))
                 .font(.caption).foregroundStyle(.secondary)
-                .motion(Motion.iconSwap, value: library.isSaved(episode))
                 progressBar
                     .motion(Motion.check, value: library.progress(for: episode) == 1)
             }
             Spacer()
-            SwapIcon(name: isCurrent && player.isPlaying ? "waveform" : "play.circle")
-                .font(.title2)
-                .foregroundStyle(Color.appBlue)
-                .symbolEffect(.variableColor.iterative, isActive: isCurrent && player.isPlaying)
+            Button {
+                isCurrent ? player.togglePlayPause() : player.play(episode)
+            } label: {
+                SwapIcon(name: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.callout)
+                    .foregroundStyle(Color.appBlue)
+                    .frame(width: 36, height: 36)
+                    .background(Color.secondary.opacity(0.12), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isCurrent && player.isPlaying ? "Pause" : "Play")
         }
         .contentShape(Rectangle())
         .padding(.vertical, 4)

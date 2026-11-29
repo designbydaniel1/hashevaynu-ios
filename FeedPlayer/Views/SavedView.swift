@@ -14,7 +14,7 @@ struct SavedView: View {
                     if library.saved.isEmpty {
                         ContentUnavailableView("Nothing saved yet",
                             systemImage: "bookmark",
-                            description: Text("Swipe left on a shiur, or tap the bookmark in the player, to save it for later."))
+                            description: Text("Tap the bookmark in the player to save a shiur for later."))
                     }
                 }
                 .withMiniPlayer()

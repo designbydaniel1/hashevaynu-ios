@@ -21,3 +21,4 @@ targets:
         UIBackgroundModes: [audio, fetch]
         BGTaskSchedulerPermittedIdentifiers: [org.hashevaynu.app.refresh]
         UILaunchScreen: {}
+        LSApplicationQueriesSchemes: [comgooglemaps]
