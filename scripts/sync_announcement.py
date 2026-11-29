@@ -1,7 +1,9 @@
 """Read the announcement on hashevaynu.org/push and save it as data/announcement.json.
 
 Edit that Squarespace page to change the announcement: one image, a heading, and a
-line or two of text with the date. An optional button sets where the tile links.
+line or two of text with the date. An optional button, or a line that is just a
+link (like "Donate"), becomes the call to action; a link to the site's /donate
+page opens the app's own Donate screen.
 The app hides the announcement the day after its date. A line starting with
 "Expires:" (or "Exp:") sets that date explicitly; otherwise the first date in the
 text is used. An empty page means no announcement.
@@ -11,6 +13,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -61,13 +64,33 @@ def parse(page, today):
     dims = re.search(r'data-image-dimensions="(\d+)x(\d+)"', main)
     title_m = re.search(r"<h[1-4][^>]*>(.*?)</h[1-4]>", main, re.S)
     title = text_of(title_m.group(1)) if title_m else ""
-    paras = [text_of(p) for p in re.findall(r"<p[^>]*>(.*?)</p>", main, re.S)]
-    paras = [p for p in paras if p]
-    link_m = re.search(r'<a[^>]+class="[^"]*sqs-block-button-element[^"]*"[^>]+href="([^"]+)"', main) \
-        or re.search(r'<a[^>]+href="([^"]+)"[^>]+class="[^"]*sqs-block-button-element', main)
-    link = html.unescape(link_m.group(1)) if link_m else None
-    if link and link.startswith("/"):
-        link = "https://www.hashevaynu.org" + link
+    raw_paras = re.findall(r"<p[^>]*>(.*?)</p>", main, re.S)
+
+    # Call to action: a button block, or a paragraph that is only a link (like "Donate").
+    cta = None
+    btn = re.search(r'<a[^>]+href="([^"]+)"[^>]*class="[^"]*sqs-block-button-element[^"]*"[^>]*>(.*?)</a>', main, re.S) \
+        or re.search(r'<a[^>]+class="[^"]*sqs-block-button-element[^"]*"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', main, re.S)
+    if btn:
+        cta = (btn.group(1), text_of(btn.group(2)))
+    paras = []
+    for p in raw_paras:
+        only_link = re.fullmatch(r'\s*(?:<[^a/][^>]*>\s*)*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>(?:\s*</?[^a][^>]*>)*\s*', p, re.S)
+        if only_link and not cta:
+            cta = (only_link.group(1), text_of(only_link.group(2)))
+            continue
+        if only_link:
+            continue
+        t = text_of(p)
+        if t:
+            paras.append(t)
+    link = label = action = None
+    if cta:
+        link, label = html.unescape(cta[0]), cta[1] or "Learn more"
+        if link.startswith("/"):
+            link = "https://www.hashevaynu.org" + link
+        # The site's own donate page opens the app's Donate screen instead.
+        path = urllib.parse.urlsplit(link)
+        action = "donate" if path.netloc.endswith("hashevaynu.org") and path.path.rstrip("/") == "/donate" else "url"
 
     exp_line = next((p for p in paras if re.match(r"\s*exp(ires)?\s*:", p, re.I)), None)
     body_lines = [p for p in paras if p is not exp_line]
@@ -85,6 +108,8 @@ def parse(page, today):
         "image": image,
         "imageAspect": round(int(dims.group(1)) / int(dims.group(2)), 3) if dims else None,
         "link": link,
+        # cta.action is "donate" (open the app's Donate page) or "url" (open the link).
+        "cta": {"label": label, "url": link, "action": action} if link else None,
         "date": when.isoformat() if when else None,
         # Shown through the end of its date (New York time), gone the day after.
         "showUntil": when.isoformat() if when else None,
