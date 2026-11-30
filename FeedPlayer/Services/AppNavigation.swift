@@ -15,6 +15,7 @@ final class AppNavigation {
     /// Screenshot mode only: open the first masechta map / Rabbi Avi's page.
     var demoMap = false
     var demoSpeaker = false
+    var demoTopic = false
 
     func openDonate() {
         openAnnouncement = nil

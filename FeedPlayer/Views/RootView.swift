@@ -67,6 +67,7 @@ struct RootView: View {
             }
             if d.bool(forKey: "demoMap") { try? await Task.sleep(for: .seconds(3)); nav.demoMap = true }
             if d.bool(forKey: "demoSpeaker") { try? await Task.sleep(for: .seconds(3)); nav.demoSpeaker = true }
+            if d.bool(forKey: "demoTopic") { try? await Task.sleep(for: .seconds(3)); nav.demoTopic = true }
             if d.bool(forKey: "demoPlayer") {
                 try? await Task.sleep(for: .seconds(4))
                 if let ep = Shiurim.recent(feed: feed, playlists: playlists).first { player.play(ep); nav.showPlayer = true }

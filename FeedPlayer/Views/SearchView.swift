@@ -22,12 +22,17 @@ struct SearchView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal).padding(.bottom, 14)
-                    if query.trimmingCharacters(in: .whitespaces).isEmpty { browse } else { results }
+                    if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                        browse
+                        Text("Topics").font(.title3.bold()).padding(.horizontal).padding(.top, 22).padding(.bottom, 10)
+                        TopicGrid(topics: TopicIndex.ranked(in: playlists)).padding(.horizontal)
+                    } else { results }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { searchBar }
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
+            .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
             .toolbar(.hidden, for: .navigationBar)
             .appBackground()
             .onAppear { focused = true }
@@ -102,6 +107,26 @@ struct SearchView: View {
         let q = query.lowercased()
         let lists = playlists.playlists.filter { $0.name.lowercased().contains(q) }
         let shiurim = Shiurim.all(feed: feed, playlists: playlists).filter { $0.title.lowercased().contains(q) }
+        let topics = TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
+        if scope != .shiurim && !topics.isEmpty {
+            Text("TOPICS").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal)
+            ForEach(topics) { t in
+                NavigationLink(value: t) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(t.name).font(.headline)
+                            Text("Topic · \(TopicIndex.count(t, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                    }
+                    .padding(.horizontal).padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.bottom, 10)
+        }
         if scope != .shiurim && !lists.isEmpty {
             Text("PLAYLISTS").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal)
             ForEach(lists.prefix(12)) { s in
@@ -124,7 +149,7 @@ struct SearchView: View {
             Text("SHIURIM").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal).padding(.top, 14)
             ForEach(shiurim.prefix(40)) { EpisodeRow(episode: $0).padding(.horizontal) }
         }
-        if lists.isEmpty && shiurim.isEmpty {
+        if lists.isEmpty && shiurim.isEmpty && topics.isEmpty {
             ContentUnavailableView.search(text: query).padding(.top, 40)
         }
     }
