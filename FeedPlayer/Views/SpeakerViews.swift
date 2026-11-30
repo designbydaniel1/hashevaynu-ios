@@ -112,7 +112,8 @@ struct SpeakerView: View {
         }
         .navigationTitle(speaker.name)
         .navigationBarTitleDisplayMode(.inline)
-        .appBackground()
+        // Search button at the top right, like every other screen.
+        .withMiniPlayer()
     }
 
     private func row(_ title: String, _ items: [Series], width: CGFloat, seeAll: @escaping () -> Void) -> some View {

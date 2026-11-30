@@ -52,7 +52,7 @@ struct MasechtaMapView: View {
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
-        .appBackground()
+        .withMiniPlayer()
         .safeAreaInset(edge: .bottom) {
             if let d = selected { dafCard(d).transition(.move(edge: .bottom).combined(with: .opacity)) }
         }

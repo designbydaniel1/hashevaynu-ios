@@ -237,7 +237,6 @@ struct SeriesDetailView: View {
             ForEach(eps) { EpisodeRow(episode: $0).listRowBackground(Color.clear) }
         }
         .listStyle(.plain)
-        .appBackground()
         .navigationTitle(series.shortName.isEmpty ? series.name : series.shortName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -249,6 +248,7 @@ struct SeriesDetailView: View {
             } label: { Image(systemName: "arrow.up.arrow.down") }
             .accessibilityLabel("Order")
         }
+        .withMiniPlayer()
     }
 }
 
