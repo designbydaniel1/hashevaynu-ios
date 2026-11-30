@@ -100,7 +100,10 @@ struct TopicView: View {
             .listRowBackground(Color.clear).listRowSeparator(.hidden)
 
             if lists.count > 1 {
-                Section {
+                Text("Playlists").font(.title3.bold())
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 18, leading: 16, bottom: 4, trailing: 16))
+                Group {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 12) {
                             ForEach(lists, id: \.0.id) { list, n in
@@ -119,20 +122,18 @@ struct TopicView: View {
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 0))
-                } header: { Text("Playlists").font(.title3.bold()).foregroundStyle(.primary).textCase(nil) }
+                }
                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
 
-            Section {
-                ForEach(shown, id: \.episode.id) { EpisodeRow(episode: $0.episode).listRowBackground(Color.clear) }
-            } header: {
-                HStack {
-                    Text("Shiurim").font(.title3.bold()).foregroundStyle(.primary)
-                    Spacer()
-                    Text("Newest first").font(.subheadline).foregroundStyle(.secondary)
-                }
-                .textCase(nil)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Shiurim").font(.title3.bold())
+                Spacer()
+                Text("Newest first").font(.subheadline).foregroundStyle(.secondary)
             }
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 18, leading: 16, bottom: 4, trailing: 16))
+            ForEach(shown, id: \.episode.id) { EpisodeRow(episode: $0.episode).listRowBackground(Color.clear) }
         }
         .listStyle(.plain)
         .navigationTitle(topic.name)
