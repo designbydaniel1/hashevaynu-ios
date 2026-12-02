@@ -12456,6 +12456,312 @@
    ]
   },
   {
+   "id": "2281441412",
+   "title": "Semicha Shiurim",
+   "category": "halacha",
+   "order": 0,
+   "short": "Semicha Shiurim",
+   "badge": "SS",
+   "color": "#0F6B5C",
+   "link": "https://soundcloud.com/user-964674366-190790323/sets/semicha-shiurim",
+   "artwork": "https://i1.sndcdn.com/artworks-aV0VyAJsZy4SdtGC-tPYbHw-t500x500.jpg",
+   "trackCount": 29,
+   "created": "2026-08-10",
+   "lastModified": "2026-12-02",
+   "tracks": [
+    {
+     "id": "2379040148",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 1- Siman 87:1",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-bchalav",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:04:49Z",
+     "duration": 2116,
+     "audio": "https://feeds.soundcloud.com/stream/2379040148-user-964674366-190790323-semicha-shiurim-basar-bchalav.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379044075",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 2- Siman 87:2-3",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-1",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:06:45Z",
+     "duration": 2791,
+     "audio": "https://feeds.soundcloud.com/stream/2379044075-user-964674366-190790323-semicha-shiurim-basar-1.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379050018",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 3- Siman 87:3 [Fish & Maaris Ayin]",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-2",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:09:39Z",
+     "duration": 2341,
+     "audio": "https://feeds.soundcloud.com/stream/2379050018-user-964674366-190790323-semicha-shiurim-basar-2.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379054947",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 4- Siman 87:4",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-3",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:12:05Z",
+     "duration": 2346,
+     "audio": "https://feeds.soundcloud.com/stream/2379054947-user-964674366-190790323-semicha-shiurim-basar-3.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379058862",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 5- Siman 87:5",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-4",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:14:02Z",
+     "duration": 2262,
+     "audio": "https://feeds.soundcloud.com/stream/2379058862-user-964674366-190790323-semicha-shiurim-basar-4.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379064295",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 6- Siman 87:6-8",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-5",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:16:47Z",
+     "duration": 2182,
+     "audio": "https://feeds.soundcloud.com/stream/2379064295-user-964674366-190790323-semicha-shiurim-basar-5.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379068087",
+     "title": "Semicha Shiurimg: Basar B'Chalav Shiur 7- Siman 87:9-10",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurimg-basar-bchalav",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:18:34Z",
+     "duration": 2517,
+     "audio": "https://feeds.soundcloud.com/stream/2379068087-user-964674366-190790323-semicha-shiurimg-basar-bchalav.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379090308",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 9- Siman 88:1",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-7",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:35:37Z",
+     "duration": 2020,
+     "audio": "https://feeds.soundcloud.com/stream/2379090308-user-964674366-190790323-semicha-shiurim-basar-7.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379091025",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 10- Siman 88:2 and 89:1",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-8",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:37:20Z",
+     "duration": 2213,
+     "audio": "https://feeds.soundcloud.com/stream/2379091025-user-964674366-190790323-semicha-shiurim-basar-8.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379092069",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 11- Siman 89:1 [Cont]",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-9",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:39:06Z",
+     "duration": 2064,
+     "audio": "https://feeds.soundcloud.com/stream/2379092069-user-964674366-190790323-semicha-shiurim-basar-9.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379093053",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 12- Siman 89:2",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-526120528",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:41:31Z",
+     "duration": 2657,
+     "audio": "https://feeds.soundcloud.com/stream/2379093053-user-964674366-190790323-semicha-shiurim-526120528.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379093668",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 13- Siman 89:3",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-175985616",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:43:36Z",
+     "duration": 2002,
+     "audio": "https://feeds.soundcloud.com/stream/2379093668-user-964674366-190790323-semicha-shiurim-175985616.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379094262",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 14- Siman 89:4",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-992150224",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:45:29Z",
+     "duration": 1893,
+     "audio": "https://feeds.soundcloud.com/stream/2379094262-user-964674366-190790323-semicha-shiurim-992150224.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379094817",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 15- Siman 91:1,2",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-653642527",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:47:00Z",
+     "duration": 2378,
+     "audio": "https://feeds.soundcloud.com/stream/2379094817-user-964674366-190790323-semicha-shiurim-653642527.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2379073142",
+     "title": "Semicha Shiurim: Basar B'Chalav Shiur 8- Siman 87:11",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-6",
+     "date": "2026-08-10",
+     "uploaded": "2026-08-10T14:21:05Z",
+     "duration": 1934,
+     "audio": "https://feeds.soundcloud.com/stream/2379073142-user-964674366-190790323-semicha-shiurim-basar-6.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2380130916",
+     "title": "Semicha Shiurim: Basar B'Chalav 16- Siman 91:2-3",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-571704820",
+     "date": "2026-08-12",
+     "uploaded": "2026-08-12T02:25:12Z",
+     "duration": 2301,
+     "audio": "https://feeds.soundcloud.com/stream/2380130916-user-964674366-190790323-semicha-shiurim-571704820.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2384180040",
+     "title": "Semicha Shiurim: Basar B'Chalav 17- Siman 91:5-6",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-785233140",
+     "date": "2026-08-19",
+     "uploaded": "2026-08-19T02:17:54Z",
+     "duration": 2346,
+     "audio": "https://feeds.soundcloud.com/stream/2384180040-user-964674366-190790323-semicha-shiurim-785233140.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2388551193",
+     "title": "Semicha Shiurim: Basar B'Chalav 18- Siman 91:7-8 and Siman 92:1",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-584362628",
+     "date": "2026-08-26",
+     "uploaded": "2026-08-26T12:10:02Z",
+     "duration": 2202,
+     "audio": "https://feeds.soundcloud.com/stream/2388551193-user-964674366-190790323-semicha-shiurim-584362628.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2393758824",
+     "title": "Semicha Shiurim: Basar B'chalav 19- Siman 99:2",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-617503331",
+     "date": "2026-09-03",
+     "uploaded": "2026-09-03T14:51:09Z",
+     "duration": 2185,
+     "audio": "https://feeds.soundcloud.com/stream/2393758824-user-964674366-190790323-semicha-shiurim-617503331.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2397375408",
+     "title": "Semicha Shiurim: Basar B'Chalav 20- Siman 92:2,3",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-30590973",
+     "date": "2026-09-09",
+     "uploaded": "2026-09-09T15:54:15Z",
+     "duration": 2478,
+     "audio": "https://feeds.soundcloud.com/stream/2397375408-user-964674366-190790323-semicha-shiurim-30590973.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2414499393",
+     "title": "Semicha Shiurim- Basar B'Chalav 21- Siman 92:4",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-694288130",
+     "date": "2026-10-07",
+     "uploaded": "2026-10-07T02:31:44Z",
+     "duration": 2368,
+     "audio": "https://feeds.soundcloud.com/stream/2414499393-user-964674366-190790323-semicha-shiurim-694288130.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2418610926",
+     "title": "Semicha Shiurim: Basar B'Chalav 22- Siman 94:5,6",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-270209134",
+     "date": "2026-10-14",
+     "uploaded": "2026-10-14T02:06:07Z",
+     "duration": 2287,
+     "audio": "https://feeds.soundcloud.com/stream/2418610926-user-964674366-190790323-semicha-shiurim-270209134.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2423018679",
+     "title": "Semicha Shiurim Basar B'Chalav 23- Siman 92:7",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-99439999",
+     "date": "2026-10-21",
+     "uploaded": "2026-10-21T02:04:55Z",
+     "duration": 2169,
+     "audio": "https://feeds.soundcloud.com/stream/2423018679-user-964674366-190790323-semicha-shiurim-99439999.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2427497052",
+     "title": "Semicha Shiurim Basar B'Chalav 24- Siman 92:8",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-6841585",
+     "date": "2026-10-28",
+     "uploaded": "2026-10-28T12:47:03Z",
+     "duration": 2071,
+     "audio": "https://feeds.soundcloud.com/stream/2427497052-user-964674366-190790323-semicha-shiurim-6841585.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2432078028",
+     "title": "Semicha Shiurim: Basar B'Chalav 25- Siman 92:9",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-481594766",
+     "date": "2026-11-04",
+     "uploaded": "2026-11-04T13:56:05Z",
+     "duration": 2034,
+     "audio": "https://feeds.soundcloud.com/stream/2432078028-user-964674366-190790323-semicha-shiurim-481594766.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2436132795",
+     "title": "Semicha Shiurim: Basar B'Chalav 26- Review of Siman 91",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-61176997",
+     "date": "2026-11-11",
+     "uploaded": "2026-11-11T15:18:33Z",
+     "duration": 1749,
+     "audio": "https://feeds.soundcloud.com/stream/2436132795-user-964674366-190790323-semicha-shiurim-61176997.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2440546434",
+     "title": "Semicha Shiurim: Basar B'Chalav 27- Review of Siman 92",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-233595713",
+     "date": "2026-11-18",
+     "uploaded": "2026-11-18T14:31:59Z",
+     "duration": 2161,
+     "audio": "https://feeds.soundcloud.com/stream/2440546434-user-964674366-190790323-semicha-shiurim-233595713.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2444571456",
+     "title": "Semicha shiurim: Basar B'Chalav 28- Siman 93",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-363568468",
+     "date": "2026-11-25",
+     "uploaded": "2026-11-25T15:10:00Z",
+     "duration": 2208,
+     "audio": "https://feeds.soundcloud.com/stream/2444571456-user-964674366-190790323-semicha-shiurim-363568468.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2448759261",
+     "title": "Semicha Shiurim: Basar B'Chalav 29- Siman 94, 1-4",
+     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-109886951",
+     "date": "2026-12-02",
+     "uploaded": "2026-12-02T15:15:38Z",
+     "duration": 2251,
+     "audio": "https://feeds.soundcloud.com/stream/2448759261-user-964674366-190790323-semicha-shiurim-109886951.mp3",
+     "artwork": null
+    }
+   ]
+  },
+  {
    "id": "2159596484",
    "title": "Halacha- Mishnah Berurah Volume 1",
    "category": "halacha",
@@ -14257,302 +14563,6 @@
      "uploaded": "2026-12-01T22:22:13Z",
      "duration": 479,
      "audio": "https://feeds.soundcloud.com/stream/2448422004-user-964674366-190790323-mishnah-berurah-yomi-siman-75.mp3",
-     "artwork": null
-    }
-   ]
-  },
-  {
-   "id": "2281441412",
-   "title": "Semicha Shiurim",
-   "category": "halacha",
-   "order": 0,
-   "short": "Semicha Shiurim",
-   "badge": "SS",
-   "color": "#0F6B5C",
-   "link": "https://soundcloud.com/user-964674366-190790323/sets/semicha-shiurim",
-   "artwork": "https://i1.sndcdn.com/artworks-aV0VyAJsZy4SdtGC-tPYbHw-t500x500.jpg",
-   "trackCount": 28,
-   "created": "2026-08-10",
-   "lastModified": "2026-11-26",
-   "tracks": [
-    {
-     "id": "2379040148",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 1- Siman 87:1",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-bchalav",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:04:49Z",
-     "duration": 2116,
-     "audio": "https://feeds.soundcloud.com/stream/2379040148-user-964674366-190790323-semicha-shiurim-basar-bchalav.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379044075",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 2- Siman 87:2-3",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-1",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:06:45Z",
-     "duration": 2791,
-     "audio": "https://feeds.soundcloud.com/stream/2379044075-user-964674366-190790323-semicha-shiurim-basar-1.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379050018",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 3- Siman 87:3 [Fish & Maaris Ayin]",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-2",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:09:39Z",
-     "duration": 2341,
-     "audio": "https://feeds.soundcloud.com/stream/2379050018-user-964674366-190790323-semicha-shiurim-basar-2.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379054947",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 4- Siman 87:4",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-3",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:12:05Z",
-     "duration": 2346,
-     "audio": "https://feeds.soundcloud.com/stream/2379054947-user-964674366-190790323-semicha-shiurim-basar-3.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379058862",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 5- Siman 87:5",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-4",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:14:02Z",
-     "duration": 2262,
-     "audio": "https://feeds.soundcloud.com/stream/2379058862-user-964674366-190790323-semicha-shiurim-basar-4.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379064295",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 6- Siman 87:6-8",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-5",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:16:47Z",
-     "duration": 2182,
-     "audio": "https://feeds.soundcloud.com/stream/2379064295-user-964674366-190790323-semicha-shiurim-basar-5.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379068087",
-     "title": "Semicha Shiurimg: Basar B'Chalav Shiur 7- Siman 87:9-10",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurimg-basar-bchalav",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:18:34Z",
-     "duration": 2517,
-     "audio": "https://feeds.soundcloud.com/stream/2379068087-user-964674366-190790323-semicha-shiurimg-basar-bchalav.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379090308",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 9- Siman 88:1",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-7",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:35:37Z",
-     "duration": 2020,
-     "audio": "https://feeds.soundcloud.com/stream/2379090308-user-964674366-190790323-semicha-shiurim-basar-7.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379091025",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 10- Siman 88:2 and 89:1",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-8",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:37:20Z",
-     "duration": 2213,
-     "audio": "https://feeds.soundcloud.com/stream/2379091025-user-964674366-190790323-semicha-shiurim-basar-8.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379092069",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 11- Siman 89:1 [Cont]",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-9",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:39:06Z",
-     "duration": 2064,
-     "audio": "https://feeds.soundcloud.com/stream/2379092069-user-964674366-190790323-semicha-shiurim-basar-9.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379093053",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 12- Siman 89:2",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-526120528",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:41:31Z",
-     "duration": 2657,
-     "audio": "https://feeds.soundcloud.com/stream/2379093053-user-964674366-190790323-semicha-shiurim-526120528.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379093668",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 13- Siman 89:3",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-175985616",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:43:36Z",
-     "duration": 2002,
-     "audio": "https://feeds.soundcloud.com/stream/2379093668-user-964674366-190790323-semicha-shiurim-175985616.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379094262",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 14- Siman 89:4",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-992150224",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:45:29Z",
-     "duration": 1893,
-     "audio": "https://feeds.soundcloud.com/stream/2379094262-user-964674366-190790323-semicha-shiurim-992150224.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379094817",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 15- Siman 91:1,2",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-653642527",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:47:00Z",
-     "duration": 2378,
-     "audio": "https://feeds.soundcloud.com/stream/2379094817-user-964674366-190790323-semicha-shiurim-653642527.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2379073142",
-     "title": "Semicha Shiurim: Basar B'Chalav Shiur 8- Siman 87:11",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-basar-6",
-     "date": "2026-08-10",
-     "uploaded": "2026-08-10T14:21:05Z",
-     "duration": 1934,
-     "audio": "https://feeds.soundcloud.com/stream/2379073142-user-964674366-190790323-semicha-shiurim-basar-6.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2380130916",
-     "title": "Semicha Shiurim: Basar B'Chalav 16- Siman 91:2-3",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-571704820",
-     "date": "2026-08-12",
-     "uploaded": "2026-08-12T02:25:12Z",
-     "duration": 2301,
-     "audio": "https://feeds.soundcloud.com/stream/2380130916-user-964674366-190790323-semicha-shiurim-571704820.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2384180040",
-     "title": "Semicha Shiurim: Basar B'Chalav 17- Siman 91:5-6",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-785233140",
-     "date": "2026-08-19",
-     "uploaded": "2026-08-19T02:17:54Z",
-     "duration": 2346,
-     "audio": "https://feeds.soundcloud.com/stream/2384180040-user-964674366-190790323-semicha-shiurim-785233140.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2388551193",
-     "title": "Semicha Shiurim: Basar B'Chalav 18- Siman 91:7-8 and Siman 92:1",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-584362628",
-     "date": "2026-08-26",
-     "uploaded": "2026-08-26T12:10:02Z",
-     "duration": 2202,
-     "audio": "https://feeds.soundcloud.com/stream/2388551193-user-964674366-190790323-semicha-shiurim-584362628.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2393758824",
-     "title": "Semicha Shiurim: Basar B'chalav 19- Siman 99:2",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-617503331",
-     "date": "2026-09-03",
-     "uploaded": "2026-09-03T14:51:09Z",
-     "duration": 2185,
-     "audio": "https://feeds.soundcloud.com/stream/2393758824-user-964674366-190790323-semicha-shiurim-617503331.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2397375408",
-     "title": "Semicha Shiurim: Basar B'Chalav 20- Siman 92:2,3",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-30590973",
-     "date": "2026-09-09",
-     "uploaded": "2026-09-09T15:54:15Z",
-     "duration": 2478,
-     "audio": "https://feeds.soundcloud.com/stream/2397375408-user-964674366-190790323-semicha-shiurim-30590973.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2414499393",
-     "title": "Semicha Shiurim- Basar B'Chalav 21- Siman 92:4",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-694288130",
-     "date": "2026-10-07",
-     "uploaded": "2026-10-07T02:31:44Z",
-     "duration": 2368,
-     "audio": "https://feeds.soundcloud.com/stream/2414499393-user-964674366-190790323-semicha-shiurim-694288130.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2418610926",
-     "title": "Semicha Shiurim: Basar B'Chalav 22- Siman 94:5,6",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-270209134",
-     "date": "2026-10-14",
-     "uploaded": "2026-10-14T02:06:07Z",
-     "duration": 2287,
-     "audio": "https://feeds.soundcloud.com/stream/2418610926-user-964674366-190790323-semicha-shiurim-270209134.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2423018679",
-     "title": "Semicha Shiurim Basar B'Chalav 23- Siman 92:7",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-99439999",
-     "date": "2026-10-21",
-     "uploaded": "2026-10-21T02:04:55Z",
-     "duration": 2169,
-     "audio": "https://feeds.soundcloud.com/stream/2423018679-user-964674366-190790323-semicha-shiurim-99439999.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2427497052",
-     "title": "Semicha Shiurim Basar B'Chalav 24- Siman 92:8",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-6841585",
-     "date": "2026-10-28",
-     "uploaded": "2026-10-28T12:47:03Z",
-     "duration": 2071,
-     "audio": "https://feeds.soundcloud.com/stream/2427497052-user-964674366-190790323-semicha-shiurim-6841585.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2432078028",
-     "title": "Semicha Shiurim: Basar B'Chalav 25- Siman 92:9",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-481594766",
-     "date": "2026-11-04",
-     "uploaded": "2026-11-04T13:56:05Z",
-     "duration": 2034,
-     "audio": "https://feeds.soundcloud.com/stream/2432078028-user-964674366-190790323-semicha-shiurim-481594766.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2436132795",
-     "title": "Semicha Shiurim: Basar B'Chalav 26- Review of Siman 91",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-61176997",
-     "date": "2026-11-11",
-     "uploaded": "2026-11-11T15:18:33Z",
-     "duration": 1749,
-     "audio": "https://feeds.soundcloud.com/stream/2436132795-user-964674366-190790323-semicha-shiurim-61176997.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2440546434",
-     "title": "Semicha Shiurim: Basar B'Chalav 27- Review of Siman 92",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-233595713",
-     "date": "2026-11-18",
-     "uploaded": "2026-11-18T14:31:59Z",
-     "duration": 2161,
-     "audio": "https://feeds.soundcloud.com/stream/2440546434-user-964674366-190790323-semicha-shiurim-233595713.mp3",
-     "artwork": null
-    },
-    {
-     "id": "2444571456",
-     "title": "Semicha shiurim: Basar B'Chalav 28- Siman 93",
-     "link": "https://soundcloud.com/user-964674366-190790323/semicha-shiurim-363568468",
-     "date": "2026-11-25",
-     "uploaded": "2026-11-25T15:10:00Z",
-     "duration": 2208,
-     "audio": "https://feeds.soundcloud.com/stream/2444571456-user-964674366-190790323-semicha-shiurim-363568468.mp3",
      "artwork": null
     }
    ]
@@ -29983,9 +29993,9 @@
    "color": "#1D4E89",
    "link": "https://soundcloud.com/user-964674366-190790323/sets/33-daf-yomi-eirachin",
    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg",
-   "trackCount": 13,
+   "trackCount": 14,
    "created": "2026-11-19",
-   "lastModified": "2026-12-01",
+   "lastModified": "2026-12-02",
    "tracks": [
     {
      "id": "2441053407",
@@ -30115,6 +30125,16 @@
      "uploaded": "2026-12-01T14:30:14Z",
      "duration": 2123,
      "audio": "https://feeds.soundcloud.com/stream/2448129765-user-964674366-190790323-eirachin-14a-14b-daf-yomi.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2448717618",
+     "title": "Eirachin 15a-15b (Daf Yomi)",
+     "link": "https://soundcloud.com/user-964674366-190790323/eirachin-15a-15b-daf-yomi",
+     "date": "2026-12-02",
+     "uploaded": "2026-12-02T13:33:36Z",
+     "duration": 2091,
+     "audio": "https://feeds.soundcloud.com/stream/2448717618-user-964674366-190790323-eirachin-15a-15b-daf-yomi.mp3",
      "artwork": null
     }
    ]
@@ -55692,5 +55712,5 @@
    ]
   }
  ],
- "updated": "2026-12-02T02:45:26Z"
+ "updated": "2026-12-02T20:27:55Z"
 }
