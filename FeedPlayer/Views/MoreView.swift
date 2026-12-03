@@ -4,6 +4,7 @@ import UIKit
 struct MoreView: View {
     @Environment(AnnouncementStore.self) private var announcements
     @Environment(AppNavigation.self) private var nav
+    @Environment(DownloadStore.self) private var downloads
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("theme") private var theme = "system"
     @State private var directionsChoice = false
@@ -41,6 +42,16 @@ struct MoreView: View {
                                 Button("Google Maps") { UIApplication.shared.open(googleMapsApp) }
                             }
                         }
+                }
+                Section {
+                    Toggle("Auto-download newest shiur", isOn: Binding(
+                        get: { downloads.autoEnabled },
+                        set: { downloads.autoEnabled = $0 }))
+                        .tint(.green)
+                } header: {
+                    Text("Downloads")
+                } footer: {
+                    Text("The newest shiur is saved to your phone so it plays offline. It’s removed automatically once two newer shiurim come out. Shiurim you download yourself are never removed.")
                 }
                 Section("Appearance") {
                     Toggle("Dark mode", isOn: Binding(

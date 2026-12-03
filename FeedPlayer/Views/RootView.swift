@@ -6,6 +6,8 @@ struct RootView: View {
     @Environment(AnnouncementStore.self) private var announcements
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
+    @Environment(DownloadStore.self) private var downloads
+    @Environment(\.scenePhase) private var scenePhase
     @State private var nav = AppNavigation()
     /// "system", "light" or "dark", set by the Dark mode switch on the More tab.
     @AppStorage("theme") private var theme = "system"
@@ -39,8 +41,25 @@ struct RootView: View {
         .environment(nav)
         .overlay { ToastOverlay() }
         .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
-        .task { await feed.refresh() }
-        .task { await playlists.refresh() }
+        .task {
+            async let a: Void = feed.refresh()
+            async let b: Void = playlists.refresh()
+            _ = await (a, b)
+            syncAutoDownload()
+        }
+        // Check for a new shiur when the app comes back to the front.
+        .onChange(of: scenePhase) { old, new in
+            guard new == .active, old == .background else { return }
+            Task {
+                async let a: Void = feed.refresh()
+                async let b: Void = playlists.refresh()
+                _ = await (a, b)
+                syncAutoDownload()
+            }
+        }
+        // A pull-to-refresh that finds a new shiur downloads it too.
+        .onChange(of: Shiurim.all(feed: feed, playlists: playlists).first?.id) { syncAutoDownload() }
+        .onChange(of: downloads.autoEnabled) { syncAutoDownload() }
         .task { await announcements.refresh() }
         // Screenshot mode for the build job: `-startTab daf`, `-demoPlayer YES`, `-demoSearch YES`.
         .task {
@@ -80,6 +99,11 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(3))
             await NewShiurNotifier.requestPermission()
         }
+    }
+
+    /// Keep the newest shiur downloaded; older auto-downloads leave once two newer ones are out.
+    private func syncAutoDownload() {
+        downloads.syncAuto(with: Shiurim.all(feed: feed, playlists: playlists), playing: player.current)
     }
 }
 

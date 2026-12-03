@@ -12,6 +12,11 @@ final class DownloadStore {
     private(set) var active: [String: Double] = [:]
     private(set) var failed: Set<String> = []
 
+    /// Ids the app downloaded by itself (not the listener). Only these are ever cleaned up automatically.
+    private(set) var autoDownloaded: Set<String> = []
+    /// Auto-downloads the listener removed, so we don't fetch them again.
+    private var dismissed: Set<String> = []
+
     private let defaults = UserDefaults.standard
     @ObservationIgnored private var tasks: [String: URLSessionDownloadTask] = [:]
     @ObservationIgnored private var observers: [String: NSKeyValueObservation] = [:]
@@ -40,6 +45,52 @@ final class DownloadStore {
            let list = try? JSONDecoder().decode([Episode].self, from: data) {
             // Drop any whose file has gone missing.
             downloaded = list.filter { Self.localURL(for: $0) != nil }
+        }
+        autoDownloaded = Set(defaults.stringArray(forKey: "downloads.auto") ?? [])
+        dismissed = Set(defaults.stringArray(forKey: "downloads.autoDismissed") ?? [])
+    }
+
+    // MARK: Auto-download
+
+    /// The listener's switch in More. On by default.
+    var autoEnabled: Bool {
+        get { access(keyPath: \.autoEnabled); return defaults.object(forKey: "downloads.autoEnabled") as? Bool ?? true }
+        set { withMutation(keyPath: \.autoEnabled) { defaults.set(newValue, forKey: "downloads.autoEnabled") } }
+    }
+
+    /// Keeps the newest shiur on the phone. An auto-downloaded shiur stays until
+    /// two newer shiurim have come out, then it's removed to save space.
+    /// Shiurim the listener downloaded themselves are never touched.
+    /// - Parameters:
+    ///   - all: every known shiur, newest first.
+    ///   - playing: the shiur in the player, which is never deleted mid-listen.
+    func syncAuto(with all: [Episode], playing: Episode?) {
+        guard let newest = all.first else { return }
+
+        // Clean up auto-downloads that now have two (or more) newer shiurim above them.
+        for id in autoDownloaded {
+            guard let ep = downloaded.first(where: { $0.id == id }) ?? all.first(where: { $0.id == id }) else {
+                autoDownloaded.remove(id); continue
+            }
+            let newer = all.filter { Shiurim.when($0) > Shiurim.when(ep) && $0.id != ep.id }.count
+            guard newer >= 2, ep.id != playing?.id else { continue }
+            if active[id] != nil { tasks[id]?.cancel(); cleanup(ep) }
+            try? FileManager.default.removeItem(at: Self.file(for: ep))
+            downloaded.removeAll { $0.id == id }
+            autoDownloaded.remove(id)
+        }
+        // Forget dismissals that are long out of the window.
+        let window = Set(all.prefix(3).map(\.id))
+        dismissed.formIntersection(window)
+        save()
+
+        guard autoEnabled, !dismissed.contains(newest.id) else { return }
+        switch status(newest) {
+        case .downloaded, .downloading: return
+        case .none, .failed:
+            autoDownloaded.insert(newest.id)
+            save()
+            start(newest)
         }
     }
 
@@ -75,11 +126,14 @@ final class DownloadStore {
     func cancel(_ ep: Episode) {
         tasks[ep.id]?.cancel()
         cleanup(ep)
+        // Cancelling an auto-download counts as "not this one, thanks".
+        if autoDownloaded.remove(ep.id) != nil { dismissed.insert(ep.id); save() }
     }
 
     func remove(_ ep: Episode) {
         try? FileManager.default.removeItem(at: Self.file(for: ep))
         downloaded.removeAll { $0.id == ep.id }
+        if autoDownloaded.remove(ep.id) != nil { dismissed.insert(ep.id) }
         save()
     }
 
@@ -103,5 +157,7 @@ final class DownloadStore {
 
     private func save() {
         if let data = try? JSONEncoder().encode(downloaded) { defaults.set(data, forKey: "downloads") }
+        defaults.set(Array(autoDownloaded), forKey: "downloads.auto")
+        defaults.set(Array(dismissed), forKey: "downloads.autoDismissed")
     }
 }
