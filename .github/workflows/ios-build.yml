@@ -46,22 +46,31 @@ jobs:
           SHOT_WAIT: ${{ contains(inputs.runner, 'intel') && '30' || '14' }}
         run: |
           set -x
-          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 17')) )" 2>/dev/null || true)
-          [ -z "$DEV" ] && DEV=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$DEV"
-          xcrun simctl bootstatus "$DEV" -b
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/FeedPlayer.app" -maxdepth 6 | head -1)
-          xcrun simctl install "$DEV" "$APP"
           mkdir -p shots
-          # Allow notifications up front so the permission prompt doesn't cover the screenshots.
-          xcrun simctl privacy "$DEV" grant notifications org.hashevaynu.app || true
-          xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
+          # The udid of the first available simulator whose name starts with $1.
+          find_dev() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith(sys.argv[1])))" "$1" 2>/dev/null || true; }
+          # Boot a simulator, install the app and allow notifications up front
+          # so the permission prompt doesn't cover the screenshots.
+          start_dev() {
+            xcrun simctl boot "$DEV"
+            xcrun simctl bootstatus "$DEV" -b
+            xcrun simctl install "$DEV" "$APP"
+            xcrun simctl privacy "$DEV" grant notifications org.hashevaynu.app || true
+            xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
+          }
           shot() { name=$1; mode=$2; shift 2
             xcrun simctl ui "$DEV" appearance $mode
             xcrun simctl terminate "$DEV" org.hashevaynu.app || true
             xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
             sleep ${SHOT_WAIT:-14}
-            xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"; }
+            xcrun simctl io "$DEV" screenshot "shots/$PREFIX$name-$mode.png"; }
+
+          # iPhone
+          DEV=$(find_dev "iPhone 17")
+          [ -z "$DEV" ] && DEV=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
+          PREFIX=""
+          start_dev
           shot seeded light -demoSeed YES
           shot home light
           shot home dark
@@ -74,6 +83,28 @@ jobs:
           shot topic light -startTab series -demoTopic YES
           shot player light -demoPlayer YES
           shot search light -demoSearch YES
+          xcrun simctl shutdown "$DEV" || true
+
+          # iPad Pro 13-inch: its screenshots are 2064x2752, the size App Store Connect wants for iPad.
+          # An iPad failure shouldn't fail the build, so the iPhone shots are still saved.
+          (
+            set +e
+            DEV=$(find_dev "iPad Pro 13-inch")
+            [ -z "$DEV" ] && DEV=$(find_dev "iPad Pro")
+            [ -z "$DEV" ] && DEV=$(find_dev "iPad")
+            [ -z "$DEV" ] && { echo "::warning::No iPad simulator found, skipping iPad screenshots"; exit 0; }
+            PREFIX="ipad-"
+            start_dev
+            shot seeded light -demoSeed YES
+            shot home light
+            shot home dark
+            shot daf light -startTab daf
+            shot series light -startTab series
+            shot map light -startTab daf -demoMap YES
+            shot player light -demoPlayer YES
+            shot speaker light -startTab series -demoSpeaker YES
+            xcrun simctl shutdown "$DEV" || true
+          ) || echo "::warning::iPad screenshots failed"
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
