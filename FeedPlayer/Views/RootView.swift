@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct RootView: View {
     @Environment(FeedStore.self) private var feed
@@ -46,6 +47,11 @@ struct RootView: View {
         // Screenshot mode for the build job: `-startTab daf`, `-demoPlayer YES`, `-demoSearch YES`.
         .task {
             let d = UserDefaults.standard
+            // Screenshot mode: `-landscape YES` turns the app sideways for the landscape shots.
+            if d.bool(forKey: "landscape"),
+               let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+            }
             switch d.string(forKey: "startTab") {
             case "daf": nav.tab = .daf
             case "series": nav.tab = .series
