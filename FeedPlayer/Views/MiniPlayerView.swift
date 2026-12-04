@@ -3,22 +3,36 @@ import SwiftUI
 struct MiniPlayerView: View {
     enum Style { case floating, accessory }
     var style: Style = .floating
+    /// Opens the full player. The cover and title are a real button so VoiceOver can reach it.
+    var onOpen: () -> Void = {}
     @Environment(AudioPlayer.self) private var player
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let ep = player.current {
             let progress = player.duration > 0 ? player.currentTime / player.duration : 0
             HStack(spacing: 10) {
-                Artwork(url: ep.imageURL, size: style == .accessory ? 32 : 42)
-                SwapText(ep.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Spacer(minLength: 4)
+                Button(action: onOpen) {
+                    HStack(spacing: 10) {
+                        Artwork(url: ep.imageURL, size: style == .accessory ? 32 : 42)
+                        SwapText(ep.title).font(.subheadline.weight(.semibold))
+                            .lineLimit(typeSize.isAccessibilitySize && style == .floating ? 2 : 1)
+                        Spacer(minLength: 4)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Now playing: \(ep.title)")
+                .accessibilityHint("Opens the player")
+                .accessibilityAddTraits(.isButton)
                 Button { player.togglePlayPause() } label: {
                     SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.title3).frame(width: 40, height: 40)
+                        .font(.title3).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
                 Button { player.skip(by: 30) } label: {
-                    Image(systemName: "goforward.30").font(.body.weight(.semibold)).frame(width: 40, height: 40)
+                    Image(systemName: "goforward.30").font(.body.weight(.semibold)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Skip forward 30 seconds")
             }

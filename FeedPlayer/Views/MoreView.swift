@@ -7,75 +7,35 @@ struct MoreView: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("theme") private var theme = "system"
     @State private var directionsChoice = false
+    @Environment(\.isWide) private var wide
 
     var body: some View {
         @Bindable var nav = nav
         NavigationStack(path: $nav.morePath) {
-            List {
-                Section {
-                    ForEach(announcements.live) { a in
-                        AnnouncementTile(announcement: a)
-                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    }
-                    Button { nav.morePath.append(.donate) } label: { supportTile }
-                        .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                }
-                .listRowSeparator(.hidden)
-                .listSectionSpacing(12)
-
-                Section("WhatsApp groups") {
-                    row("Announcements & Schedule", "Hashevaynu news and times", url: Links.announcementsWhatsApp)
-                    row("Daf Yomi", url: Links.dafWhatsApp)
-                    row("Mishnah Berurah Yomi", url: Links.mishnahBerurahWhatsApp)
-                }
-                Section("Contact") {
-                    row("Call", Links.phoneDisplay, url: Links.phone)
-                    row("Email", Links.zelleEmail, url: Links.email)
-                    row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
-                    row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
-                    Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
-                        .confirmationDialog("Directions to Hashevaynu", isPresented: $directionsChoice) {
-                            Button("Apple Maps") { UIApplication.shared.open(appleMaps) }
-                            if UIApplication.shared.canOpenURL(googleMapsApp) {
-                                Button("Google Maps") { UIApplication.shared.open(googleMapsApp) }
-                            }
+            Group {
+                if wide {
+                    // Wide windows: two columns of sections.
+                    HStack(alignment: .top, spacing: 0) {
+                        List {
+                            supportSection
+                            whatsappSection
+                            appearanceSection
+                            feedbackSection
                         }
-                }
-                Section("Appearance") {
-                    Toggle("Dark mode", isOn: Binding(
-                        get: { theme == "dark" || (theme == "system" && colorScheme == .dark) },
-                        set: { theme = $0 ? "dark" : "light" }))
-                        .tint(.green)
-                }
-                Section("Follow") {
-                    row("SoundCloud", url: Links.soundcloud)
-                    row("Spotify", url: Links.spotify)
-                    row("Apple Podcasts", url: Links.applePodcasts)
-                    row("Instagram", url: Links.instagram)
-                    row("YouTube", url: Links.youtube)
-                }
-                Section {
-                    Link(destination: URL(string: "mailto:designbydaniel@gmail.com?subject=Hashevaynu%20iOS%20app")!) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "text.bubble").font(.title3).foregroundStyle(Color.appBlue)
-                                .frame(width: 40, height: 40)
-                                .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Send us feedback").font(.headline).foregroundStyle(.primary)
-                                Text("Ideas, bugs or requests").font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        List {
+                            contactSection
+                            followSection
                         }
                     }
-                } footer: {
-                    VStack(spacing: 4) {
-                        Text("Hashevaynu for iPhone · Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                        Link("App design by Daniel", destination: URL(string: "https://designbydaniel.com")!).underline()
+                } else {
+                    List {
+                        supportSection
+                        whatsappSection
+                        contactSection
+                        appearanceSection
+                        followSection
+                        feedbackSection
                     }
-                    .font(.caption).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity).padding(.top, 14)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -89,6 +49,89 @@ struct MoreView: View {
         }
     }
 
+    @ViewBuilder private var supportSection: some View {
+        Section {
+            ForEach(announcements.live) { a in
+                AnnouncementTile(announcement: a)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            }
+            Button { nav.morePath.append(.donate) } label: { supportTile }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        }
+        .listRowSeparator(.hidden)
+        .listSectionSpacing(12)
+
+    }
+
+    @ViewBuilder private var whatsappSection: some View {
+        Section(header: Text("WhatsApp groups").foregroundStyle(Color.appSecondary)) {
+            row("Announcements & Schedule", "Hashevaynu news and times", url: Links.announcementsWhatsApp)
+            row("Daf Yomi", url: Links.dafWhatsApp)
+            row("Mishnah Berurah Yomi", url: Links.mishnahBerurahWhatsApp)
+        }
+    }
+
+    @ViewBuilder private var contactSection: some View {
+        Section(header: Text("Contact").foregroundStyle(Color.appSecondary)) {
+            row("Call", Links.phoneDisplay, url: Links.phone)
+            row("Email", Links.zelleEmail, url: Links.email)
+            row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
+            row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
+            Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
+                .confirmationDialog("Directions to Hashevaynu", isPresented: $directionsChoice) {
+                    Button("Apple Maps") { UIApplication.shared.open(appleMaps) }
+                    if UIApplication.shared.canOpenURL(googleMapsApp) {
+                        Button("Google Maps") { UIApplication.shared.open(googleMapsApp) }
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder private var appearanceSection: some View {
+        Section(header: Text("Appearance").foregroundStyle(Color.appSecondary)) {
+            Toggle("Dark mode", isOn: Binding(
+                get: { theme == "dark" || (theme == "system" && colorScheme == .dark) },
+                set: { theme = $0 ? "dark" : "light" }))
+                .tint(.green)
+        }
+    }
+
+    @ViewBuilder private var followSection: some View {
+        Section(header: Text("Follow").foregroundStyle(Color.appSecondary)) {
+            row("SoundCloud", url: Links.soundcloud)
+            row("Spotify", url: Links.spotify)
+            row("Apple Podcasts", url: Links.applePodcasts)
+            row("Instagram", url: Links.instagram)
+            row("YouTube", url: Links.youtube)
+        }
+    }
+
+    @ViewBuilder private var feedbackSection: some View {
+        Section {
+            Link(destination: URL(string: "mailto:designbydaniel@gmail.com?subject=Hashevaynu%20iOS%20app")!) {
+                HStack(spacing: 12) {
+                    Image(systemName: "text.bubble").font(.title3).foregroundStyle(Color.appBlue)
+                        .frame(width: 40, height: 40)
+                        .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Send us feedback").font(.headline).foregroundStyle(.primary)
+                        Text("Ideas, bugs or requests").font(.caption).foregroundStyle(Color.appSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                }
+            }
+        } footer: {
+            VStack(spacing: 4) {
+                Text("Hashevaynu for \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone") · Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                Link("App design by Daniel", destination: URL(string: "https://designbydaniel.com")!).underline()
+            }
+            .font(.caption).foregroundStyle(Color.appSecondary)
+            .frame(maxWidth: .infinity).padding(.top, 14)
+        }
+    }
+
     private var appleMaps: URL { URL(string: "https://maps.apple.com/?daddr=Hashevaynu,+144-49+72nd+Drive,+Flushing,+NY+11367")! }
     private var googleMapsApp: URL { URL(string: "comgooglemaps://?daddr=144-49+72nd+Drive,+Flushing,+NY+11367")! }
 
@@ -99,7 +142,7 @@ struct MoreView: View {
                 .background(.white.opacity(0.18), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text("Support Hashevaynu").font(.headline)
-                Text("Partner with us in spreading Torah").font(.subheadline).opacity(0.88)
+                Text("Partner with us in spreading Torah").font(.subheadline)
             }
             Spacer()
         }
@@ -116,7 +159,7 @@ struct MoreView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.primary)
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                if let detail { Text(detail).font(.caption).foregroundStyle(Color.appSecondary) }
             }
             Spacer()
             Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)

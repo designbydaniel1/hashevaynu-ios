@@ -3,6 +3,8 @@ import SwiftUI
 /// The Shiurim tab: announcement, the newest shiur, continue listening,
 /// playlists and the last 30 days of shiurim.
 struct HomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isWide) private var wide
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AnnouncementStore.self) private var announcements
@@ -18,10 +20,14 @@ struct HomeView: View {
                     ForEach(announcements.forHome) { a in
                         AnnouncementTile(announcement: a, dismissible: true).padding(.horizontal).padding(.top, 14)
                     }
-                    if let latest = recent.first {
-                        LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
+                    if wide {
+                        wideHero(recent)
+                    } else {
+                        if let latest = recent.first {
+                            LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
+                        }
+                        continueListening(recent)
                     }
-                    continueListening(recent)
                     playlistRow
                     latestList(recent)
                 }
@@ -46,14 +52,38 @@ struct HomeView: View {
         let total = playlists.playlists.reduce(0) { $0 + $1.episodes.count }
         return Text(playlists.playlists.isEmpty ? "Shiurim from Hashevaynu"
                     : "\(playlists.playlists.count) playlists · \(total.formatted()) shiurim")
-            .font(.subheadline).foregroundStyle(.secondary)
+            .font(.subheadline).foregroundStyle(Color.appSecondary)
             .padding(.horizontal)
     }
 
-    @ViewBuilder private func continueListening(_ recent: [Episode]) -> some View {
-        let started = Shiurim.all(feed: feed, playlists: playlists)
+    private var startedEpisodes: [Episode] {
+        Array(Shiurim.all(feed: feed, playlists: playlists)
             .filter { (library.progress(for: $0) ?? 0) > 0 && (library.progress(for: $0) ?? 0) < 1 }
-            .prefix(6)
+            .prefix(6))
+    }
+
+    /// Wide windows: the newest shiur and Continue listening share one row.
+    @ViewBuilder private func wideHero(_ recent: [Episode]) -> some View {
+        let started = startedEpisodes
+        HStack(alignment: .top, spacing: 20) {
+            if let latest = recent.first {
+                LatestShiurCard(episode: latest).frame(maxWidth: .infinity)
+            }
+            if !started.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Continue listening").font(.title3.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(started.prefix(3)) { ContinueCard(episode: $0, fill: true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 14)
+    }
+
+    @ViewBuilder private func continueListening(_ recent: [Episode]) -> some View {
+        let started = startedEpisodes
         if !started.isEmpty {
             SectionHeader(title: "Continue listening")
             ScrollView(.horizontal, showsIndicators: false) {
@@ -76,10 +106,13 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 PlaylistTile(series: s, size: 132)
                                 Text(s.shortName.isEmpty ? s.name : s.shortName)
-                                    .font(.subheadline.weight(.semibold)).lineLimit(2)
-                                Text(s.subtitle).font(.caption).foregroundStyle(.secondary)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(s.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(width: 132, alignment: .leading)
+                            .frame(width: typeSize.isAccessibilitySize ? 180 : 132, alignment: .leading)
                         }
                         .buttonStyle(.plain)
                     }
@@ -92,9 +125,22 @@ struct HomeView: View {
     @ViewBuilder private func latestList(_ recent: [Episode]) -> some View {
         if !recent.isEmpty {
             SectionHeader(title: "Latest shiurim", note: "Last 30 days")
-            ForEach(recent) { ep in
-                EpisodeRow(episode: ep).padding(.horizontal)
-                Divider().padding(.leading, 84)
+            if wide {
+                // Two columns on wide windows.
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 32), GridItem(.flexible())], spacing: 0) {
+                    ForEach(recent) { ep in
+                        VStack(spacing: 0) {
+                            EpisodeRow(episode: ep)
+                            Divider().padding(.leading, 68)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+            } else {
+                ForEach(recent) { ep in
+                    EpisodeRow(episode: ep).padding(.horizontal)
+                    Divider().padding(.leading, 84)
+                }
             }
         }
     }
@@ -115,7 +161,7 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).font(.title3.bold())
             Spacer()
-            if let note { Text(note).font(.subheadline).foregroundStyle(.secondary) }
+            if let note { Text(note).font(.subheadline).foregroundStyle(Color.appSecondary) }
             if let action, let onAction {
                 Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
             }
@@ -139,7 +185,6 @@ struct LatestShiurCard: View {
                 Spacer()
                 Text(Shiurim.meta(episode)).font(.caption)
             }
-            .opacity(0.85)
             HStack(spacing: 14) {
                 Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
                     .padding(2)
@@ -147,7 +192,7 @@ struct LatestShiurCard: View {
                 Text(episode.title).font(.title3.bold()).lineLimit(3)
             }
             HStack {
-                Text(Shiurim.speaker(of: episode)).font(.subheadline).opacity(0.9)
+                Text(Shiurim.speaker(of: episode)).font(.subheadline)
                 Spacer()
                 Button {
                     playing ? player.pause() : player.play(episode)
@@ -170,6 +215,11 @@ struct LatestShiurCard: View {
 /// A half-finished shiur on the home screen: cover, title, progress, play.
 struct ContinueCard: View {
     let episode: Episode
+    /// Stretch to the available width (the wide home layout) instead of a fixed card width.
+    var fill = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Widens with the user's text size so titles aren't cut short.
+    @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 270
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
 
@@ -177,7 +227,9 @@ struct ContinueCard: View {
         HStack(spacing: 12) {
             Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
             VStack(alignment: .leading, spacing: 8) {
-                Text(episode.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                Text(episode.title).font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                 ProgressView(value: library.progress(for: episode) ?? 0).tint(Color.appBlue)
             }
             Button { player.play(episode) } label: {
@@ -185,12 +237,15 @@ struct ContinueCard: View {
                     .frame(width: 40, height: 40)
                     .background(Color.appBlueFill, in: Circle())
                     .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Resume \(episode.title)")
         }
         .padding(12)
-        .frame(width: 270)
+        .frame(width: fill ? nil : min(width, 360))
+        .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
         .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
     }
 }

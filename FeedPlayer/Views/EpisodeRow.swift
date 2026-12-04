@@ -2,6 +2,8 @@ import SwiftUI
 
 struct EpisodeRow: View {
     let episode: Episode
+    /// An extra destructive menu item, such as Unsave or Remove download.
+    var removal: (label: String, symbol: String, action: () -> Void)? = nil
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(DownloadStore.self) private var downloads
@@ -12,6 +14,19 @@ struct EpisodeRow: View {
         // Tap the row (or its play button) to play. Saving happens in the player.
         Button { player.play(episode) } label: { content }
             .buttonStyle(.plain)
+            // VoiceOver reads the row as one stop: title, details and progress,
+            // with Pause and Mark as Played as actions (the inner play button is hidden).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(episode.title)
+            .accessibilityValue(spokenDetails)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(isCurrent && player.isPlaying ? "Now playing" : "Plays this shiur")
+            .accessibilityAction(named: isCurrent && player.isPlaying ? "Pause" : "Play") {
+                isCurrent ? player.togglePlayPause() : player.play(episode)
+            }
+            .accessibilityAction(named: library.progress(for: episode) == 1 ? "Mark as Unplayed" : "Mark as Played") {
+                library.markFinished(episode, library.progress(for: episode) != 1)
+            }
             .swipeActions(edge: .leading) {
                 if let link = episode.link {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
@@ -32,7 +47,19 @@ struct EpisodeRow: View {
                     done ? Label("Mark as Unplayed", systemImage: "circle")
                          : Label("Mark as Played", systemImage: "checkmark.circle")
                 }
+                if let removal {
+                    Button(role: .destructive, action: removal.action) { Label(removal.label, systemImage: removal.symbol) }
+                }
             }
+    }
+
+    private var spokenDetails: String {
+        var parts = [Shiurim.meta(episode)]
+        if downloads.status(episode) == .downloaded { parts.append("Downloaded") }
+        if let p = library.progress(for: episode) {
+            parts.append(p >= 1 ? "Played" : "\(Int(p * 100)) percent played")
+        }
+        return parts.joined(separator: ", ")
     }
 
     private var content: some View {
@@ -44,7 +71,7 @@ struct EpisodeRow: View {
                     .foregroundStyle(isCurrent ? Color.appBlue : .primary)
                     .lineLimit(2)
                 Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.appSecondary)
                 progressBar
                     .motion(Motion.check, value: library.progress(for: episode) == 1)
             }
@@ -57,9 +84,11 @@ struct EpisodeRow: View {
                     .foregroundStyle(Color.appBlue)
                     .frame(width: 36, height: 36)
                     .background(Color.secondary.opacity(0.12), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isCurrent && player.isPlaying ? "Pause" : "Play")
+            .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
         .padding(.vertical, 4)
@@ -69,7 +98,7 @@ struct EpisodeRow: View {
         if let p = library.progress(for: episode) {
             if p >= 1 {
                 Label("Played", systemImage: "checkmark.circle.fill")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.caption2).foregroundStyle(Color.appSecondary)
                     .transition(.successCheck)
             } else {
                 ProgressView(value: p).tint(Color.appBlue).frame(maxWidth: 120)
@@ -97,7 +126,7 @@ struct Artwork: View {
             } else {
                 ZStack {
                     Color.secondary.opacity(0.2)
-                    Image(systemName: "music.note").foregroundStyle(.secondary)
+                    Image(systemName: "music.note").foregroundStyle(Color.appSecondary)
                 }
             }
         }

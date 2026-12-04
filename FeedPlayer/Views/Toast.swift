@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import UIKit
 
 /// #22 Toast: short confirmations like "Saved for later" that rise from the bottom.
 @MainActor @Observable
@@ -10,6 +11,8 @@ final class ToastCenter {
 
     func show(_ text: String, symbol: String) {
         current = Toast(text: text, symbol: symbol)
+        // Speak it for VoiceOver users, who otherwise never hear the confirmation.
+        UIAccessibility.post(notification: .announcement, argument: text)
         hideTask?.cancel()
         hideTask = Task {
             try? await Task.sleep(for: .seconds(2))

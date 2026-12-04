@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode
@@ -46,22 +46,35 @@ jobs:
           SHOT_WAIT: ${{ contains(inputs.runner, 'intel') && '30' || '14' }}
         run: |
           set -x
-          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 17')) )" 2>/dev/null || true)
-          [ -z "$DEV" ] && DEV=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$DEV"
-          xcrun simctl bootstatus "$DEV" -b
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/FeedPlayer.app" -maxdepth 6 | head -1)
-          xcrun simctl install "$DEV" "$APP"
           mkdir -p shots
-          # Allow notifications up front so the permission prompt doesn't cover the screenshots.
-          xcrun simctl privacy "$DEV" grant notifications org.hashevaynu.app || true
-          xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
+          # First available simulator whose name starts with $1 (e.g. "iPhone 17", "iPad Air").
+          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith(sys.argv[1])))" "$1" 2>/dev/null || true; }
+          setup() {
+            xcrun simctl boot "$DEV"
+            xcrun simctl bootstatus "$DEV" -b
+            xcrun simctl install "$DEV" "$APP"
+            # Allow notifications up front so the permission prompt doesn't cover the screenshots.
+            xcrun simctl privacy "$DEV" grant notifications org.hashevaynu.app || true
+            xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
+          }
           shot() { name=$1; mode=$2; shift 2
             xcrun simctl ui "$DEV" appearance $mode
             xcrun simctl terminate "$DEV" org.hashevaynu.app || true
             xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
             sleep ${SHOT_WAIT:-14}
-            xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"; }
+            xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"
+            # Landscape shots come out portrait-shaped; turn them so they read the right way up.
+            case "$name" in *land*)
+              W=$(sips -g pixelWidth "shots/$name-$mode.png" | awk '/pixelWidth/{print $2}')
+              H=$(sips -g pixelHeight "shots/$name-$mode.png" | awk '/pixelHeight/{print $2}')
+              [ "$W" -lt "$H" ] && sips -r 270 "shots/$name-$mode.png" >/dev/null ;;
+            esac; }
+
+          # iPhone, portrait
+          DEV=$(pick "iPhone 17")
+          [ -z "$DEV" ] && DEV=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
+          setup
           shot seeded light -demoSeed YES
           shot home light
           shot home dark
@@ -74,6 +87,31 @@ jobs:
           shot topic light -startTab series -demoTopic YES
           shot player light -demoPlayer YES
           shot search light -demoSearch YES
+          # iPhone, landscape
+          shot iphone-land-home light -landscape YES
+          shot iphone-land-map light -landscape YES -startTab daf -demoMap YES
+          shot iphone-land-player light -landscape YES -demoPlayer YES
+          xcrun simctl shutdown "$DEV" || true
+
+          # iPad, portrait and landscape
+          DEV=$(pick "iPad Air"); [ -z "$DEV" ] && DEV=$(pick "iPad")
+          if [ -n "$DEV" ]; then
+            setup
+            shot ipad-seeded light -demoSeed YES
+            shot ipad-home light
+            shot ipad-daf light -startTab daf
+            shot ipad-saved light -startTab saved
+            shot ipad-player light -demoPlayer YES
+            shot ipad-land-home light -landscape YES
+            shot ipad-land-home dark -landscape YES
+            shot ipad-land-daf light -landscape YES -startTab daf
+            shot ipad-land-map light -landscape YES -startTab daf -demoMap YES
+            shot ipad-land-series light -landscape YES -startTab series
+            shot ipad-land-saved light -landscape YES -startTab saved
+            shot ipad-land-more light -landscape YES -startTab more
+            shot ipad-land-player light -landscape YES -demoPlayer YES
+            shot ipad-land-search light -landscape YES -demoSearch YES
+          fi
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4

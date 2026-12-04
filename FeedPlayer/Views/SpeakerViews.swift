@@ -86,7 +86,7 @@ struct SpeakerView: View {
                     Text(speaker.name).font(.title2.bold())
                     if !theirs.isEmpty {
                         Text("\(theirs.count) playlists · \(theirs.reduce(0) { $0 + $1.episodes.count }.formatted()) shiurim")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Color.appSecondary)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -120,7 +120,7 @@ struct SpeakerView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.title3.bold())
-                Text("\(items.count)").font(.subheadline).foregroundStyle(.secondary)
+                Text("\(items.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                 Spacer()
                 Button("See all", action: seeAll).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
             }
@@ -157,8 +157,8 @@ private struct BookCard: View {
                 .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
                 .accessibilityLabel("\(book.title) cover")
             VStack(alignment: .leading, spacing: 4) {
-                Text(book.title).font(.headline) + Text(book.hebrew.map { "  \($0)" } ?? "").font(.headline).foregroundColor(.secondary)
-                Text(book.subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(book.title).font(.headline) + Text(book.hebrew.map { "  \($0)" } ?? "").font(.headline).foregroundColor(Color.appSecondary)
+                Text(book.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
                 Text(book.about).font(.footnote).padding(.top, 2)
                 FlowButtons(links: book.actions).padding(.top, 6)
             }
@@ -182,7 +182,7 @@ private struct LinkList: View {
                             .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(l.title).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                            Text(detail(l.url)).font(.caption).foregroundStyle(.secondary)
+                            Text(detail(l.url)).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
                         Image(systemName: "arrow.up.right").font(.caption.bold()).foregroundStyle(.tertiary)
