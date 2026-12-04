@@ -17,12 +17,14 @@ struct TopicTile: View {
     }
 }
 
-/// A grid of topics: two columns, four when the window is wide.
+/// A grid of topics: two columns, four when the window is wide (three on the open
+/// iPhone Duo held upright).
 struct TopicGrid: View {
     let topics: [Topic]
     @Environment(\.isWide) private var wide
+    @Environment(\.isTightWide) private var tight
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: wide ? 4 : 2), spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: !wide ? 2 : tight ? 3 : 4), spacing: 10) {
             ForEach(topics) { t in
                 NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
             }
