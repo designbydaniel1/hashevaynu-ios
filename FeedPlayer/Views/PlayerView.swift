@@ -8,6 +8,9 @@ struct PlayerView: View {
     @Environment(ToastCenter.self) private var toasts
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
+    /// Transport icons grow with the user's text size, up to a limit that still fits.
+    @ScaledMetric(relativeTo: .title) private var controlIcon: CGFloat = 30
+    @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
 
     var body: some View {
         @Bindable var player = player
@@ -31,6 +34,8 @@ struct PlayerView: View {
                     Slider(value: $player.currentTime, in: 0...max(player.duration, 1),
                            onEditingChanged: { player.setScrubbing($0) })
                         .tint(Color.appBlue)
+                        .accessibilityLabel("Playback position")
+                        .accessibilityValue("\(player.currentTime.spoken) of \(player.duration.spoken)")
                     HStack {
                         Text(player.currentTime.clock)
                         Spacer()
@@ -39,21 +44,22 @@ struct PlayerView: View {
                         Text("−" + max(0, player.duration - player.currentTime).clock)
                     }
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 }
                 Spacer(minLength: 12)
                 HStack(spacing: 44) {
-                    Button { player.skip(by: -15) } label: { Image(systemName: "gobackward.15").font(.system(size: 30)) }
+                    Button { player.skip(by: -15) } label: { Image(systemName: "gobackward.15").font(.system(size: min(controlIcon, 44))) }
                         .accessibilityLabel("Skip back 15 seconds")
                     Button { player.togglePlayPause() } label: {
                         SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 30))
-                            .frame(width: 80, height: 80)
+                            .font(.system(size: min(controlIcon, 44)))
+                            .frame(width: min(playButton, 110), height: min(playButton, 110))
                             .background(Color.appBlueFill, in: Circle())
                             .foregroundStyle(.white)
                             .shadow(color: Color.appBlue.opacity(0.3), radius: 12, y: 6)
                     }
                     .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-                    Button { player.skip(by: 30) } label: { Image(systemName: "goforward.30").font(.system(size: 30)) }
+                    Button { player.skip(by: 30) } label: { Image(systemName: "goforward.30").font(.system(size: min(controlIcon, 44))) }
                         .accessibilityLabel("Skip forward 30 seconds")
                 }
                 .foregroundStyle(.primary)
@@ -70,7 +76,7 @@ struct PlayerView: View {
 
     private func header(_ ep: Episode) -> some View {
         HStack {
-            Color.clear.frame(width: 36, height: 36)
+            Color.clear.frame(width: 44, height: 44)
             Spacer()
             Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(.secondary)
             Spacer()
@@ -78,6 +84,8 @@ struct PlayerView: View {
                 Image(systemName: "chevron.down").font(.headline)
                     .frame(width: 36, height: 36)
                     .background(Color.secondary.opacity(0.12), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .foregroundStyle(.primary)
             .accessibilityLabel("Minimize player")
@@ -95,7 +103,11 @@ struct PlayerView: View {
                 }
                 .accessibilityLabel("Share")
             } else {
-                ActionTile { Image(systemName: "square.and.arrow.up") }.opacity(0.4)
+                Button {} label: { ActionTile { Image(systemName: "square.and.arrow.up") } }
+                    .disabled(true)
+                    .opacity(0.4)
+                    .accessibilityLabel("Share")
+                    .accessibilityHint("Not available for this shiur")
             }
             DownloadButton(episode: ep)
             Button {

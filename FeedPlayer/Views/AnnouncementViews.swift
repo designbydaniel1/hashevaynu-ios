@@ -43,11 +43,11 @@ struct AnnouncementTile: View {
             if dismissible {
                 Button { withAnimation { store.dismiss(announcement) } } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Hide announcement")
-                .padding(6)
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: 18))

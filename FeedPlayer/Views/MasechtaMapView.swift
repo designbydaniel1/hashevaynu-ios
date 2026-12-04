@@ -143,6 +143,8 @@ struct MasechtaMapView: View {
                 Button { withAnimation(.snappy) { selected = nil } } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 30, height: 30)
                         .background(Color.secondary.opacity(0.15), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")

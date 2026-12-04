@@ -12,6 +12,19 @@ struct EpisodeRow: View {
         // Tap the row (or its play button) to play. Saving happens in the player.
         Button { player.play(episode) } label: { content }
             .buttonStyle(.plain)
+            // VoiceOver reads the row as one stop: title, details and progress,
+            // with Pause and Mark as Played as actions (the inner play button is hidden).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(episode.title)
+            .accessibilityValue(spokenDetails)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(isCurrent && player.isPlaying ? "Now playing" : "Plays this shiur")
+            .accessibilityAction(named: isCurrent && player.isPlaying ? "Pause" : "Play") {
+                isCurrent ? player.togglePlayPause() : player.play(episode)
+            }
+            .accessibilityAction(named: library.progress(for: episode) == 1 ? "Mark as Unplayed" : "Mark as Played") {
+                library.markFinished(episode, library.progress(for: episode) != 1)
+            }
             .swipeActions(edge: .leading) {
                 if let link = episode.link {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
@@ -33,6 +46,15 @@ struct EpisodeRow: View {
                          : Label("Mark as Played", systemImage: "checkmark.circle")
                 }
             }
+    }
+
+    private var spokenDetails: String {
+        var parts = [Shiurim.meta(episode)]
+        if downloads.status(episode) == .downloaded { parts.append("Downloaded") }
+        if let p = library.progress(for: episode) {
+            parts.append(p >= 1 ? "Played" : "\(Int(p * 100)) percent played")
+        }
+        return parts.joined(separator: ", ")
     }
 
     private var content: some View {
@@ -57,9 +79,11 @@ struct EpisodeRow: View {
                     .foregroundStyle(Color.appBlue)
                     .frame(width: 36, height: 36)
                     .background(Color.secondary.opacity(0.12), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isCurrent && player.isPlaying ? "Pause" : "Play")
+            .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
         .padding(.vertical, 4)

@@ -100,7 +100,7 @@ private struct GlassTabBar: ViewModifier {
     }
 
     private var accessory: some View {
-        MiniPlayerView(style: .accessory)
+        MiniPlayerView(style: .accessory, onOpen: { showPlayer = true })
             .contentShape(Rectangle())
             .onTapGesture { showPlayer = true }
     }
@@ -127,7 +127,7 @@ struct MiniPlayerHost: ViewModifier {
             base.safeAreaInset(edge: .bottom) {
                 ZStack {
                     if player.current != nil {
-                        MiniPlayerView()
+                        MiniPlayerView(onOpen: { nav.showPlayer = true })
                             .onTapGesture { nav.showPlayer = true }
                             .transition(.toast)
                     }

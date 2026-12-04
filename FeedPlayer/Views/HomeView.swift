@@ -3,6 +3,7 @@ import SwiftUI
 /// The Shiurim tab: announcement, the newest shiur, continue listening,
 /// playlists and the last 30 days of shiurim.
 struct HomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AnnouncementStore.self) private var announcements
@@ -76,10 +77,13 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 PlaylistTile(series: s, size: 132)
                                 Text(s.shortName.isEmpty ? s.name : s.shortName)
-                                    .font(.subheadline.weight(.semibold)).lineLimit(2)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(s.subtitle).font(.caption).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(width: 132, alignment: .leading)
+                            .frame(width: typeSize.isAccessibilitySize ? 180 : 132, alignment: .leading)
                         }
                         .buttonStyle(.plain)
                     }
@@ -170,6 +174,9 @@ struct LatestShiurCard: View {
 /// A half-finished shiur on the home screen: cover, title, progress, play.
 struct ContinueCard: View {
     let episode: Episode
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Widens with the user's text size so titles aren't cut short.
+    @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 270
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
 
@@ -177,7 +184,8 @@ struct ContinueCard: View {
         HStack(spacing: 12) {
             Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
             VStack(alignment: .leading, spacing: 8) {
-                Text(episode.title).font(.subheadline.weight(.semibold)).lineLimit(2)
+                Text(episode.title).font(.subheadline.weight(.semibold))
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                 ProgressView(value: library.progress(for: episode) ?? 0).tint(Color.appBlue)
             }
             Button { player.play(episode) } label: {
@@ -185,12 +193,14 @@ struct ContinueCard: View {
                     .frame(width: 40, height: 40)
                     .background(Color.appBlueFill, in: Circle())
                     .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Resume \(episode.title)")
         }
         .padding(12)
-        .frame(width: 270)
+        .frame(width: min(width, 360))
         .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
     }
 }
