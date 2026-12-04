@@ -55,13 +55,13 @@ jobs:
         run: |
           set -o pipefail
           # Build number goes up by one with every run, as App Store Connect requires.
-          # Sign for distribution (App Store), which needs no registered devices.
+          # The archive is built unsigned. The upload step below signs it for the App Store
+          # (distribution), which needs no registered devices. Signing here would use a
+          # development profile, and that fails on a team with no iPhones registered.
           xcodebuild -project FeedPlayer.xcodeproj -scheme FeedPlayer -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Hashevaynu.xcarchive \
-            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION=${{ inputs.version || '1.0' }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             archive 2>&1 | tee archive.log | grep -E "error|warning: .*sign|ARCHIVE" || true
           test -d build/Hashevaynu.xcarchive || { tail -80 archive.log; exit 1; }
       - name: Upload to App Store Connect
