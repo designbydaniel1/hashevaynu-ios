@@ -8,7 +8,7 @@ struct TopicTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(topic.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(2)
-            Text("\(TopicIndex.count(topic, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(.secondary)
+            Text("\(TopicIndex.count(topic, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
@@ -17,11 +17,12 @@ struct TopicTile: View {
     }
 }
 
-/// A two-column grid of topics.
+/// A grid of topics: two columns, four when the window is wide.
 struct TopicGrid: View {
     let topics: [Topic]
+    @Environment(\.isWide) private var wide
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: wide ? 4 : 2), spacing: 10) {
             ForEach(topics) { t in
                 NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
             }
@@ -39,7 +40,7 @@ struct TopicsSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Topics").font(.title3.bold())
-                    Text("\(ranked.count)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(ranked.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                     Spacer()
                     NavigationLink("See all") { AllTopicsView() }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
@@ -56,7 +57,7 @@ struct AllTopicsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Shiurim grouped by subject, across every playlist").font(.subheadline).foregroundStyle(.secondary)
+                Text("Shiurim grouped by subject, across every playlist").font(.subheadline).foregroundStyle(Color.appSecondary)
                 TopicGrid(topics: TopicIndex.ranked(in: playlists))
             }
             .padding()
@@ -80,7 +81,7 @@ struct TopicView: View {
         List {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(hits.count.formatted()) shiurim · \(grouped(hits).count) playlists")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Color.appSecondary)
                 if kinds.count > 2 {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -113,7 +114,7 @@ struct TopicView: View {
                                         Text(list.shortName.isEmpty ? list.name : list.shortName)
                                             .font(.subheadline.weight(.semibold)).lineLimit(2)
                                         Text(n == list.episodes.count ? "\(n) shiurim" : "\(n) about \(topic.name)")
-                                            .font(.caption).foregroundStyle(.secondary)
+                                            .font(.caption).foregroundStyle(Color.appSecondary)
                                     }
                                     .frame(width: 120, alignment: .leading)
                                 }
@@ -129,7 +130,7 @@ struct TopicView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Shiurim").font(.title3.bold())
                 Spacer()
-                Text("Newest first").font(.subheadline).foregroundStyle(.secondary)
+                Text("Newest first").font(.subheadline).foregroundStyle(Color.appSecondary)
             }
             .listRowBackground(Color.clear).listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 18, leading: 16, bottom: 4, trailing: 16))

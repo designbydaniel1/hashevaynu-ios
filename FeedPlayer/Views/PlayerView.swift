@@ -8,58 +8,45 @@ struct PlayerView: View {
     @Environment(ToastCenter.self) private var toasts
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
+    /// Transport icons grow with the user's text size, up to a limit that still fits.
+    @ScaledMetric(relativeTo: .title) private var controlIcon: CGFloat = 30
+    @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
 
     var body: some View {
-        @Bindable var player = player
         if let ep = player.current {
-            VStack(spacing: 0) {
-                header(ep)
-                Spacer(minLength: 12)
-                Artwork(url: ep.imageURL, size: 300, badge: ep.badge, tint: ep.tint)
-                    .shadow(color: .black.opacity(0.2), radius: 20, y: 12)
-                    .scaleEffect(player.isPlaying ? 1 : 0.9)
-                    .animation(.spring(duration: 0.35, bounce: 0.3), value: player.isPlaying)
-                Spacer(minLength: 12)
-                VStack(spacing: 4) {
-                    Text(ep.title).font(.title3.bold()).multilineTextAlignment(.center).lineLimit(3)
-                    Text([Shiurim.speaker(of: ep), Shiurim.meta(ep).components(separatedBy: " · ").first ?? ""]
-                        .filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 12)
-                VStack(spacing: 4) {
-                    Slider(value: $player.currentTime, in: 0...max(player.duration, 1),
-                           onEditingChanged: { player.setScrubbing($0) })
-                        .tint(Color.appBlue)
-                    HStack {
-                        Text(player.currentTime.clock)
-                        Spacer()
-                        if player.isBuffering { ProgressView().controlSize(.mini) }
-                        Spacer()
-                        Text("−" + max(0, player.duration - player.currentTime).clock)
+            GeometryReader { g in
+                // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
+                if g.size.width > g.size.height && g.size.width >= 600 {
+                    VStack(spacing: 0) {
+                        header(ep)
+                        HStack(spacing: 40) {
+                            artwork(ep, size: max(120, min(g.size.height - 120, 340)))
+                            VStack(spacing: 18) {
+                                titles(ep, align: .leading)
+                                scrubber
+                                transport
+                                actions(ep)
+                            }
+                            .frame(maxWidth: 520)
+                        }
+                        .frame(maxHeight: .infinity)
                     }
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 12)
-                HStack(spacing: 44) {
-                    Button { player.skip(by: -15) } label: { Image(systemName: "gobackward.15").font(.system(size: 30)) }
-                        .accessibilityLabel("Skip back 15 seconds")
-                    Button { player.togglePlayPause() } label: {
-                        SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 30))
-                            .frame(width: 80, height: 80)
-                            .background(Color.appBlueFill, in: Circle())
-                            .foregroundStyle(.white)
-                            .shadow(color: Color.appBlue.opacity(0.3), radius: 12, y: 6)
+                } else {
+                    VStack(spacing: 0) {
+                        header(ep)
+                        Spacer(minLength: 12)
+                        artwork(ep, size: min(300, g.size.width - 48))
+                        Spacer(minLength: 12)
+                        titles(ep, align: .center)
+                        Spacer(minLength: 12)
+                        scrubber
+                        Spacer(minLength: 12)
+                        transport
+                        Spacer(minLength: 12)
+                        actions(ep)
+                        Spacer(minLength: 12)
                     }
-                    .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-                    Button { player.skip(by: 30) } label: { Image(systemName: "goforward.30").font(.system(size: 30)) }
-                        .accessibilityLabel("Skip forward 30 seconds")
                 }
-                .foregroundStyle(.primary)
-                Spacer(minLength: 12)
-                actions(ep)
-                Spacer(minLength: 12)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
@@ -68,16 +55,74 @@ struct PlayerView: View {
         }
     }
 
+    private func artwork(_ ep: Episode, size: CGFloat) -> some View {
+        Artwork(url: ep.imageURL, size: size, badge: ep.badge, tint: ep.tint)
+            .shadow(color: .black.opacity(0.2), radius: 20, y: 12)
+            .scaleEffect(player.isPlaying ? 1 : 0.9)
+            .animation(.spring(duration: 0.35, bounce: 0.3), value: player.isPlaying)
+    }
+
+    private func titles(_ ep: Episode, align: TextAlignment) -> some View {
+        VStack(alignment: align == .leading ? .leading : .center, spacing: 4) {
+            Text(ep.title).font(.title3.bold()).multilineTextAlignment(align).lineLimit(3)
+            Text([Shiurim.speaker(of: ep), Shiurim.meta(ep).components(separatedBy: " · ").first ?? ""]
+                .filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.subheadline).foregroundStyle(Color.appSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .center)
+    }
+
+    private var scrubber: some View {
+        @Bindable var player = player
+        return VStack(spacing: 4) {
+            Slider(value: $player.currentTime, in: 0...max(player.duration, 1),
+                   onEditingChanged: { player.setScrubbing($0) })
+                .tint(Color.appBlue)
+                .accessibilityLabel("Playback position")
+                .accessibilityValue("\(player.currentTime.spoken) of \(player.duration.spoken)")
+            HStack {
+                Text(player.currentTime.clock)
+                Spacer()
+                if player.isBuffering { ProgressView().controlSize(.mini) }
+                Spacer()
+                Text("−" + max(0, player.duration - player.currentTime).clock)
+            }
+            .font(.caption.monospacedDigit()).foregroundStyle(Color.appSecondary)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var transport: some View {
+        HStack(spacing: 44) {
+            Button { player.skip(by: -15) } label: { Image(systemName: "gobackward.15").font(.system(size: min(controlIcon, 44))) }
+                .accessibilityLabel("Skip back 15 seconds")
+            Button { player.togglePlayPause() } label: {
+                SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: min(controlIcon, 44)))
+                    .frame(width: min(playButton, 110), height: min(playButton, 110))
+                    .background(Color.appBlueFill, in: Circle())
+                    .foregroundStyle(.white)
+                    .shadow(color: Color.appBlue.opacity(0.3), radius: 12, y: 6)
+            }
+            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            Button { player.skip(by: 30) } label: { Image(systemName: "goforward.30").font(.system(size: min(controlIcon, 44))) }
+                .accessibilityLabel("Skip forward 30 seconds")
+        }
+        .foregroundStyle(.primary)
+    }
+
     private func header(_ ep: Episode) -> some View {
         HStack {
-            Color.clear.frame(width: 36, height: 36)
+            Color.clear.frame(width: 44, height: 44)
             Spacer()
-            Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(.secondary)
+            Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
             Spacer()
             Button { dismiss() } label: {
                 Image(systemName: "chevron.down").font(.headline)
                     .frame(width: 36, height: 36)
                     .background(Color.secondary.opacity(0.12), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .foregroundStyle(.primary)
             .accessibilityLabel("Minimize player")
@@ -95,7 +140,11 @@ struct PlayerView: View {
                 }
                 .accessibilityLabel("Share")
             } else {
-                ActionTile { Image(systemName: "square.and.arrow.up") }.opacity(0.4)
+                Button {} label: { ActionTile { Image(systemName: "square.and.arrow.up") } }
+                    .disabled(true)
+                    .opacity(0.4)
+                    .accessibilityLabel("Share")
+                    .accessibilityHint("Not available for this shiur")
             }
             DownloadButton(episode: ep)
             Button {
