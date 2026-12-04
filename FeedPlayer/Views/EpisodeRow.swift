@@ -2,6 +2,8 @@ import SwiftUI
 
 struct EpisodeRow: View {
     let episode: Episode
+    /// An extra destructive menu item, such as Unsave or Remove download.
+    var removal: (label: String, symbol: String, action: () -> Void)? = nil
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(DownloadStore.self) private var downloads
@@ -44,6 +46,9 @@ struct EpisodeRow: View {
                 Button { library.markFinished(episode, !done) } label: {
                     done ? Label("Mark as Unplayed", systemImage: "circle")
                          : Label("Mark as Played", systemImage: "checkmark.circle")
+                }
+                if let removal {
+                    Button(role: .destructive, action: removal.action) { Label(removal.label, systemImage: removal.symbol) }
                 }
             }
     }

@@ -7,6 +7,7 @@ struct DafView: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(AppNavigation.self) private var nav
+    @Environment(\.isWide) private var wide
 
     private var masechtos: [Series] { playlists.playlists.filter { $0.category == "daf" } }
 
@@ -16,12 +17,33 @@ struct DafView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Rabbi Avi Zakutinsky").font(.subheadline).foregroundStyle(Color.appSecondary).padding(.horizontal)
                     if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
-                        todayCard(today).padding(.horizontal).padding(.top, 14)
+                        if wide, let current = masechtos.first {
+                            // Wide windows: today's daf beside this masechta's progress.
+                            HStack(alignment: .top, spacing: 20) {
+                                todayCard(today).frame(maxHeight: .infinity, alignment: .top)
+                                progressCard(current)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal).padding(.top, 14)
+                        } else {
+                            todayCard(today).padding(.horizontal).padding(.top, 14)
+                        }
                     }
                     SectionHeader(title: "Daf map", note: "\(masechtos.count) masechtos")
-                    ForEach(masechtos) { m in
-                        NavigationLink(value: m) { masechtaRow(m) }.buttonStyle(.plain)
-                        Divider().padding(.leading, 72)
+                    if wide {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 0) {
+                            ForEach(masechtos) { m in
+                                VStack(spacing: 0) {
+                                    NavigationLink(value: m) { masechtaRow(m) }.buttonStyle(.plain)
+                                    Divider().padding(.leading, 72)
+                                }
+                            }
+                        }
+                    } else {
+                        ForEach(masechtos) { m in
+                            NavigationLink(value: m) { masechtaRow(m) }.buttonStyle(.plain)
+                            Divider().padding(.leading, 72)
+                        }
                     }
                 }
                 .padding(.bottom, 24)
@@ -58,9 +80,46 @@ struct DafView: View {
         .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 22))
     }
 
-    private func masechtaRow(_ m: Series) -> some View {
+    private func counts(_ m: Series) -> (learned: Int, total: Int) {
         let learned = m.episodes.filter { library.progress(for: $0) == 1 }.count
         let total = DafYomi.lastDaf(m.shortName.isEmpty ? m.name : m.shortName).map { $0 - 1 } ?? m.episodes.count
+        return (learned, total)
+    }
+
+    /// The current masechta's progress ring, beside today's daf on wide windows.
+    private func progressCard(_ m: Series) -> some View {
+        let (learned, total) = counts(m)
+        let pct = total > 0 ? Double(learned) / Double(total) : 0
+        return NavigationLink(value: m) {
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 9)
+                    Circle().trim(from: 0, to: pct)
+                        .stroke(Color.appBlueFill, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text("\(Int((pct * 100).rounded()))%").font(.title3.bold())
+                }
+                .frame(width: 92, height: 92)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("THIS MASECHTA").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Color.appSecondary)
+                    Text(m.shortName.isEmpty ? m.name : m.shortName).font(.headline)
+                    Text("\(learned) of \(total) dafim learned").font(.subheadline).foregroundStyle(Color.appSecondary)
+                    Text("Open daf map").font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 22))
+            .contentShape(RoundedRectangle(cornerRadius: 22))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func masechtaRow(_ m: Series) -> some View {
+        let (learned, total) = counts(m)
         return HStack(spacing: 12) {
             PlaylistTile(series: m, size: 48)
             VStack(alignment: .leading, spacing: 4) {

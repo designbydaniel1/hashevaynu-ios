@@ -10,6 +10,7 @@ struct SearchView: View {
     @State private var query = ""
     @State private var scope = Scope.all
     @FocusState private var focused: Bool
+    @Environment(\.isWide) private var wide
 
     enum Scope: String, CaseIterable { case all = "All", shiurim = "Shiurim", playlists = "Playlists" }
 
@@ -75,7 +76,7 @@ struct SearchView: View {
     }
 
     private var browse: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: wide ? 3 : 2), spacing: 12) {
             ForEach(tiles) { t in
                 Button { open(t.id) } label: {
                     ZStack(alignment: .bottomLeading) {

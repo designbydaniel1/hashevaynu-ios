@@ -4,6 +4,7 @@ import SwiftUI
 /// playlists and the last 30 days of shiurim.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isWide) private var wide
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AnnouncementStore.self) private var announcements
@@ -19,10 +20,14 @@ struct HomeView: View {
                     ForEach(announcements.forHome) { a in
                         AnnouncementTile(announcement: a, dismissible: true).padding(.horizontal).padding(.top, 14)
                     }
-                    if let latest = recent.first {
-                        LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
+                    if wide {
+                        wideHero(recent)
+                    } else {
+                        if let latest = recent.first {
+                            LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
+                        }
+                        continueListening(recent)
                     }
-                    continueListening(recent)
                     playlistRow
                     latestList(recent)
                 }
@@ -51,10 +56,34 @@ struct HomeView: View {
             .padding(.horizontal)
     }
 
-    @ViewBuilder private func continueListening(_ recent: [Episode]) -> some View {
-        let started = Shiurim.all(feed: feed, playlists: playlists)
+    private var startedEpisodes: [Episode] {
+        Array(Shiurim.all(feed: feed, playlists: playlists)
             .filter { (library.progress(for: $0) ?? 0) > 0 && (library.progress(for: $0) ?? 0) < 1 }
-            .prefix(6)
+            .prefix(6))
+    }
+
+    /// Wide windows: the newest shiur and Continue listening share one row.
+    @ViewBuilder private func wideHero(_ recent: [Episode]) -> some View {
+        let started = startedEpisodes
+        HStack(alignment: .top, spacing: 20) {
+            if let latest = recent.first {
+                LatestShiurCard(episode: latest).frame(maxWidth: .infinity)
+            }
+            if !started.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Continue listening").font(.title3.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(started.prefix(3)) { ContinueCard(episode: $0, fill: true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 14)
+    }
+
+    @ViewBuilder private func continueListening(_ recent: [Episode]) -> some View {
+        let started = startedEpisodes
         if !started.isEmpty {
             SectionHeader(title: "Continue listening")
             ScrollView(.horizontal, showsIndicators: false) {
@@ -96,9 +125,22 @@ struct HomeView: View {
     @ViewBuilder private func latestList(_ recent: [Episode]) -> some View {
         if !recent.isEmpty {
             SectionHeader(title: "Latest shiurim", note: "Last 30 days")
-            ForEach(recent) { ep in
-                EpisodeRow(episode: ep).padding(.horizontal)
-                Divider().padding(.leading, 84)
+            if wide {
+                // Two columns on wide windows.
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 32), GridItem(.flexible())], spacing: 0) {
+                    ForEach(recent) { ep in
+                        VStack(spacing: 0) {
+                            EpisodeRow(episode: ep)
+                            Divider().padding(.leading, 68)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+            } else {
+                ForEach(recent) { ep in
+                    EpisodeRow(episode: ep).padding(.horizontal)
+                    Divider().padding(.leading, 84)
+                }
             }
         }
     }
@@ -173,6 +215,8 @@ struct LatestShiurCard: View {
 /// A half-finished shiur on the home screen: cover, title, progress, play.
 struct ContinueCard: View {
     let episode: Episode
+    /// Stretch to the available width (the wide home layout) instead of a fixed card width.
+    var fill = false
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Widens with the user's text size so titles aren't cut short.
     @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 270
@@ -184,6 +228,7 @@ struct ContinueCard: View {
             Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
             VStack(alignment: .leading, spacing: 8) {
                 Text(episode.title).font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                 ProgressView(value: library.progress(for: episode) ?? 0).tint(Color.appBlue)
             }
@@ -199,7 +244,8 @@ struct ContinueCard: View {
             .accessibilityLabel("Resume \(episode.title)")
         }
         .padding(12)
-        .frame(width: min(width, 360))
+        .frame(width: fill ? nil : min(width, 360))
+        .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
         .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
     }
 }

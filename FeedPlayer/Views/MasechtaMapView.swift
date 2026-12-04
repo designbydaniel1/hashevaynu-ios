@@ -7,6 +7,7 @@ struct MasechtaMapView: View {
     @Environment(Library.self) private var library
     @Environment(AudioPlayer.self) private var player
     @State private var selected: Int?
+    @Environment(\.isWide) private var wide
 
     private var name: String { series.shortName.isEmpty ? series.name : series.shortName }
 
@@ -35,26 +36,49 @@ struct MasechtaMapView: View {
         let dafim = Array(2...lastDaf)
         let learned = dafim.filter { if case .learned = state($0) { return true }; return false }.count
         let started = dafim.compactMap { d -> Int? in if case .started = state(d) { return d }; return nil }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header(learned: learned, total: dafim.count, started: started)
-                legend
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 7), spacing: 10) {
-                    ForEach(dafim, id: \.self) { d in
-                        Button { withAnimation(.snappy) { selected = selected == d ? nil : d } } label: { cell(d) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Daf \(d), \(label(state(d)))")
+        Group {
+            if wide {
+                // Wide windows: progress and the tapped daf in a panel beside a wider map.
+                HStack(alignment: .top, spacing: 24) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            header(learned: learned, total: dafim.count, started: started)
+                            legend
+                            if let d = selected { dafCard(d).transition(.opacity) }
+                        }
+                        .padding(.vertical)
                     }
+                    .frame(width: 340)
+                    ScrollView { grid(dafim, columns: 11).padding(.vertical) }
+                }
+                .padding(.horizontal)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header(learned: learned, total: dafim.count, started: started)
+                        legend
+                        grid(dafim, columns: 7)
+                    }
+                    .padding()
+                    .padding(.bottom, selected == nil ? 0 : 150)
                 }
             }
-            .padding()
-            .padding(.bottom, selected == nil ? 0 : 150)
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .withMiniPlayer()
         .safeAreaInset(edge: .bottom) {
-            if let d = selected { dafCard(d).transition(.move(edge: .bottom).combined(with: .opacity)) }
+            if !wide, let d = selected { dafCard(d).transition(.move(edge: .bottom).combined(with: .opacity)) }
+        }
+    }
+
+    private func grid(_ dafim: [Int], columns: Int) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 10) {
+            ForEach(dafim, id: \.self) { d in
+                Button { withAnimation(.snappy) { selected = selected == d ? nil : d } } label: { cell(d) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Daf \(d), \(label(state(d)))")
+            }
         }
     }
 

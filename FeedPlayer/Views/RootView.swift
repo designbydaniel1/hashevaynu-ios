@@ -30,12 +30,13 @@ struct RootView: View {
                 .tag(AppNavigation.Tab.more)
         }
         .tint(Color.appBlue)
+        .providesWidthClass()
         .modifier(GlassTabBar(showPlayer: $nav.showPlayer))
         // The player is a native bottom sheet: swipe down or tap the chevron to minimize.
         // You land back exactly where you were.
-        .sheet(isPresented: $nav.showPlayer) { PlayerView() }
+        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()) }
         .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0) }
-        .fullScreenCover(isPresented: $nav.showSearch) { SearchView() }
+        .fullScreenCover(isPresented: $nav.showSearch) { SearchView().providesWidthClass() }
         .environment(nav)
         .overlay { ToastOverlay() }
         .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
@@ -140,4 +141,16 @@ struct MiniPlayerHost: ViewModifier {
 
 extension View {
     func withMiniPlayer() -> some View { modifier(MiniPlayerHost()) }
+}
+
+/// On iPad (iOS 18+) the player opens as a large page sheet, wide enough in
+/// landscape for the side-by-side layout. iPhone keeps the normal sheet.
+private struct LargePlayerSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.presentationSizing(.page)
+        } else {
+            content
+        }
+    }
 }
