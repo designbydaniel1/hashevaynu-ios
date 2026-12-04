@@ -9,6 +9,7 @@ struct RootView: View {
     @Environment(DownloadStore.self) private var downloads
     @Environment(\.scenePhase) private var scenePhase
     @State private var nav = AppNavigation()
+    @State private var wasInBackground = false
     /// "system", "light" or "dark", set by the Dark mode switch on the More tab.
     @AppStorage("theme") private var theme = "system"
 
@@ -48,8 +49,11 @@ struct RootView: View {
             syncAutoDownload()
         }
         // Check for a new shiur when the app comes back to the front.
-        .onChange(of: scenePhase) { old, new in
-            guard new == .active, old == .background else { return }
+        // iOS goes background -> inactive -> active, so remember the trip to the background.
+        .onChange(of: scenePhase) { _, new in
+            if new == .background { wasInBackground = true }
+            guard new == .active, wasInBackground else { return }
+            wasInBackground = false
             Task {
                 async let a: Void = feed.refresh()
                 async let b: Void = playlists.refresh()

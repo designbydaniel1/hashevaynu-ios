@@ -138,6 +138,9 @@ final class DownloadStore {
     }
 
     private func finish(_ ep: Episode, ok: Bool) {
+        // A cancelled download still calls back (with an error). It was already cleaned up,
+        // so don't mark it failed or show "Download didn't finish".
+        guard active[ep.id] != nil else { return }
         cleanup(ep)
         if ok {
             downloaded.removeAll { $0.id == ep.id }
