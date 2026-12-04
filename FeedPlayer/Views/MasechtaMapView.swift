@@ -8,6 +8,9 @@ struct MasechtaMapView: View {
     @Environment(AudioPlayer.self) private var player
     @State private var selected: Int?
     @Environment(\.isWide) private var wide
+    /// The open iPhone Duo held upright: a narrower side panel and 7 dafim across
+    /// (the iPhone count), so each daf stays about 42 pt.
+    @Environment(\.isTightWide) private var tight
 
     private var name: String { series.shortName.isEmpty ? series.name : series.shortName }
 
@@ -48,8 +51,8 @@ struct MasechtaMapView: View {
                         }
                         .padding(.vertical)
                     }
-                    .frame(width: 340)
-                    ScrollView { grid(dafim, columns: 11).padding(.vertical) }
+                    .frame(width: tight ? 260 : 340)
+                    ScrollView { grid(dafim, columns: tight ? 7 : 11).padding(.vertical) }
                 }
                 .padding(.horizontal)
             } else {

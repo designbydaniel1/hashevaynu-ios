@@ -112,6 +112,25 @@ jobs:
             shot ipad-land-player light -landscape YES -demoPlayer YES
             shot ipad-land-search light -landscape YES -demoSearch YES
           fi
+          xcrun simctl shutdown "$DEV" || true
+
+          # iPhone Duo, in whatever fold state the simulator starts in, if this Xcode has one
+          DEV=$(pick "iPhone Duo")
+          if [ -n "$DEV" ]; then
+            setup
+            shot duo-seeded light -demoSeed YES
+            shot duo-home light
+            shot duo-daf light -startTab daf
+            shot duo-map light -startTab daf -demoMap YES
+            shot duo-series light -startTab series
+            shot duo-topic light -startTab series -demoTopic YES
+            shot duo-saved light -startTab saved
+            shot duo-player light -demoPlayer YES
+            shot duo-land-home light -landscape YES
+            shot duo-land-map light -landscape YES -startTab daf -demoMap YES
+          else
+            echo "No iPhone Duo simulator in this Xcode; skipping Duo screenshots"
+          fi
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
