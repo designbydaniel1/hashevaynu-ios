@@ -39,10 +39,10 @@ struct SavedView: View {
                 if items.isEmpty {
                     if showing == .saved {
                         ContentUnavailableView("Nothing saved yet", systemImage: "bookmark",
-                            description: Text("Tap the bookmark in the player to save a shiur for later."))
+                            description: Text("Tap the bookmark in the player to save a shiur for later.").foregroundColor(Color.appSecondary))
                     } else {
                         ContentUnavailableView("No downloads yet", systemImage: "arrow.down.circle",
-                            description: Text("Tap the download button in the player to listen without a connection."))
+                            description: Text("Tap the download button in the player to listen without a connection.").foregroundColor(Color.appSecondary))
                     }
                 }
             }

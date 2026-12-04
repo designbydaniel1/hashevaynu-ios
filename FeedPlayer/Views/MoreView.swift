@@ -24,12 +24,12 @@ struct MoreView: View {
                 .listRowSeparator(.hidden)
                 .listSectionSpacing(12)
 
-                Section("WhatsApp groups") {
+                Section(header: Text("WhatsApp groups").foregroundStyle(Color.appSecondary)) {
                     row("Announcements & Schedule", "Hashevaynu news and times", url: Links.announcementsWhatsApp)
                     row("Daf Yomi", url: Links.dafWhatsApp)
                     row("Mishnah Berurah Yomi", url: Links.mishnahBerurahWhatsApp)
                 }
-                Section("Contact") {
+                Section(header: Text("Contact").foregroundStyle(Color.appSecondary)) {
                     row("Call", Links.phoneDisplay, url: Links.phone)
                     row("Email", Links.zelleEmail, url: Links.email)
                     row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
@@ -42,13 +42,13 @@ struct MoreView: View {
                             }
                         }
                 }
-                Section("Appearance") {
+                Section(header: Text("Appearance").foregroundStyle(Color.appSecondary)) {
                     Toggle("Dark mode", isOn: Binding(
                         get: { theme == "dark" || (theme == "system" && colorScheme == .dark) },
                         set: { theme = $0 ? "dark" : "light" }))
                         .tint(.green)
                 }
-                Section("Follow") {
+                Section(header: Text("Follow").foregroundStyle(Color.appSecondary)) {
                     row("SoundCloud", url: Links.soundcloud)
                     row("Spotify", url: Links.spotify)
                     row("Apple Podcasts", url: Links.applePodcasts)
@@ -63,7 +63,7 @@ struct MoreView: View {
                                 .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Send us feedback").font(.headline).foregroundStyle(.primary)
-                                Text("Ideas, bugs or requests").font(.caption).foregroundStyle(.secondary)
+                                Text("Ideas, bugs or requests").font(.caption).foregroundStyle(Color.appSecondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
@@ -74,7 +74,7 @@ struct MoreView: View {
                         Text("Hashevaynu for iPhone · Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                         Link("App design by Daniel", destination: URL(string: "https://designbydaniel.com")!).underline()
                     }
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.appSecondary)
                     .frame(maxWidth: .infinity).padding(.top, 14)
                 }
             }
@@ -99,7 +99,7 @@ struct MoreView: View {
                 .background(.white.opacity(0.18), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text("Support Hashevaynu").font(.headline)
-                Text("Partner with us in spreading Torah").font(.subheadline).opacity(0.88)
+                Text("Partner with us in spreading Torah").font(.subheadline)
             }
             Spacer()
         }
@@ -116,7 +116,7 @@ struct MoreView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(.primary)
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                if let detail { Text(detail).font(.caption).foregroundStyle(Color.appSecondary) }
             }
             Spacer()
             Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)

@@ -47,7 +47,7 @@ struct HomeView: View {
         let total = playlists.playlists.reduce(0) { $0 + $1.episodes.count }
         return Text(playlists.playlists.isEmpty ? "Shiurim from Hashevaynu"
                     : "\(playlists.playlists.count) playlists · \(total.formatted()) shiurim")
-            .font(.subheadline).foregroundStyle(.secondary)
+            .font(.subheadline).foregroundStyle(Color.appSecondary)
             .padding(.horizontal)
     }
 
@@ -80,7 +80,7 @@ struct HomeView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text(s.subtitle).font(.caption).foregroundStyle(.secondary)
+                                Text(s.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(width: typeSize.isAccessibilitySize ? 180 : 132, alignment: .leading)
@@ -119,7 +119,7 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).font(.title3.bold())
             Spacer()
-            if let note { Text(note).font(.subheadline).foregroundStyle(.secondary) }
+            if let note { Text(note).font(.subheadline).foregroundStyle(Color.appSecondary) }
             if let action, let onAction {
                 Button(action, action: onAction).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
             }
@@ -143,7 +143,6 @@ struct LatestShiurCard: View {
                 Spacer()
                 Text(Shiurim.meta(episode)).font(.caption)
             }
-            .opacity(0.85)
             HStack(spacing: 14) {
                 Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
                     .padding(2)
@@ -151,7 +150,7 @@ struct LatestShiurCard: View {
                 Text(episode.title).font(.title3.bold()).lineLimit(3)
             }
             HStack {
-                Text(Shiurim.speaker(of: episode)).font(.subheadline).opacity(0.9)
+                Text(Shiurim.speaker(of: episode)).font(.subheadline)
                 Spacer()
                 Button {
                     playing ? player.pause() : player.play(episode)

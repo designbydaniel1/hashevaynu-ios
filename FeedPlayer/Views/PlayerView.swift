@@ -27,7 +27,7 @@ struct PlayerView: View {
                     Text(ep.title).font(.title3.bold()).multilineTextAlignment(.center).lineLimit(3)
                     Text([Shiurim.speaker(of: ep), Shiurim.meta(ep).components(separatedBy: " · ").first ?? ""]
                         .filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(Color.appSecondary)
                 }
                 Spacer(minLength: 12)
                 VStack(spacing: 4) {
@@ -43,7 +43,7 @@ struct PlayerView: View {
                         Spacer()
                         Text("−" + max(0, player.duration - player.currentTime).clock)
                     }
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Color.appSecondary)
                     .accessibilityHidden(true)
                 }
                 Spacer(minLength: 12)
@@ -78,7 +78,7 @@ struct PlayerView: View {
         HStack {
             Color.clear.frame(width: 44, height: 44)
             Spacer()
-            Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(.secondary)
+            Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
             Spacer()
             Button { dismiss() } label: {
                 Image(systemName: "chevron.down").font(.headline)

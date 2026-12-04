@@ -66,7 +66,7 @@ struct EpisodeRow: View {
                     .foregroundStyle(isCurrent ? Color.appBlue : .primary)
                     .lineLimit(2)
                 Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.appSecondary)
                 progressBar
                     .motion(Motion.check, value: library.progress(for: episode) == 1)
             }
@@ -93,7 +93,7 @@ struct EpisodeRow: View {
         if let p = library.progress(for: episode) {
             if p >= 1 {
                 Label("Played", systemImage: "checkmark.circle.fill")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.caption2).foregroundStyle(Color.appSecondary)
                     .transition(.successCheck)
             } else {
                 ProgressView(value: p).tint(Color.appBlue).frame(maxWidth: 120)
@@ -121,7 +121,7 @@ struct Artwork: View {
             } else {
                 ZStack {
                     Color.secondary.opacity(0.2)
-                    Image(systemName: "music.note").foregroundStyle(.secondary)
+                    Image(systemName: "music.note").foregroundStyle(Color.appSecondary)
                 }
             }
         }

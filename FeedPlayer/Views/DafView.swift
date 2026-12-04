@@ -14,7 +14,7 @@ struct DafView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Rabbi Avi Zakutinsky").font(.subheadline).foregroundStyle(.secondary).padding(.horizontal)
+                    Text("Rabbi Avi Zakutinsky").font(.subheadline).foregroundStyle(Color.appSecondary).padding(.horizontal)
                     if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
                         todayCard(today).padding(.horizontal).padding(.top, 14)
                     }
@@ -44,7 +44,6 @@ struct DafView: View {
                 Spacer()
                 Text(Shiurim.meta(ep)).font(.caption)
             }
-            .opacity(0.85)
             Text(ep.title.replacingOccurrences(of: " (Daf Yomi)", with: "")).font(.title.bold())
             Button { playing ? player.pause() : player.play(ep) } label: {
                 Label(playing ? "Pause" : "Play today’s daf", systemImage: playing ? "pause.fill" : "play.fill")
@@ -68,9 +67,9 @@ struct DafView: View {
                 Text(m.shortName.isEmpty ? m.name : m.shortName).font(.headline)
                 if learned > 0 {
                     ProgressView(value: Double(learned), total: Double(max(total, 1))).tint(Color.appBlue)
-                    Text("\(learned) of \(total) dafim").font(.caption).foregroundStyle(.secondary)
+                    Text("\(learned) of \(total) dafim").font(.caption).foregroundStyle(Color.appSecondary)
                 } else {
-                    Text("\(total) dafim").font(.caption).foregroundStyle(.secondary)
+                    Text("\(total) dafim").font(.caption).foregroundStyle(Color.appSecondary)
                 }
             }
             Spacer()

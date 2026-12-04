@@ -43,3 +43,13 @@ extension Color {
     /// White text on it is 5.4:1.
     static let appBlueFill = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255)
 }
+
+extension Color {
+    /// Secondary text (dates, lengths, counts, subtitles). The system grey is only
+    /// 3.3:1 on the off-white background, so light mode uses a darker grey that is
+    /// 5.3:1 or better on the background, cards and grey tiles (WCAG AA). Dark mode
+    /// keeps the system grey, which already passes (6.3:1).
+    static let appSecondary = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? .secondaryLabel
+        : UIColor(red: 0x5E / 255, green: 0x5E / 255, blue: 0x63 / 255, alpha: 1) })
+}

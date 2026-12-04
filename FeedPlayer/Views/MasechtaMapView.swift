@@ -72,7 +72,7 @@ struct MasechtaMapView: View {
                 Text(name).font(.largeTitle.bold())
                 Text("\(learned) of \(total) dafim learned").font(.headline)
                 if let first = started.first {
-                    Text("\(started.count) started · resume daf \(first)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(started.count) started · resume daf \(first)").font(.subheadline).foregroundStyle(Color.appSecondary)
                 }
             }
         }
@@ -85,7 +85,7 @@ struct MasechtaMapView: View {
             legendItem("Not yet") { Circle().fill(Color.secondary.opacity(0.2)) }
             legendItem("Coming") { Circle().strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2])) }
         }
-        .font(.caption).foregroundStyle(.secondary)
+        .font(.caption).foregroundStyle(Color.appSecondary)
     }
 
     private func legendItem<S: View>(_ text: String, @ViewBuilder _ swatch: () -> S) -> some View {
@@ -108,7 +108,7 @@ struct MasechtaMapView: View {
                 Circle().strokeBorder(Color.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
             }
             Text("\(d)").font(.subheadline.weight(.bold))
-                .foregroundStyle(isLearned(st) ? .white : (isComing(st) ? Color.secondary : .primary))
+                .foregroundStyle(isLearned(st) ? .white : (isComing(st) ? Color.appSecondary : .primary))
         }
         .aspectRatio(1, contentMode: .fit)
         .overlay {
@@ -137,7 +137,7 @@ struct MasechtaMapView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(name) \(d)a–\(d)b").font(.headline)
-                    Text(ep == nil ? "Coming soon" : label(st).capitalized(with: nil)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(ep == nil ? "Coming soon" : label(st).capitalized(with: nil)).font(.subheadline).foregroundStyle(Color.appSecondary)
                 }
                 Spacer()
                 Button { withAnimation(.snappy) { selected = nil } } label: {

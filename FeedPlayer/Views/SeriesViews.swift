@@ -49,7 +49,7 @@ struct SeriesListView: View {
                         PlaylistTile(series: s, size: 56)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.name).font(.headline)
-                            Text("\(s.episodes.count) shiurim").font(.caption).foregroundStyle(.secondary)
+                            Text("\(s.episodes.count) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").foregroundStyle(.tertiary)
@@ -79,7 +79,7 @@ private struct SectionRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.title3.bold())
-                Text("\(items.count)").font(.subheadline).foregroundStyle(.secondary)
+                Text("\(items.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                 Spacer()
                 if items.count > 3 && !large {
                     NavigationLink("See all", value: SeriesSection(title: title, items: items))
@@ -122,7 +122,7 @@ private struct SpeakersRow: View {
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(sp.name).font(.body.weight(.semibold))
-                            Text(topics(sp)).font(.caption).foregroundStyle(.secondary)
+                            Text(topics(sp)).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
@@ -163,7 +163,7 @@ private struct PlaylistCard: View {
             PlaylistTile(series: series, size: width)
             Text(series.shortName.isEmpty ? series.name : series.shortName)
                 .font(.subheadline.weight(.semibold)).lineLimit(2)
-            Text(series.subtitle).font(.caption).foregroundStyle(.secondary)
+            Text(series.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
         }
         .frame(width: width, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -219,7 +219,7 @@ struct SeriesDetailView: View {
                     .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(series.name).font(.title3.bold()).lineLimit(3)
-                    Text(series.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
                     if let first = eps.first {
                         Button { player.play(first) } label: {
                             Label(oldestFirst ? "Play from the start" : "Play latest", systemImage: "play.fill")

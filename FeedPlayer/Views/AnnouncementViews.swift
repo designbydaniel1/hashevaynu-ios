@@ -21,7 +21,7 @@ struct AnnouncementTile: View {
                 }
                 Text(announcement.title).font(.headline).lineLimit(3)
                 if !announcement.body.isEmpty {
-                    Text(announcement.body).font(.subheadline).foregroundStyle(.secondary)
+                    Text(announcement.body).font(.subheadline).foregroundStyle(Color.appSecondary)
                 }
                 if let cta = announcement.cta {
                     Button(cta.label) { AnnouncementDetailView.run(cta, nav: nav) }
@@ -42,7 +42,7 @@ struct AnnouncementTile: View {
         .overlay(alignment: .topTrailing) {
             if dismissible {
                 Button { withAnimation { store.dismiss(announcement) } } label: {
-                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -74,7 +74,7 @@ struct AnnouncementDetailView: View {
                     }
                     Text(announcement.title).font(.title2.bold()).padding(.top, 10)
                     if !announcement.body.isEmpty {
-                        Text(announcement.body).font(.body).foregroundStyle(.secondary)
+                        Text(announcement.body).font(.body).foregroundStyle(Color.appSecondary)
                     }
                 }
                 .padding(20)

@@ -42,13 +42,13 @@ struct SearchView: View {
     private var searchBar: some View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.appSecondary)
                 TextField("Shiurim, dafim, playlists", text: $query)
                     .focused($focused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                 if !query.isEmpty {
-                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color.appSecondary) }
                         .accessibilityLabel("Clear text")
                 }
             }
@@ -109,13 +109,13 @@ struct SearchView: View {
         let shiurim = Shiurim.all(feed: feed, playlists: playlists).filter { $0.title.lowercased().contains(q) }
         let topics = TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
         if scope != .shiurim && !topics.isEmpty {
-            Text("TOPICS").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal)
+            Text("TOPICS").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
             ForEach(topics) { t in
                 NavigationLink(value: t) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.name).font(.headline)
-                            Text("Topic · \(TopicIndex.count(t, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(.secondary)
+                            Text("Topic · \(TopicIndex.count(t, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
@@ -128,14 +128,14 @@ struct SearchView: View {
             .padding(.bottom, 10)
         }
         if scope != .shiurim && !lists.isEmpty {
-            Text("PLAYLISTS").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal)
+            Text("PLAYLISTS").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
             ForEach(lists.prefix(12)) { s in
                 NavigationLink(value: s) {
                     HStack(spacing: 12) {
                         PlaylistTile(series: s, size: 48)
                         VStack(alignment: .leading) {
                             Text(s.name).font(.headline).lineLimit(2)
-                            Text(s.subtitle).font(.caption).foregroundStyle(.secondary)
+                            Text(s.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
@@ -146,7 +146,7 @@ struct SearchView: View {
             }
         }
         if scope != .playlists && !shiurim.isEmpty {
-            Text("SHIURIM").font(.footnote.weight(.bold)).foregroundStyle(.secondary).padding(.horizontal).padding(.top, 14)
+            Text("SHIURIM").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal).padding(.top, 14)
             ForEach(shiurim.prefix(40)) { EpisodeRow(episode: $0).padding(.horizontal) }
         }
         if lists.isEmpty && shiurim.isEmpty && topics.isEmpty {
