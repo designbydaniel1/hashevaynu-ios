@@ -55,31 +55,52 @@ extension Color {
 }
 
 private struct IsWideKey: EnvironmentKey { static let defaultValue = false }
+private struct IsTightWideKey: EnvironmentKey { static let defaultValue = false }
 
 extension EnvironmentValues {
     /// True when the window is at least 700 pt across: iPad in either orientation
     /// and iPhone in landscape. Screens then put cards side by side and split lists
     /// into columns. Narrower (iPhone portrait, iPad Split View) keeps one column.
+    /// Also true on the open iPhone Duo held upright (about 669 pt; see isTightWide).
     var isWide: Bool {
         get { self[IsWideKey.self] }
         set { self[IsWideKey.self] = newValue }
     }
+
+    /// True only on the open iPhone Duo when it is under 900 pt across (held upright).
+    /// The wide screens that need more room use fewer columns then. Every other
+    /// iPhone and iPad keeps exactly the layouts it had.
+    var isTightWide: Bool {
+        get { self[IsTightWideKey.self] }
+        set { self[IsTightWideKey.self] = newValue }
+    }
 }
 
 private struct ProvidesWidthClass: ViewModifier {
-    @State private var wide = false
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
+    @State private var width: CGFloat = 0
+
+    /// The open iPhone Duo is the only iPhone that is regular in both width and
+    /// height (Apple: its inner display is regular in both dimensions). Other iPhones
+    /// are compact in at least one, even the Pro Max in landscape.
+    private var isOpenDuo: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone && widthClass == .regular && heightClass == .regular
+    }
+
     func body(content: Content) -> some View {
         content
-            .environment(\.isWide, wide)
+            .environment(\.isWide, width >= 700 || isOpenDuo)
+            .environment(\.isTightWide, isOpenDuo && width < 900)
             .background(GeometryReader { g in
                 Color.clear
-                    .onAppear { wide = g.size.width >= 700 }
-                    .onChange(of: g.size.width) { _, w in wide = w >= 700 }
+                    .onAppear { width = g.size.width }
+                    .onChange(of: g.size.width) { _, w in width = w }
             })
     }
 }
 
 extension View {
-    /// Measures the window and sets `isWide` for everything inside.
+    /// Measures the window and sets `isWide` and `isTightWide` for everything inside.
     func providesWidthClass() -> some View { modifier(ProvidesWidthClass()) }
 }

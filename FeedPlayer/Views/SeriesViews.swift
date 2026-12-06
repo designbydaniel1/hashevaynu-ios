@@ -211,24 +211,28 @@ struct SeriesDetailView: View {
     @Environment(AudioPlayer.self) private var player
     @State private var oldestFirst = false
     @Environment(\.isWide) private var wide
+    /// The open iPhone Duo held upright: a smaller cover and one column of shiurim,
+    /// so rows keep a usable width beside the cover.
+    @Environment(\.isTightWide) private var tight
 
     var body: some View {
         let eps = oldestFirst ? Array(series.episodes.reversed()) : series.episodes
         Group {
             if wide {
-                // Wide windows: cover and Play stay on the left, shiurim in two columns on the right.
-                HStack(alignment: .top, spacing: 32) {
+                // Wide windows: cover and Play stay on the left, shiurim on the right
+                // (one column on the open Duo held upright).
+                HStack(alignment: .top, spacing: tight ? 24 : 32) {
                     VStack(alignment: .leading, spacing: 10) {
-                        PlaylistTile(series: series, size: 260)
+                        PlaylistTile(series: series, size: tight ? 200 : 260)
                             .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                         Text(series.name).font(.title2.bold())
                         Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
                         playButton(eps).padding(.top, 4)
                     }
-                    .frame(width: 260, alignment: .leading)
+                    .frame(width: tight ? 200 : 260, alignment: .leading)
                     .padding(.top, 20)
                     ScrollView {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 28), GridItem(.flexible())], spacing: 0) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 28), count: tight ? 1 : 2), spacing: 0) {
                             ForEach(eps) { ep in
                                 VStack(spacing: 0) {
                                     EpisodeRow(episode: ep)
