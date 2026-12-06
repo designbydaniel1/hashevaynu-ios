@@ -80,6 +80,21 @@ struct RootView: View {
                 if let ep = Shiurim.recent(feed: feed, playlists: playlists).first { player.play(ep); nav.showPlayer = true }
             }
         }
+        // Widgets open hashevaynu://daf (today's daf) and hashevaynu://play/<SoundCloud track id>.
+        .onOpenURL { url in
+            guard url.scheme == "hashevaynu" else { return }
+            let all = Shiurim.all(feed: feed, playlists: playlists)
+            var pick: Episode?
+            if url.host == "daf" {
+                pick = playlists.playlists.first { $0.category == "daf" }?
+                    .episodes.max { Shiurim.when($0) < Shiurim.when($1) }
+            } else if url.host == "play", let id = url.pathComponents.last {
+                pick = all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }
+            }
+            guard let ep = pick else { return }
+            player.play(ep)
+            nav.showPlayer = true
+        }
         .task {
             NewShiurNotifier.schedule()
             // Ask once, a moment after the first launch, with the standard iOS prompt.

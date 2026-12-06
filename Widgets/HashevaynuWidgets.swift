@@ -1,0 +1,183 @@
+import SwiftUI
+import UIKit
+import WidgetKit
+
+/// Home Screen and Lock Screen widgets: Today's Daf and the latest shiurim.
+/// They read the same small data/watch.json the Apple Watch uses.
+/// Tapping opens the app and plays (hashevaynu://daf, hashevaynu://play/<track id>).
+
+private let brandBlue = Color(red: 0, green: 0x62 / 255, blue: 0xE4 / 255)
+
+struct ShiurimEntry: TimelineEntry {
+    let date: Date
+    let today: WatchShiur?
+    let latest: [WatchShiur]
+    /// Covers, already downloaded: widgets can't load images while they draw.
+    let covers: [URL: UIImage]
+}
+
+struct ShiurimProvider: TimelineProvider {
+    func placeholder(in context: Context) -> ShiurimEntry {
+        ShiurimEntry(date: .now, today: nil, latest: [], covers: [:])
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (ShiurimEntry) -> Void) {
+        let feed = WatchFeed.cached()
+        completion(ShiurimEntry(date: .now, today: feed?.today, latest: feed?.latest ?? [], covers: [:]))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ShiurimEntry>) -> Void) {
+        Task {
+            let feed = await WatchFeed.fetch() ?? WatchFeed.cached()
+            let latest = Array(feed?.latest.prefix(4) ?? [])
+            let urls = Set(([feed?.today] + latest.map { Optional($0) }).compactMap { $0?.artwork })
+            var covers: [URL: UIImage] = [:]
+            await withTaskGroup(of: (URL, UIImage?).self) { group in
+                for url in urls {
+                    group.addTask {
+                        guard let (data, _) = try? await URLSession.shared.data(from: url),
+                              let image = UIImage(data: data) else { return (url, nil) }
+                        return (url, image.preparingThumbnail(of: CGSize(width: 240, height: 240)) ?? image)
+                    }
+                }
+                for await (url, image) in group { if let image { covers[url] = image } }
+            }
+            let entry = ShiurimEntry(date: .now, today: feed?.today, latest: latest, covers: covers)
+            // New shiurim usually go up during the day; look again every hour.
+            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3600))))
+        }
+    }
+}
+
+private struct Cover: View {
+    let image: UIImage?
+    var size: CGFloat
+    var body: some View {
+        Group {
+            if let image { Image(uiImage: image).resizable().scaledToFill() } else { Color.white.opacity(0.2) }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.18))
+    }
+}
+
+// MARK: Today's Daf
+
+struct TodayDafView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ShiurimEntry
+
+    var body: some View {
+        content
+            .widgetURL(URL(string: "hashevaynu://daf"))
+            .containerBackground(for: .widget) {
+                if family.isAccessory { Color.clear } else { brandBlue }
+            }
+    }
+
+    private var title: String { entry.today?.shortTitle ?? "Daf Yomi" }
+
+    @ViewBuilder private var content: some View {
+        switch family {
+        case .accessoryCircular:
+            VStack(spacing: 0) {
+                Text("DAF").font(.system(size: 9, weight: .bold))
+                Text(entry.today?.daf ?? "–").font(.system(size: 15, weight: .bold)).minimumScaleFactor(0.6)
+            }
+        case .accessoryInline:
+            Text("Daf: \(title)")
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                Text("TODAY’S DAF").font(.system(size: 11, weight: .semibold))
+                Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                Text(entry.today?.meta ?? "Hashevaynu").font(.caption2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .systemMedium:
+            HStack(spacing: 14) {
+                Cover(image: entry.today?.artwork.flatMap { entry.covers[$0] }, size: 96)
+                dafText
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            dafText.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private var dafText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("TODAY’S DAF").font(.caption2.weight(.bold)).opacity(0.85)
+            Text(title).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
+            Spacer(minLength: 2)
+            Label(entry.today?.meta ?? "Play", systemImage: "play.fill")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(.white, in: Capsule()).foregroundStyle(brandBlue)
+        }
+    }
+}
+
+struct TodayDafWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TodayDaf", provider: ShiurimProvider()) { TodayDafView(entry: $0) }
+            .configurationDisplayName("Today’s Daf")
+            .description("Today’s Daf Yomi shiur. Tap to play.")
+            .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
+    }
+}
+
+// MARK: Latest shiurim
+
+struct LatestView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ShiurimEntry
+
+    var body: some View {
+        let rows = Array(entry.latest.prefix(family == .systemLarge ? 4 : 2))
+        VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 8) {
+            Text("Latest shiurim").font(.caption.weight(.bold)).foregroundStyle(brandBlue)
+            if rows.isEmpty {
+                Text("Open Hashevaynu to load shiurim.").font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(rows) { s in
+                Link(destination: URL(string: "hashevaynu://play/\(s.id)")!) {
+                    HStack(spacing: 10) {
+                        Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: family == .systemLarge ? 52 : 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(s.shortTitle).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text("\(s.playlist) · \(s.meta)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "play.circle.fill").font(.title3).foregroundStyle(brandBlue)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.colorScheme, .light)
+        .containerBackground(for: .widget) { Color(red: 0xF8 / 255, green: 0xF6 / 255, blue: 0xF1 / 255) }
+    }
+}
+
+struct LatestWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "Latest", provider: ShiurimProvider()) { LatestView(entry: $0) }
+            .configurationDisplayName("Latest shiurim")
+            .description("The newest shiurim from Hashevaynu.")
+            .supportedFamilies([.systemMedium, .systemLarge])
+    }
+}
+
+@main
+struct HashevaynuWidgets: WidgetBundle {
+    var body: some Widget {
+        TodayDafWidget()
+        LatestWidget()
+    }
+}
+
+private extension WidgetFamily {
+    var isAccessory: Bool { [.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(self) }
+}

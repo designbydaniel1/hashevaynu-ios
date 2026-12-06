@@ -4,7 +4,7 @@ name: Build iOS app
 # No signing is needed for this; TestFlight uploads come later.
 on:
   push:
-    paths: ["FeedPlayer/**", "Watch/**", "WatchWidget/**", "Shared/**", "project.yml", ".github/workflows/ios-build.yml"]
+    paths: ["FeedPlayer/**", "Watch/**", "WatchWidget/**", "Shared/**", "Widgets/**", "TV/**", "project.yml", ".github/workflows/ios-build.yml"]
   workflow_dispatch:
     inputs:
       runner:
@@ -41,6 +41,11 @@ jobs:
           xcodebuild -project FeedPlayer.xcodeproj -scheme FeedPlayer \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+      - name: Build the Apple TV app
+        run: |
+          set -o pipefail
+          xcodebuild -project FeedPlayer.xcodeproj -target HashevaynuTV -sdk appletvsimulator \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
       - name: Run in the Simulator and take screenshots
         env:
           # Intel Macs are slower, so wait longer before each screenshot.
