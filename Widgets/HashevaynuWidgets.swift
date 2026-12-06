@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -166,13 +167,100 @@ struct LatestWidget: Widget {
         StaticConfiguration(kind: "Latest", provider: ShiurimProvider()) { LatestView(entry: $0) }
             .configurationDisplayName("Latest shiurim")
             .description("The newest shiurim from Hashevaynu.")
-            .supportedFamilies([.systemMedium, .systemLarge])
+            .supportedFamilies([.systemLarge])
+    }
+}
+
+// MARK: Player (square and wide, like a podcast app's widget)
+
+private let playerBackground = Color(red: 0x13 / 255, green: 0x23 / 255, blue: 0x3F / 255)
+
+struct PlayerView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ShiurimEntry
+
+    private var shiur: WatchShiur? { entry.latest.first ?? entry.today }
+
+    var body: some View {
+        Group {
+            if let s = shiur {
+                if family == .systemMedium { medium(s) } else { small(s) }
+            } else {
+                Text("Open Hashevaynu to load shiurim.").font(.footnote)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .widgetURL(shiur.flatMap { URL(string: "hashevaynu://play/\($0.id)") })
+        .containerBackground(for: .widget) { playerBackground }
+    }
+
+    private func playButton(_ s: WatchShiur, size: CGFloat) -> some View {
+        Button(intent: PlayShiurIntent(trackID: s.id)) {
+            Image(systemName: "play.fill").font(.system(size: size * 0.4, weight: .bold))
+                .frame(width: size, height: size)
+                .background(.white, in: Circle())
+                .foregroundStyle(brandBlue)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play \(s.shortTitle)")
+    }
+
+    private func small(_ s: WatchShiur) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .top) {
+                Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 64)
+                Spacer(minLength: 0)
+                playButton(s, size: 36)
+            }
+            Spacer(minLength: 4)
+            Text("LATEST").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
+            Text(s.shortTitle).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Text(s.meta).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+        }
+    }
+
+    private func medium(_ s: WatchShiur) -> some View {
+        HStack(spacing: 14) {
+            Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 126)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("LATEST SHIUR").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
+                Text(s.shortTitle).font(.headline).lineLimit(2)
+                Text("\(s.playlist) · \(s.meta)").font(.caption).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                Spacer(minLength: 4)
+                HStack(spacing: 8) {
+                    Button(intent: PlayShiurIntent(trackID: s.id)) {
+                        Label("Play", systemImage: "play.fill").font(.caption.weight(.bold))
+                            .padding(.horizontal, 14).padding(.vertical, 7)
+                            .background(.white, in: Capsule()).foregroundStyle(brandBlue)
+                    }
+                    .buttonStyle(.plain)
+                    if let today = entry.today, today.id != s.id {
+                        Link(destination: URL(string: "hashevaynu://daf")!) {
+                            Text("Daf: \(today.daf)").font(.caption.weight(.semibold))
+                                .padding(.horizontal, 12).padding(.vertical, 7)
+                                .background(.white.opacity(0.18), in: Capsule())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct PlayerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "Player", provider: ShiurimProvider()) { PlayerView(entry: $0) }
+            .configurationDisplayName("Hashevaynu")
+            .description("The newest shiur, with a play button.")
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 @main
 struct HashevaynuWidgets: WidgetBundle {
     var body: some Widget {
+        PlayerWidget()
         TodayDafWidget()
         LatestWidget()
     }

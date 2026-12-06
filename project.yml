@@ -12,6 +12,8 @@ targets:
     sources:
       - path: FeedPlayer
         excludes: ["CarPlay.entitlements"]
+      # The widgets' play button runs inside the app.
+      - Widgets/PlayShiurIntent.swift
     dependencies:
       - target: HashevaynuWatch
       - target: HashevaynuWidgets
@@ -25,6 +27,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app
         SWIFT_VERSION: "5.9"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) MAIN_APP"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Hashevaynu
         TARGETED_DEVICE_FAMILY: "1,2"
