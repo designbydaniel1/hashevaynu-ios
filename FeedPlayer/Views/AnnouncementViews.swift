@@ -102,6 +102,7 @@ struct AnnouncementDetailView: View {
 
     /// "donate" opens the app's Donate page; anything else opens the link.
     @MainActor static func run(_ cta: Announcement.CallToAction, nav: AppNavigation) {
-        if cta.action == "donate" { nav.openDonate() } else { UIApplication.shared.open(cta.url) }
+        if cta.action == "donate" { nav.openDonate() }
+        else if cta.url.isSecureWebLink { UIApplication.shared.open(cta.url) }
     }
 }
