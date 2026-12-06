@@ -26,11 +26,13 @@ jobs:
           SOUNDCLOUD_CLIENT_ID: ${{ secrets.SOUNDCLOUD_CLIENT_ID }}
           SOUNDCLOUD_CLIENT_SECRET: ${{ secrets.SOUNDCLOUD_CLIENT_SECRET }}
         run: python scripts/sync_playlists.py
+      - name: Make the small file for the Apple Watch
+        run: python scripts/make_watch_feed.py
       - name: Save changes
         run: |
           git config user.name "hashevaynu-sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/playlists.json
+          git add data/playlists.json data/watch.json
           if git diff --cached --quiet; then
             echo "Nothing new."
           else

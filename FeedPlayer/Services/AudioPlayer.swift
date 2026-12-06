@@ -143,6 +143,8 @@ final class AudioPlayer {
         }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: ep.title,
+            MPMediaItemPropertyArtist: Shiurim.speaker(of: ep),
+            MPMediaItemPropertyAlbumTitle: "Hashevaynu",
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(rate) : 0,

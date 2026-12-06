@@ -4,7 +4,7 @@ name: Build iOS app
 # No signing is needed for this; TestFlight uploads come later.
 on:
   push:
-    paths: ["FeedPlayer/**", "project.yml", ".github/workflows/ios-build.yml"]
+    paths: ["FeedPlayer/**", "Watch/**", "WatchWidget/**", "Shared/**", "project.yml", ".github/workflows/ios-build.yml"]
   workflow_dispatch:
     inputs:
       runner:
@@ -37,8 +37,9 @@ jobs:
       - name: Build for the Simulator
         run: |
           set -o pipefail
+          # No -sdk here: the Apple Watch app inside builds with the watch Simulator's SDK.
           xcodebuild -project FeedPlayer.xcodeproj -scheme FeedPlayer \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
       - name: Run in the Simulator and take screenshots
         env:
