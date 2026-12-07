@@ -19,47 +19,133 @@ struct ShiurimEntry: TimelineEntry {
 
 struct ShiurimProvider: TimelineProvider {
     func placeholder(in context: Context) -> ShiurimEntry {
-        ShiurimEntry(date: .now, today: nil, latest: [], covers: [:])
+        Self.entry(feed: WatchFeed.cached(), covers: [:])
     }
 
+    /// Shown in the widget gallery and while a widget is first added:
+    /// the last feed and covers on disk, else the copy shipped in the app.
     func getSnapshot(in context: Context, completion: @escaping (ShiurimEntry) -> Void) {
         let feed = WatchFeed.cached()
-        completion(ShiurimEntry(date: .now, today: feed?.today, latest: feed?.latest ?? [], covers: [:]))
+        if context.isPreview, CoverCache.missing(for: feed) {
+            Task { completion(await Self.load(feed: feed)) }
+        } else {
+            completion(Self.entry(feed: feed, covers: CoverCache.stored(for: feed)))
+        }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ShiurimEntry>) -> Void) {
         Task {
             let feed = await WatchFeed.fetch() ?? WatchFeed.cached()
-            let latest = Array(feed?.latest.prefix(4) ?? [])
-            let urls = Set(([feed?.today] + latest.map { Optional($0) }).compactMap { $0?.artwork })
-            var covers: [URL: UIImage] = [:]
-            await withTaskGroup(of: (URL, UIImage?).self) { group in
-                for url in urls {
-                    group.addTask {
-                        guard let (data, _) = try? await URLSession.shared.data(from: url),
-                              let image = UIImage(data: data) else { return (url, nil) }
-                        return (url, image.preparingThumbnail(of: CGSize(width: 240, height: 240)) ?? image)
-                    }
-                }
-                for await (url, image) in group { if let image { covers[url] = image } }
-            }
-            let entry = ShiurimEntry(date: .now, today: feed?.today, latest: latest, covers: covers)
+            let entry = await Self.load(feed: feed)
             // New shiurim usually go up during the day; look again every hour.
             completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3600))))
         }
     }
+
+    private static func entry(feed: WatchFeed?, covers: [URL: UIImage]) -> ShiurimEntry {
+        ShiurimEntry(date: .now, today: feed?.today, latest: Array(feed?.latest.prefix(4) ?? []), covers: covers)
+    }
+
+    private static func load(feed: WatchFeed?) async -> ShiurimEntry {
+        entry(feed: feed, covers: await CoverCache.load(for: feed))
+    }
 }
 
+/// Cover art, downloaded and shrunk once, and kept on disk so the widgets
+/// still show covers offline and in the widget gallery.
+enum CoverCache {
+    private static var folder: URL {
+        let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("covers", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private static func file(for url: URL) -> URL {
+        let name = url.absoluteString.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? url.lastPathComponent
+        return folder.appendingPathComponent(name)
+    }
+
+    private static func urls(for feed: WatchFeed?) -> Set<URL> {
+        var shiurim: [WatchShiur] = Array(feed?.latest.prefix(4) ?? [])
+        if let today = feed?.today { shiurim.append(today) }
+        return Set(shiurim.compactMap(\.artwork))
+    }
+
+    static func missing(for feed: WatchFeed?) -> Bool {
+        urls(for: feed).contains { !FileManager.default.fileExists(atPath: file(for: $0).path) }
+    }
+
+    static func stored(for feed: WatchFeed?) -> [URL: UIImage] {
+        var covers: [URL: UIImage] = [:]
+        for url in urls(for: feed) {
+            if let image = UIImage(contentsOfFile: file(for: url).path) { covers[url] = image }
+        }
+        return covers
+    }
+
+    static func load(for feed: WatchFeed?) async -> [URL: UIImage] {
+        var covers = stored(for: feed)
+        let missing = urls(for: feed).filter { covers[$0] == nil }
+        await withTaskGroup(of: (URL, UIImage?).self) { group in
+            for url in missing {
+                group.addTask {
+                    guard let (data, _) = try? await URLSession.shared.data(from: url),
+                          let image = UIImage(data: data) else { return (url, nil) }
+                    // Small enough to stay well inside a widget's memory limit.
+                    let thumb = image.preparingThumbnail(of: CGSize(width: 240, height: 240)) ?? image
+                    try? thumb.jpegData(compressionQuality: 0.85)?.write(to: file(for: url))
+                    return (url, thumb)
+                }
+            }
+            for await (url, image) in group { if let image { covers[url] = image } }
+        }
+        return covers
+    }
+}
+
+/// Cover art. On a tinted or clear Home Screen it stays in full color
+/// instead of turning into a flat tinted square.
 private struct Cover: View {
     let image: UIImage?
-    var size: CGFloat
+    /// nil: as tall as the space it is given, and square.
+    var size: CGFloat?
     var body: some View {
-        Group {
-            if let image { Image(uiImage: image).resizable().scaledToFill() } else { Color.white.opacity(0.2) }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.18))
+        Color.white.opacity(0.2)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                if let image {
+                    if #available(iOS 18.0, *) {
+                        Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFill()
+                    } else {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    }
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: (size ?? 100) * 0.18))
+            // Without a set size, take the full height before the text beside it.
+            .layoutPriority(size == nil ? 1 : 0)
     }
+}
+
+/// A white pill or circle with brand-blue content. On a tinted or clear Home Screen
+/// every color becomes the same tint, so blue on white would vanish: there the
+/// pill turns see-through and its content stays visible.
+private struct Pill<S: Shape>: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
+    let shape: S
+    func body(content: Content) -> some View {
+        if mode == .fullColor {
+            content.foregroundStyle(brandBlue).background(.white, in: shape)
+        } else {
+            content.foregroundStyle(.white).background(.white.opacity(0.22), in: shape)
+        }
+    }
+}
+
+private extension View {
+    func pill<S: Shape>(_ shape: S) -> some View { modifier(Pill(shape: shape)) }
 }
 
 // MARK: Today's Daf
@@ -81,9 +167,13 @@ struct TodayDafView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryCircular:
-            VStack(spacing: 0) {
-                Text("DAF").font(.system(size: 9, weight: .bold))
-                Text(entry.today?.daf ?? "–").font(.system(size: 15, weight: .bold)).minimumScaleFactor(0.6)
+            ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: 0) {
+                    Text("DAF").font(.system(size: 9, weight: .bold))
+                    Text(entry.today?.daf ?? "–").font(.system(size: 15, weight: .bold)).minimumScaleFactor(0.6)
+                }
+                .padding(4)
             }
         case .accessoryInline:
             Text("Daf: \(title)")
@@ -96,7 +186,7 @@ struct TodayDafView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         case .systemMedium:
             HStack(spacing: 14) {
-                Cover(image: entry.today?.artwork.flatMap { entry.covers[$0] }, size: 96)
+                Cover(image: entry.today?.artwork.flatMap { entry.covers[$0] })
                 dafText
             }
             .foregroundStyle(.white)
@@ -112,9 +202,9 @@ struct TodayDafView: View {
             Text(title).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
             Spacer(minLength: 2)
             Label(entry.today?.meta ?? "Play", systemImage: "play.fill")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(.white, in: Capsule()).foregroundStyle(brandBlue)
+                .pill(Capsule())
         }
     }
 }
@@ -199,30 +289,31 @@ struct PlayerView: View {
         Button(intent: PlayShiurIntent(trackID: s.id)) {
             Image(systemName: "play.fill").font(.system(size: size * 0.4, weight: .bold))
                 .frame(width: size, height: size)
-                .background(.white, in: Circle())
-                .foregroundStyle(brandBlue)
+                .pill(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Play \(s.shortTitle)")
     }
 
     private func small(_ s: WatchShiur) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        // Sized to fit the smallest small widget (iPhone SE: about 120 points inside the margins).
+        VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .top) {
-                Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 64)
+                Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 54)
                 Spacer(minLength: 0)
-                playButton(s, size: 36)
+                playButton(s, size: 34)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
             Text("LATEST").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
-            Text(s.shortTitle).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Text(s.shortTitle).font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85)
             Text(s.meta).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
         }
     }
 
     private func medium(_ s: WatchShiur) -> some View {
         HStack(spacing: 14) {
-            Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 126)
+            // As tall as the widget allows, so it fits every iPhone and iPad.
+            Cover(image: s.artwork.flatMap { entry.covers[$0] })
             VStack(alignment: .leading, spacing: 3) {
                 Text("LATEST SHIUR").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
                 Text(s.shortTitle).font(.headline).lineLimit(2)
@@ -232,7 +323,7 @@ struct PlayerView: View {
                     Button(intent: PlayShiurIntent(trackID: s.id)) {
                         Label("Play", systemImage: "play.fill").font(.caption.weight(.bold))
                             .padding(.horizontal, 14).padding(.vertical, 7)
-                            .background(.white, in: Capsule()).foregroundStyle(brandBlue)
+                            .pill(Capsule())
                     }
                     .buttonStyle(.plain)
                     if let today = entry.today, today.id != s.id {
