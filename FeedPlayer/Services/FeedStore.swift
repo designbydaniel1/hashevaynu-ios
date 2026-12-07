@@ -31,6 +31,7 @@ final class FeedStore {
             let parsed = try FeedParser.parse(data)
             podcast = parsed
             NewShiurNotifier.markSeen(parsed.episodes)
+            AppServices.downloads.autoDownload(latest: parsed.episodes)
             try? data.write(to: cacheURL)
             errorMessage = nil
         } catch {

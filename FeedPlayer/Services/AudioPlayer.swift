@@ -20,10 +20,12 @@ final class AudioPlayer {
     @ObservationIgnored private var isScrubbing = false
     @ObservationIgnored private let library: Library
     @ObservationIgnored private var lastSaved: TimeInterval = 0
+    /// Carries on after a call, Siri, or another app's audio.
+    @ObservationIgnored private var interruptions: AudioInterruptions?
 
     init(library: Library) {
         self.library = library
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        Self.setUpSession()
         setupRemoteCommands()
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main
@@ -41,6 +43,17 @@ final class AudioPlayer {
             let buffering = p.timeControlStatus == .waitingToPlayAtSpecifiedRate
             Task { @MainActor in self?.isBuffering = buffering }
         }
+        interruptions = AudioInterruptions(
+            isPlaying: { [weak self] in self?.isPlaying ?? false },
+            stopped: { [weak self] in self?.stoppedOnItsOwn() },
+            resume: { [weak self] in self?.play() },
+            restoreSession: { Self.setUpSession() })
+    }
+
+    /// Long spoken audio: plays with the screen locked and in the background,
+    /// and pauses other apps' audio while it plays.
+    private static func setUpSession() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
     }
 
     // MARK: Controls
@@ -79,6 +92,8 @@ final class AudioPlayer {
     }
 
     func play() {
+        guard current != nil else { return }
+        interruptions?.listenerPlayed()
         try? AVAudioSession.sharedInstance().setActive(true)
         player.playImmediately(atRate: rate)
         isPlaying = true
@@ -86,6 +101,15 @@ final class AudioPlayer {
     }
 
     func pause() {
+        interruptions?.listenerPaused()
+        player.pause()
+        isPlaying = false
+        savePosition()
+        updateNowPlaying()
+    }
+
+    /// iOS stopped the audio (a call, or the headphones or car disconnected).
+    private func stoppedOnItsOwn() {
         player.pause()
         isPlaying = false
         savePosition()

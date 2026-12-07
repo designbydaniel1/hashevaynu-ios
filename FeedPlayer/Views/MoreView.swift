@@ -4,6 +4,8 @@ import UIKit
 struct MoreView: View {
     @Environment(AnnouncementStore.self) private var announcements
     @Environment(AppNavigation.self) private var nav
+    @Environment(DownloadStore.self) private var downloads
+    @Environment(FeedStore.self) private var feed
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("theme") private var theme = "system"
     @State private var directionsChoice = false
@@ -19,6 +21,7 @@ struct MoreView: View {
                         List {
                             supportSection
                             whatsappSection
+                            downloadsSection
                             appearanceSection
                             feedbackSection
                         }
@@ -32,6 +35,7 @@ struct MoreView: View {
                         supportSection
                         whatsappSection
                         contactSection
+                        downloadsSection
                         appearanceSection
                         followSection
                         feedbackSection
@@ -86,6 +90,45 @@ struct MoreView: View {
                     }
                 }
         }
+    }
+
+    @ViewBuilder private var downloadsSection: some View {
+        Section {
+            Toggle("Auto-download new shiurim", isOn: Binding(
+                get: { downloads.autoEnabled },
+                set: { on in
+                    downloads.autoEnabled = on
+                    if on { downloads.autoDownload(latest: feed.podcast?.episodes ?? []) }
+                    else { downloads.stopAuto() }
+                }))
+                .tint(.green)
+            if downloads.autoEnabled {
+                Toggle("Wi-Fi only", isOn: Binding(
+                    get: { downloads.autoWiFiOnly },
+                    set: { downloads.autoWiFiOnly = $0; restartAuto() }))
+                    .tint(.green)
+                Picker("Keep on this device", selection: Binding(
+                    get: { downloads.autoKeep },
+                    set: { downloads.autoKeep = $0; downloads.autoDownload(latest: feed.podcast?.episodes ?? []) })) {
+                    ForEach(DownloadStore.keepChoices, id: \.self) { n in
+                        Text(n == 1 ? "Latest shiur" : "Latest \(n)").tag(n)
+                    }
+                }
+            }
+        } header: {
+            Text("Downloads").foregroundStyle(Color.appSecondary)
+        } footer: {
+            Text(downloads.autoEnabled
+                 ? "The newest shiurim download on their own, so they play with no connection. Once you finish one, it's removed to save space. Shiurim you download yourself always stay."
+                 : "Download the newest shiurim on their own, so they're ready with no connection.")
+                .foregroundStyle(Color.appSecondary)
+        }
+    }
+
+    /// Wi-Fi only changed: start the waiting downloads again with the new setting.
+    private func restartAuto() {
+        downloads.stopAuto()
+        downloads.autoDownload(latest: feed.podcast?.episodes ?? [])
     }
 
     @ViewBuilder private var appearanceSection: some View {

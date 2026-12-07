@@ -77,6 +77,8 @@ targets:
     sources:
       - Watch
       - Shared
+      # Carries on after a call or another app's audio, as on the phone.
+      - FeedPlayer/Services/AudioInterruptions.swift
       # To read the SoundCloud feed when data/watch.json can't be downloaded.
       - FeedPlayer/Models/Episode.swift
       - FeedPlayer/Services/FeedParser.swift
@@ -171,6 +173,7 @@ targets:
     platform: tvOS
     sources:
       - TV
+      - FeedPlayer/Services/AudioInterruptions.swift
       - FeedPlayer/Models/Episode.swift
       - FeedPlayer/Services/Series.swift
       - FeedPlayer/Services/PlaylistStore.swift
