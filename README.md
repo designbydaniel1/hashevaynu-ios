@@ -10,6 +10,7 @@ https://feeds.soundcloud.com/users/soundcloud:users:749441560/sounds.rss
 - Background audio, lock-screen and Control Center controls, Now Playing artwork
 - Carries on playing after a phone call, Siri, a navigation prompt or another app's audio (iPhone, iPad, CarPlay, Apple Watch, Apple TV)
 - Auto-download (More > Downloads): keeps the newest 1, 3, 5 or 10 shiurim on the phone, Wi-Fi only by default, in the background too
+- Auto-download on the Apple Watch (bottom of its list): today's daf and the newest 1, 3 or 5 shiurim, saved on the watch
 
 ## Build (on a Mac with Xcode 15 or later)
 
