@@ -157,6 +157,7 @@ targets:
       - FeedPlayer/Models/Episode.swift
       - FeedPlayer/Services/Series.swift
       - FeedPlayer/Services/PlaylistStore.swift
+      - FeedPlayer/Services/SecureLinks.swift
       - FeedPlayer/Services/Library.swift
     settings:
       base:
