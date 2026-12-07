@@ -71,7 +71,7 @@ jobs:
             sleep ${SHOT_WAIT:-14}
             xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"
             # Landscape shots come out portrait-shaped; turn them so they read the right way up.
-            case "$name" in *land*)
+            case "$ROT$name" in 1*land*)
               W=$(sips -g pixelWidth "shots/$name-$mode.png" | awk '/pixelWidth/{print $2}')
               H=$(sips -g pixelHeight "shots/$name-$mode.png" | awk '/pixelHeight/{print $2}')
               [ "$W" -lt "$H" ] && sips -r 270 "shots/$name-$mode.png" >/dev/null ;;
@@ -93,7 +93,8 @@ jobs:
           shot topic light -startTab series -demoTopic YES
           shot player light -demoPlayer YES
           shot search light -demoSearch YES
-          # iPhone, landscape
+          # iPhone, landscape (the app turns itself sideways in screenshot mode)
+          ROT=1
           shot iphone-land-home light -landscape YES
           shot iphone-land-map light -landscape YES -startTab daf -demoMap YES
           shot iphone-land-player light -landscape YES -demoPlayer YES
@@ -108,15 +109,24 @@ jobs:
             shot ipad-daf light -startTab daf
             shot ipad-saved light -startTab saved
             shot ipad-player light -demoPlayer YES
-            shot ipad-land-home light -landscape YES
-            shot ipad-land-home dark -landscape YES
-            shot ipad-land-daf light -landscape YES -startTab daf
-            shot ipad-land-map light -landscape YES -startTab daf -demoMap YES
-            shot ipad-land-series light -landscape YES -startTab series
-            shot ipad-land-saved light -landscape YES -startTab saved
-            shot ipad-land-more light -landscape YES -startTab more
-            shot ipad-land-player light -landscape YES -demoPlayer YES
-            shot ipad-land-search light -landscape YES -demoSearch YES
+            # iPadOS ignores an app's request to rotate, so rotate the simulator itself
+            # (Device > Rotate Left in the Simulator app). If that isn't allowed on this
+            # Mac, the shots stay portrait and are saved as they are.
+            ROT=0
+            open -a Simulator --args -CurrentDeviceUDID "$DEV"
+            sleep 15
+            osascript -e 'tell application "Simulator" to activate' -e 'delay 2' \
+              -e 'tell application "System Events" to key code 123 using command down' && ROT=1 || echo "Could not rotate the iPad simulator"
+            sleep 5
+            shot ipad-land-home light
+            shot ipad-land-home dark
+            shot ipad-land-daf light -startTab daf
+            shot ipad-land-map light -startTab daf -demoMap YES
+            shot ipad-land-series light -startTab series
+            shot ipad-land-saved light -startTab saved
+            shot ipad-land-more light -startTab more
+            shot ipad-land-player light -demoPlayer YES
+            shot ipad-land-search light -demoSearch YES
           fi
           xcrun simctl shutdown "$DEV" || true
 
