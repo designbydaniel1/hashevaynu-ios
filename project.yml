@@ -135,6 +135,9 @@ targets:
     sources:
       - Widgets
       - Shared
+      # Shown in the widget gallery and on first load, before the widget's own download.
+      - path: data/watch.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app.widgets
