@@ -22,6 +22,8 @@ struct TopicTile: View {
 /// iPhone Duo held upright).
 struct TopicGrid: View {
     let topics: [Topic]
+    /// When set (Search), tapping a topic calls this instead of opening its page.
+    var onSelect: ((Topic) -> Void)? = nil
     @Environment(\.isWide) private var wide
     @Environment(\.isTightWide) private var tight
     var body: some View {
@@ -33,8 +35,15 @@ struct TopicGrid: View {
             ForEach(rows, id: \.first!.id) { row in
                 GridRow {
                     ForEach(row) { t in
-                        NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
-                            .frame(maxHeight: .infinity)
+                        Group {
+                            if let onSelect {
+                                Button { onSelect(t) } label: { TopicTile(topic: t) }
+                            } else {
+                                NavigationLink(value: t) { TopicTile(topic: t) }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxHeight: .infinity)
                     }
                     // Keep a short last row's tiles the same width as the rest.
                     ForEach(row.count..<columns, id: \.self) { _ in Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }

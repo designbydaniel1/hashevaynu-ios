@@ -143,7 +143,8 @@ struct SeriesSectionView: View {
     let section: SeriesSection
     var body: some View {
         OpensAtTop {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+            // Top-aligned, so a two-line title never shifts its neighbour's cover down.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 16) {
                 ForEach(section.items) { s in
                     NavigationLink(value: s) { PlaylistCard(series: s, width: nil) }.buttonStyle(.plain)
                 }

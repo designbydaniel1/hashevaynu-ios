@@ -95,7 +95,14 @@ struct CachedImage<Content: View, Placeholder: View>: View {
             guard let url else { image = nil; return }
             if let hit = ImageCache.shared.cached(url) { image = hit; return }
             image = nil
-            if let loaded = await ImageCache.shared.image(for: url) { image = loaded }
+            // Keep trying while the tile is on screen: a download that failed in the
+            // rush at launch would otherwise leave the placeholder up for good.
+            var wait: UInt64 = 2
+            while !Task.isCancelled {
+                if let loaded = await ImageCache.shared.image(for: url) { image = loaded; return }
+                try? await Task.sleep(nanoseconds: wait * 1_000_000_000)
+                wait = min(wait * 2, 30)
+            }
         }
     }
 }
