@@ -8,7 +8,7 @@ struct WatchFeed: Codable {
     var masechta: WatchMasechta?
     var latest: [WatchShiur]
 
-    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-ios/main/data/watch.json")!
+    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-data/main/watch.json")!
 
     private static var cacheURL: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("watch.json")
@@ -23,8 +23,8 @@ struct WatchFeed: Codable {
         return try? JSONDecoder().decode(WatchFeed.self, from: data)
     }
 
-    /// data/watch.json from GitHub, else the same thing built from the public
-    /// SoundCloud feed the app reads (GitHub only serves the file while the repo is public).
+    /// watch.json from the public hashevaynu-data repo, else the same thing built
+    /// from the public SoundCloud feed the app reads.
     static func fetch() async -> WatchFeed? {
         if let (data, response) = try? await URLSession.shared.data(from: url),
            (response as? HTTPURLResponse)?.statusCode == 200,

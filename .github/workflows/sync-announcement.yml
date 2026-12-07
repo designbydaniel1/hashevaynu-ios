@@ -35,3 +35,7 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Copy to the public hashevaynu-data repo, where the app downloads it
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: scripts/publish_data.sh data/announcement.json

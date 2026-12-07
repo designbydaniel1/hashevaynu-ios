@@ -11,7 +11,7 @@ struct PlaylistSection: Identifiable {
 
 @MainActor @Observable
 final class PlaylistStore {
-    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-ios/main/data/playlists.json")!
+    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-data/main/playlists.json")!
 
     private(set) var playlists: [Series] = []
     /// Sections for the Series tab, in order, each with its playlists.

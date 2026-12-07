@@ -1,0 +1,28 @@
+name: Publish app data
+
+# Copies data/*.json to the public hashevaynu-data repo when they change on main
+# by hand (the sync jobs copy their own updates). Run it from the Actions tab to
+# copy everything now.
+on:
+  push:
+    branches: [main]
+    paths: ["data/playlists.json", "data/watch.json", "data/announcement.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy to hashevaynu-data
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: scripts/publish_data.sh data/playlists.json data/watch.json data/announcement.json
