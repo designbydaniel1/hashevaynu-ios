@@ -77,6 +77,9 @@ targets:
     sources:
       - Watch
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
       - path: data/watch.json
         buildPhase: resources
     dependencies:
@@ -111,6 +114,9 @@ targets:
     sources:
       - WatchWidget
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app.watchkitapp.widget
@@ -135,6 +141,9 @@ targets:
     sources:
       - Widgets
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
       # Shown in the widget gallery and on first load, before the widget's own download.
       - path: data/watch.json
         buildPhase: resources
