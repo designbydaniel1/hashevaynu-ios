@@ -6,6 +6,8 @@ import UIKit
 @MainActor @Observable
 final class AudioPlayer {
     private(set) var current: Episode?
+    /// Where the current shiur was started from; decides what autoplay picks next.
+    private(set) var source: PlaySource = .feed
     private(set) var isPlaying = false
     private(set) var isBuffering = false
     var currentTime: TimeInterval = 0
@@ -20,6 +22,8 @@ final class AudioPlayer {
     @ObservationIgnored private var isScrubbing = false
     @ObservationIgnored private let library: Library
     @ObservationIgnored private var lastSaved: TimeInterval = 0
+    /// What to play when a shiur ends (set up in AppServices); nil stops.
+    @ObservationIgnored var nextEpisode: ((Episode, PlaySource) -> Episode?)?
 
     init(library: Library) {
         self.library = library
@@ -45,7 +49,8 @@ final class AudioPlayer {
 
     // MARK: Controls
 
-    func play(_ episode: Episode) {
+    func play(_ episode: Episode, from source: PlaySource = .feed) {
+        self.source = source
         if current?.id == episode.id { play(); return }
         savePosition()
         current = episode
@@ -65,9 +70,15 @@ final class AudioPlayer {
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let ep = self.current else { return }
-                self.isPlaying = false
                 self.library.markFinished(ep)
                 self.lastSaved = 0
+                // Autoplay: carry on with the next shiur from the same place.
+                if let next = self.nextEpisode?(ep, self.source) {
+                    self.currentTime = 0
+                    self.play(next, from: self.source)
+                    return
+                }
+                self.isPlaying = false
                 self.updateNowPlaying()
             }
         }

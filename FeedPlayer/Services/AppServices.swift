@@ -6,7 +6,13 @@ import Foundation
 @MainActor
 enum AppServices {
     static let library = Library()
-    static let player = AudioPlayer(library: library)
+    static let player: AudioPlayer = {
+        let p = AudioPlayer(library: library)
+        p.nextEpisode = { ep, source in
+            Autoplay.next(after: ep, from: source, feed: feed, playlists: playlists, library: library)
+        }
+        return p
+    }()
     static let feed = FeedStore()
     static let playlists = PlaylistStore()
     static let downloads = DownloadStore()

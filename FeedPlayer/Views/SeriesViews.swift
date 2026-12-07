@@ -277,12 +277,14 @@ struct SeriesDetailView: View {
             } label: { Image(systemName: "arrow.up.arrow.down") }
             .accessibilityLabel("Order")
         }
+        // Shiurim started on this page play on through the series.
+        .environment(\.playSource, .series(series.id))
         .withMiniPlayer()
     }
 
     @ViewBuilder private func playButton(_ eps: [Episode]) -> some View {
         if let first = eps.first {
-            Button { player.play(first) } label: {
+            Button { player.play(first, from: .series(series.id)) } label: {
                 Label(oldestFirst ? "Play from the start" : "Play latest", systemImage: "play.fill")
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 14).frame(minHeight: 44)

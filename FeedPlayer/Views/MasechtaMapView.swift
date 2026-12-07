@@ -182,7 +182,7 @@ struct MasechtaMapView: View {
                     Button {
                         if playing { player.pause() }
                         else if player.current?.id == ep.id { player.play() }
-                        else { player.play(ep) }
+                        else { player.play(ep, from: .series(series.id)) }
                     } label: {
                         HStack(spacing: 8) {
                             SwapIcon(name: playing ? "pause.fill" : "play.fill")

@@ -92,7 +92,7 @@ struct RootView: View {
                 pick = all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }
             }
             guard let ep = pick else { return }
-            player.play(ep)
+            player.play(ep, from: url.host == "daf" ? .playlist : .feed)
             nav.showPlayer = true
         }
         .task {
