@@ -39,7 +39,7 @@ jobs:
             git commit -m "Update SoundCloud playlists"
             git push
           fi
-      - name: Copy to the public hashevaynu-data repo, where the app downloads it
+      - name: Publish for the app
         env:
           DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-        run: scripts/publish_data.sh data/playlists.json data/watch.json
+        run: bash scripts/publish_data.sh data/playlists.json data/watch.json

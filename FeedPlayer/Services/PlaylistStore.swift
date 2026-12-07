@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// Loads the real SoundCloud playlists that the daily GitHub Action publishes
-/// to data/playlists.json in this repository.
+/// Loads the real SoundCloud playlists that the sync job writes to data/playlists.json
+/// and copies to the public hashevaynu-data repository (this one is private).
 struct PlaylistSection: Identifiable {
     let id: String
     let title: String
