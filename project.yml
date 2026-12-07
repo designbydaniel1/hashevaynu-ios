@@ -14,6 +14,9 @@ targets:
         excludes: ["CarPlay.entitlements"]
       # The widgets' play button runs inside the app.
       - Widgets/PlayShiurIntent.swift
+      # A copy of the playlists shipped in the app, shown until a download succeeds.
+      - path: data/playlists.json
+        buildPhase: resources
     dependencies:
       - target: HashevaynuWatch
       - target: HashevaynuWidgets
@@ -74,6 +77,8 @@ targets:
     sources:
       - Watch
       - Shared
+      - path: data/watch.json
+        buildPhase: resources
     dependencies:
       - target: HashevaynuWatchWidget
     settings:

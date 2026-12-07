@@ -22,7 +22,11 @@ final class PlaylistStore {
         .appendingPathComponent("playlists.json")
 
     init() {
+        // The last download, else the copy shipped in the app, so the Series tab
+        // shows the real playlists even when the download fails.
         if let data = try? Data(contentsOf: cacheURL) { apply(Self.decode(data)) }
+        if playlists.isEmpty, let url = Bundle.main.url(forResource: "playlists", withExtension: "json"),
+           let data = try? Data(contentsOf: url) { apply(Self.decode(data)) }
     }
 
     func refresh() async {

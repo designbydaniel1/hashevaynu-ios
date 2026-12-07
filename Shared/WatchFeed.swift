@@ -16,7 +16,10 @@ struct WatchFeed: Codable {
 
     /// The last copy downloaded, so the watch shows something offline.
     static func cached() -> WatchFeed? {
-        guard let data = try? Data(contentsOf: cacheURL) else { return nil }
+        // Else the copy shipped in the app.
+        guard let data = (try? Data(contentsOf: cacheURL))
+                ?? Bundle.main.url(forResource: "watch", withExtension: "json").flatMap({ try? Data(contentsOf: $0) })
+        else { return nil }
         return try? JSONDecoder().decode(WatchFeed.self, from: data)
     }
 
