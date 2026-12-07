@@ -11,7 +11,7 @@ struct AnnouncementTile: View {
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             if let thumb = announcement.thumbnail {
-                AsyncImage(url: thumb) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.15) }
+                CachedImage(url: thumb) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.15) }
                     .frame(width: 84, height: min(112, 84 / max(announcement.imageAspect ?? 0.75, 0.5)))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
@@ -67,7 +67,7 @@ struct AnnouncementDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if let image = announcement.image {
-                        AsyncImage(url: image) { $0.resizable().scaledToFit() } placeholder: {
+                        CachedImage(url: image) { $0.resizable().scaledToFit() } placeholder: {
                             Color.secondary.opacity(0.15).aspectRatio(announcement.imageAspect ?? 0.75, contentMode: .fit)
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 18))

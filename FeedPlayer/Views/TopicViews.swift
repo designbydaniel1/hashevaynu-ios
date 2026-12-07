@@ -10,7 +10,8 @@ struct TopicTile: View {
             Text(topic.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(2)
             Text("\(TopicIndex.count(topic, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        // Fills the row's height, so a one-line tile matches a two-line neighbour.
+        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.15)))
@@ -24,9 +25,20 @@ struct TopicGrid: View {
     @Environment(\.isWide) private var wide
     @Environment(\.isTightWide) private var tight
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: !wide ? 2 : tight ? 3 : 4), spacing: 10) {
-            ForEach(topics) { t in
-                NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
+        // A plain Grid, not LazyVGrid: its rows take the tallest tile's height and
+        // every tile in the row stretches to match. There are only a couple dozen topics.
+        let columns = !wide ? 2 : tight ? 3 : 4
+        let rows = stride(from: 0, to: topics.count, by: columns).map { Array(topics[$0..<min($0 + columns, topics.count)]) }
+        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            ForEach(rows, id: \.first!.id) { row in
+                GridRow {
+                    ForEach(row) { t in
+                        NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
+                            .frame(maxHeight: .infinity)
+                    }
+                    // Keep a short last row's tiles the same width as the rest.
+                    ForEach(row.count..<columns, id: \.self) { _ in Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+                }
             }
         }
     }
@@ -61,7 +73,7 @@ struct AllTopicsRoute: Hashable {}
 struct AllTopicsView: View {
     @Environment(PlaylistStore.self) private var playlists
     var body: some View {
-        ScrollView {
+        OpensAtTop {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Shiurim grouped by subject, across every playlist").font(.subheadline).foregroundStyle(Color.appSecondary)
                 TopicGrid(topics: TopicIndex.ranked(in: playlists))

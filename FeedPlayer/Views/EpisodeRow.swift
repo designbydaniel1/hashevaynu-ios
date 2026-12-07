@@ -115,7 +115,7 @@ struct Artwork: View {
     var tint: String? = nil
 
     var body: some View {
-        AsyncImage(url: url) { image in
+        CachedImage(url: url) { image in
             image.resizable().scaledToFill()
         } placeholder: {
             if let badge, url == nil {

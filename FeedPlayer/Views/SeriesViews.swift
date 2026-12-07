@@ -118,7 +118,7 @@ private struct SpeakersRow: View {
             ForEach(Speaker.all) { sp in
                 NavigationLink { SpeakerView(speaker: sp) } label: {
                     HStack(spacing: 12) {
-                        AsyncImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
+                        CachedImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
                             .frame(width: 44, height: 44)
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
@@ -142,7 +142,7 @@ private struct SpeakersRow: View {
 struct SeriesSectionView: View {
     let section: SeriesSection
     var body: some View {
-        ScrollView {
+        OpensAtTop {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
                 ForEach(section.items) { s in
                     NavigationLink(value: s) { PlaylistCard(series: s, width: nil) }.buttonStyle(.plain)
@@ -177,16 +177,15 @@ struct PlaylistTile: View {
     var size: CGFloat?
 
     var body: some View {
-        Group {
-            if let art = series.artworkURL {
-                AsyncImage(url: art) { $0.resizable().scaledToFill() } placeholder: { designed }
-            } else {
-                designed
+        // A square that the artwork fills, so a non-square image can never stretch
+        // the tile or spill out of it.
+        Color.clear
+            .frame(width: size, height: size)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { designed }
             }
-        }
-        .frame(width: size, height: size)
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     private var designed: some View {

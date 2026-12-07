@@ -1,0 +1,101 @@
+import SwiftUI
+import UIKit
+
+/// Downloads images once and keeps them in memory and on disk.
+/// Stands in for AsyncImage, which cancels its download when a lazy grid or row
+/// recycles the view and then never tries again, leaving the placeholder for good.
+final class ImageCache: @unchecked Sendable {
+    static let shared = ImageCache()
+
+    /// NSCache is thread-safe; `inFlight` is guarded by `lock`.
+    private let memory = NSCache<NSURL, UIImage>()
+    private let lock = NSLock()
+    private var inFlight: [URL: Task<UIImage?, Never>] = [:]
+    private let session: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.urlCache = URLCache(memoryCapacity: 20 << 20, diskCapacity: 200 << 20)
+        config.requestCachePolicy = .returnCacheDataElseLoad
+        return URLSession(configuration: config)
+    }()
+
+    func cached(_ url: URL) -> UIImage? { memory.object(forKey: url as NSURL) }
+
+    func image(for url: URL) async -> UIImage? {
+        if let hit = cached(url) { return hit }
+        // One shared, unstructured download per URL: a view that disappears mid-load
+        // does not cancel it, so the next view to ask gets the finished image.
+        let task = download(url)
+        let image = await task.value
+        lock.withLock { inFlight[url] = nil }
+        return image
+    }
+
+    private func download(_ url: URL) -> Task<UIImage?, Never> {
+        lock.withLock {
+            if let existing = inFlight[url] { return existing }
+            let task = Task.detached(priority: .userInitiated) { [session, memory] () -> UIImage? in
+                for attempt in 0..<3 {
+                    if let (data, response) = try? await session.data(from: url),
+                       (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
+                       let image = UIImage(data: data)?.preparingForDisplay() {
+                        memory.setObject(image, forKey: url as NSURL)
+                        return image
+                    }
+                    try? await Task.sleep(nanoseconds: UInt64(400_000_000 * (attempt + 1)))
+                }
+                return nil
+            }
+            inFlight[url] = task
+            return task
+        }
+    }
+}
+
+/// Scrolls a pushed screen to its top the first time it appears, but not when coming
+/// back to it, so See all always opens at the start of the page.
+struct OpensAtTop<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @State private var opened = false
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                Color.clear.frame(height: 0).id("top")
+                content()
+            }
+            .defaultScrollAnchor(.top)
+            .onAppear {
+                guard !opened else { return }
+                opened = true
+                proxy.scrollTo("top", anchor: .top)
+            }
+        }
+    }
+}
+
+/// Drop-in for AsyncImage(url:content:placeholder:), backed by ImageCache.
+struct CachedImage<Content: View, Placeholder: View>: View {
+    let url: URL?
+    let content: (Image) -> Content
+    let placeholder: () -> Placeholder
+    @State private var image: UIImage?
+
+    init(url: URL?, @ViewBuilder content: @escaping (Image) -> Content, @ViewBuilder placeholder: @escaping () -> Placeholder) {
+        self.url = url
+        self.content = content
+        self.placeholder = placeholder
+        // Show an image already in memory on the first frame, with no flash.
+        _image = State(initialValue: url.flatMap { ImageCache.shared.cached($0) })
+    }
+
+    var body: some View {
+        Group {
+            if let image { content(Image(uiImage: image)) } else { placeholder() }
+        }
+        .task(id: url) {
+            guard let url else { image = nil; return }
+            if let hit = ImageCache.shared.cached(url) { image = hit; return }
+            image = nil
+            if let loaded = await ImageCache.shared.image(for: url) { image = loaded }
+        }
+    }
+}
