@@ -8,7 +8,7 @@ struct WatchFeed: Codable {
     var masechta: WatchMasechta?
     var latest: [WatchShiur]
 
-    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-ios/main/data/watch.json")!
+    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-data/main/watch.json")!
 
     private static var cacheURL: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("watch.json")

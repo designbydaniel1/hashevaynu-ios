@@ -35,3 +35,7 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Publish for the app
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: bash scripts/publish_data.sh data/announcement.json
