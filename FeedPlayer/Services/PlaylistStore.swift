@@ -74,7 +74,7 @@ final class PlaylistStore {
                     title: t.title, summary: "",
                     pubDate: t.date.flatMap(dateFormat.date(from:)),
                     duration: t.duration, audioURL: audio,
-                    imageURL: t.artwork ?? p.artwork, link: t.link,
+                    imageURL: t.artwork ?? p.artwork, link: t.link.flatMap { $0.isSecureWebLink ? $0 : nil },
                     badge: p.badge, tint: p.color,
                     uploaded: t.uploaded.flatMap { ISO8601DateFormatter().date(from: $0) })
             }
