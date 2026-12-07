@@ -51,7 +51,7 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
-      - name: Build and sign the release
+      - name: Build the release (signed when uploading)
         env:
           VERSION: ${{ inputs.version || '1.0' }}
         run: |
@@ -59,12 +59,13 @@ jobs:
           # The version is typed in by hand: only accept numbers like 1.0 or 1.2.3.
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo "::error::Version must look like 1.0 or 1.2.3, not: $VERSION"; exit 1; }
           # Build number goes up by one with every run, as App Store Connect requires.
+          # The archive is built unsigned. The upload step below signs it for the App Store
+          # (distribution), which needs no registered devices. Signing here would use a
+          # development profile, and that fails on a team with no iPhones registered.
           xcodebuild -project FeedPlayer.xcodeproj -scheme FeedPlayer -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Hashevaynu.xcarchive \
-            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             archive 2>&1 | tee archive.log | grep -E "error|warning: .*sign|ARCHIVE" || true
           test -d build/Hashevaynu.xcarchive || { tail -80 archive.log; exit 1; }
       - name: Upload to App Store Connect

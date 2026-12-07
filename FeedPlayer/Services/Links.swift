@@ -28,13 +28,3 @@ enum Links {
     static let applePodcasts = URL(string: "https://podcasts.apple.com/us/podcast/hashevaynu-daf-yomi-shiurims/id1515644306")!
     static let soundcloud = URL(string: "https://soundcloud.com/user-964674366-190790323")!
 }
-
-extension URL {
-    /// True for an ordinary secure web link (https with a host). Links that arrive
-    /// from downloaded data (announcements, playlists) are only opened or shared
-    /// when this is true, so a tampered file can't open another kind of link
-    /// (a phone call, a text, another app's URL scheme) from the app.
-    var isSecureWebLink: Bool {
-        scheme?.lowercased() == "https" && !(host ?? "").isEmpty
-    }
-}
