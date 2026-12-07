@@ -6,7 +6,8 @@ struct SeriesListView: View {
     @Environment(AppNavigation.self) private var nav
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.seriesPath) {
             ScrollView {
                 if playlists.sections.isEmpty {
                     // Until the first playlist sync arrives: group the feed by title.
@@ -29,8 +30,7 @@ struct SeriesListView: View {
             .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0) }
             .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
             .navigationDestination(for: AllTopicsRoute.self) { _ in AllTopicsView() }
-            .navigationDestination(isPresented: Binding(get: { nav.demoSpeaker }, set: { nav.demoSpeaker = $0 })) { SpeakerView(speaker: .avi) }
-            .navigationDestination(isPresented: Binding(get: { nav.demoTopic }, set: { nav.demoTopic = $0 })) { TopicView(topic: Topic.all[1]) }
+            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0) }
             .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
@@ -116,7 +116,7 @@ private struct SpeakersRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("By speaker").font(.title3.bold()).padding(.horizontal).padding(.bottom, 6)
             ForEach(Speaker.all) { sp in
-                NavigationLink { SpeakerView(speaker: sp) } label: {
+                NavigationLink(value: sp) {
                     HStack(spacing: 12) {
                         CachedImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
                             .frame(width: 44, height: 44)
