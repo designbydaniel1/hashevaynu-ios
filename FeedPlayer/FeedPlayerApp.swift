@@ -3,22 +3,19 @@ import UserNotifications
 
 @main
 struct FeedPlayerApp: App {
-    @State private var library: Library
-    @State private var player: AudioPlayer
-    @State private var feed = FeedStore()
+    @State private var library = AppServices.library
+    @State private var player = AppServices.player
+    @State private var feed = AppServices.feed
     @State private var toasts = ToastCenter()
-    @State private var playlists = PlaylistStore()
+    @State private var playlists = AppServices.playlists
     @State private var announcements = AnnouncementStore()
-    @State private var downloads = DownloadStore()
+    @State private var downloads = AppServices.downloads
 
     private let notificationDelegate = NotificationDelegate()
 
     init() {
         NewShiurNotifier.register()
         UNUserNotificationCenter.current().delegate = notificationDelegate
-        let library = Library()
-        _library = State(initialValue: library)
-        _player = State(initialValue: AudioPlayer(library: library))
     }
 
     var body: some Scene {
