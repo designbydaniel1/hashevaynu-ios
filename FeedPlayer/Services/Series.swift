@@ -21,6 +21,9 @@ struct Series: Identifiable, Hashable {
     var shortName: String = ""
     /// When the playlist was published (yyyy-MM-dd), for Featured.
     var created: String = ""
+    /// The SoundCloud playlist id and its page, for links in push notifications.
+    var playlistID: String = ""
+    var link: URL? = nil
 }
 
 enum SeriesCatalog {

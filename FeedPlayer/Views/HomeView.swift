@@ -13,7 +13,8 @@ struct HomeView: View {
 
     var body: some View {
         let recent = Shiurim.recent(feed: feed, playlists: playlists)
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.homePath) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     subtitle

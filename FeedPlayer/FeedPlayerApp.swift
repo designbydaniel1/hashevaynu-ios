@@ -3,6 +3,7 @@ import UserNotifications
 
 @main
 struct FeedPlayerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var library = AppServices.library
     @State private var player = AppServices.player
     @State private var feed = AppServices.feed

@@ -59,15 +59,24 @@ jobs:
           # The version is typed in by hand: only accept numbers like 1.0 or 1.2.3.
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || { echo "::error::Version must look like 1.0 or 1.2.3, not: $VERSION"; exit 1; }
           # Build number goes up by one with every run, as App Store Connect requires.
-          # The archive is built unsigned. The upload step below signs it for the App Store
-          # (distribution), which needs no registered devices. Signing here would use a
-          # development profile, and that fails on a team with no iPhones registered.
+          # The archive is signed ad hoc (no certificate or profile), only so it carries the
+          # app's entitlements (push notifications). The upload step below signs it for the
+          # App Store (distribution), which needs no registered devices. Signing here with a
+          # development profile would fail on a team with no iPhones registered.
           xcodebuild -project FeedPlayer.xcodeproj -scheme FeedPlayer -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Hashevaynu.xcarchive \
-            DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER= \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             archive 2>&1 | tee archive.log | grep -E "error|warning: .*sign|ARCHIVE" || true
           test -d build/Hashevaynu.xcarchive || { tail -80 archive.log; exit 1; }
+      - name: Check the archive has the push notifications entitlement
+        run: |
+          APP=build/Hashevaynu.xcarchive/Products/Applications/FeedPlayer.app
+          [ -d "$APP" ] || APP=$(ls -d build/Hashevaynu.xcarchive/Products/Applications/*.app | head -1)
+          codesign -d --entitlements - --xml "$APP" > ent.plist 2>/dev/null || true
+          plutil -p ent.plist 2>/dev/null || cat ent.plist
+          grep -q aps-environment ent.plist || { echo "::error::The archive lost the push notifications entitlement, so pushes wouldn't reach this build. Not uploading."; exit 1; }
       - name: Upload to App Store Connect
         env:
           VERSION: ${{ inputs.version || '1.0' }}
@@ -89,6 +98,12 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             2>&1 | tee export.log
+          # The App Store copy must say production for pushes to arrive.
+          IPA=$(ls build/export/*.ipa 2>/dev/null | head -1)
+          if [ -n "$IPA" ]; then
+            unzip -oq "$IPA" -d build/ipa
+            codesign -d --entitlements - --xml build/ipa/Payload/*.app 2>/dev/null | plutil -p - || true
+          fi
           echo "Uploaded build ${{ github.run_number }} (version $VERSION). It appears in TestFlight after Apple processes it, usually 5–20 minutes." >> $GITHUB_STEP_SUMMARY
       - name: Remove the API key
         if: always()

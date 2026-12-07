@@ -5,27 +5,36 @@ options:
     iOS: "17.0"
     watchOS: "10.0"
     tvOS: "17.0"
+packages:
+  # Push notifications sent from the OneSignal dashboard.
+  OneSignal:
+    url: https://github.com/OneSignal/OneSignal-XCFramework
+    from: 5.2.0
 targets:
   FeedPlayer:
     type: application
     platform: iOS
     sources:
       - path: FeedPlayer
-        excludes: ["CarPlay.entitlements"]
+        excludes: ["CarPlay.entitlements", "FeedPlayer.entitlements"]
       # The widgets' play button runs inside the app.
       - Widgets/PlayShiurIntent.swift
     dependencies:
       - target: HashevaynuWatch
       - target: HashevaynuWidgets
+      - package: OneSignal
+        product: OneSignalFramework
     settings:
       configs:
         # CarPlay needs Apple's CarPlay Audio entitlement. Until Apple grants it to the
         # team, only Debug (Simulator) builds carry it, so TestFlight signing still works.
-        # Once granted, move this line under base.
+        # Once granted, add its key to FeedPlayer.entitlements and remove this.
+        # (Both files have the push notifications key.)
         Debug:
           CODE_SIGN_ENTITLEMENTS: FeedPlayer/CarPlay.entitlements
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app
+        CODE_SIGN_ENTITLEMENTS: FeedPlayer/FeedPlayer.entitlements
         SWIFT_VERSION: "5.9"
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) MAIN_APP"
         GENERATE_INFOPLIST_FILE: YES
@@ -40,7 +49,13 @@ targets:
     info:
       path: FeedPlayer/Info.plist
       properties:
-        UIBackgroundModes: [audio, fetch]
+        UIBackgroundModes: [audio, fetch, remote-notification]
+        # OneSignal App ID (OneSignal dashboard > Settings > Keys & IDs). Not a secret:
+        # it's in every copy of the app. Empty = OneSignal off.
+        OneSignalAppID: ""
+        # The app opens notification links itself (in-app pages, shiurim, playlists),
+        # so OneSignal shouldn't open them in Safari.
+        OneSignal_suppress_launch_urls: true
         BGTaskSchedulerPermittedIdentifiers: [org.hashevaynu.app.refresh]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

@@ -12,7 +12,8 @@ struct DafView: View {
     private var masechtos: [Series] { playlists.playlists.filter { $0.category == "daf" } }
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.dafPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Rabbi Avi Zakutinsky").font(.subheadline).foregroundStyle(Color.appSecondary).padding(.horizontal)

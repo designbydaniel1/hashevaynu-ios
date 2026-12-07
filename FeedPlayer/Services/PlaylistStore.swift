@@ -83,7 +83,8 @@ final class PlaylistStore {
             return Series(name: p.title, subtitle: "\(count) shiurim", symbol: "music.note.list",
                           episodes: episodes, artworkURL: p.artwork,
                           category: p.category ?? "more", badge: p.badge ?? "", tint: p.color,
-                          shortName: p.short ?? p.title, created: p.created ?? "")
+                          shortName: p.short ?? p.title, created: p.created ?? "",
+                          playlistID: p.id, link: p.link.flatMap { $0.isSecureWebLink ? $0 : nil })
         }
         return (playlists, categories.isEmpty ? [("more", "Playlists")] : categories)
     }

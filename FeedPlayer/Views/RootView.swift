@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @State private var nav = AppNavigation()
+    @State private var push = PushService.shared
     /// "system", "light" or "dark", set by the Dark mode switch on the More tab.
     @AppStorage("theme") private var theme = "system"
 
@@ -81,26 +82,73 @@ struct RootView: View {
             }
         }
         // Widgets open hashevaynu://daf (today's daf) and hashevaynu://play/<SoundCloud track id>.
-        .onOpenURL { url in
-            guard url.scheme == "hashevaynu" else { return }
-            let all = Shiurim.all(feed: feed, playlists: playlists)
-            var pick: Episode?
-            if url.host == "daf" {
-                pick = playlists.playlists.first { $0.category == "daf" }?
-                    .episodes.max { Shiurim.when($0) < Shiurim.when($1) }
-            } else if url.host == "play", let id = url.pathComponents.last {
-                pick = all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }
-            }
-            guard let ep = pick else { return }
-            player.play(ep)
-            nav.showPlayer = true
+        .onOpenURL { url in Task { await open(url) } }
+        // A tapped push notification (see PushService and DeepLink).
+        .onChange(of: push.pending) { _, link in
+            guard let link else { return }
+            push.pending = nil
+            Task { await open(link) }
+        }
+        .task {
+            if let link = push.pending { push.pending = nil; await open(link) }
         }
         .task {
             NewShiurNotifier.schedule()
             // Ask once, a moment after the first launch, with the standard iOS prompt.
             guard !NewShiurNotifier.hasAsked else { return }
             try? await Task.sleep(for: .seconds(3))
-            await NewShiurNotifier.requestPermission()
+            await PushService.requestPermission()
+        }
+    }
+}
+
+extension RootView {
+    /// Opens a link from a widget or a push notification. If the shiur or playlist
+    /// isn't in the downloaded data yet, refreshes once and tries again.
+    func open(_ url: URL) async {
+        guard let target = DeepLink(url) else { return }
+        if target.needsData, resolve(target) == nil {
+            await playlists.refresh()
+            await feed.refresh()
+        }
+        switch (target, resolve(target)) {
+        case (.home, _):
+            nav.tab = .shiurim
+        case (.donate, _):
+            nav.openDonate()
+        case (_, .episode(let ep)?):
+            player.play(ep)
+            nav.showPlayer = true
+        case (_, .playlist(let s)?):
+            nav.openPlaylist(s)
+        case (.web(let page), _), (.soundcloud(let page), .none):
+            // A web page, or a SoundCloud page that isn't in the app's playlists.
+            _ = await UIApplication.shared.open(page)
+        default:
+            break   // a shiur that isn't found: the app is open, that's all
+        }
+    }
+
+    private enum Resolved { case episode(Episode), playlist(Series) }
+
+    private func resolve(_ target: DeepLink) -> Resolved? {
+        let all = Shiurim.all(feed: feed, playlists: playlists)
+        switch target {
+        case .todayDaf:
+            return playlists.playlists.first { $0.category == "daf" }?
+                .episodes.max { Shiurim.when($0) < Shiurim.when($1) }.map(Resolved.episode)
+        case .track(let id):
+            return all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }.map(Resolved.episode)
+        case .playlist(let key):
+            return playlists.playlists.first { $0.playlistID == key || $0.name.caseInsensitiveCompare(key) == .orderedSame }
+                .map(Resolved.playlist)
+        case .soundcloud(let page):
+            let key = DeepLink.pageKey(page)
+            if let s = playlists.playlists.first(where: { $0.link.map(DeepLink.pageKey) == key }) { return .playlist(s) }
+            if let ep = all.first(where: { $0.link.map(DeepLink.pageKey) == key }) { return .episode(ep) }
+            return nil
+        default:
+            return nil
         }
     }
 }
