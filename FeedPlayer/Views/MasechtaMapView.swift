@@ -178,10 +178,18 @@ struct MasechtaMapView: View {
             }
             if let ep {
                 HStack(spacing: 10) {
-                    Button { player.play(ep) } label: {
-                        Label(isLearned(st) ? "Listen again" : "Play", systemImage: "play.fill")
-                            .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
-                            .background(Color.appBlueFill, in: Capsule()).foregroundStyle(.white)
+                    let playing = player.current?.id == ep.id && player.isPlaying
+                    Button {
+                        if playing { player.pause() }
+                        else if player.current?.id == ep.id { player.play() }
+                        else { player.play(ep) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            SwapIcon(name: playing ? "pause.fill" : "play.fill")
+                            Text(playing ? "Pause" : isLearned(st) ? "Listen again" : "Play")
+                        }
+                        .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
+                        .background(Color.appBlueFill, in: Capsule()).foregroundStyle(.white)
                     }
                     Button { library.markFinished(ep, !isLearned(st)) } label: {
                         Text(isLearned(st) ? "Mark not learned" : "Mark learned")

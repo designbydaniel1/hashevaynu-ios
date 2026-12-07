@@ -28,6 +28,7 @@ struct SeriesListView: View {
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
             .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0) }
             .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
+            .navigationDestination(for: AllTopicsRoute.self) { _ in AllTopicsView() }
             .navigationDestination(isPresented: Binding(get: { nav.demoSpeaker }, set: { nav.demoSpeaker = $0 })) { SpeakerView(speaker: .avi) }
             .navigationDestination(isPresented: Binding(get: { nav.demoTopic }, set: { nav.demoTopic = $0 })) { TopicView(topic: Topic.all[1]) }
             .refreshable { await playlists.refresh() }

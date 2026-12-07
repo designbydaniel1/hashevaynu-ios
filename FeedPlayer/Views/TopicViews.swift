@@ -44,7 +44,7 @@ struct TopicsSection: View {
                     Text("Topics").font(.title3.bold())
                     Text("\(ranked.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                     Spacer()
-                    NavigationLink("See all") { AllTopicsView() }
+                    NavigationLink("See all", value: AllTopicsRoute())
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
                 }
                 TopicGrid(topics: Array(ranked.prefix(6)))
@@ -53,6 +53,10 @@ struct TopicsSection: View {
         }
     }
 }
+
+/// Value for the All Topics screen, so it is pushed by value like everything else on
+/// the stack (a closure link inside the lazy Series list kept popping back to it).
+struct AllTopicsRoute: Hashable {}
 
 struct AllTopicsView: View {
     @Environment(PlaylistStore.self) private var playlists
