@@ -47,10 +47,7 @@ struct MoreView: View {
             .tint(.primary)
             .navigationTitle("More")
             .navigationDestination(for: AppNavigation.MoreRoute.self) { route in
-                switch route {
-                case .donate: DonateView()
-                case .feedback: FeedbackView()
-                }
+                switch route { case .donate: DonateView() }
             }
             .withMiniPlayer()
         }
@@ -160,7 +157,7 @@ struct MoreView: View {
 
     @ViewBuilder private var feedbackSection: some View {
         Section {
-            Button { nav.morePath.append(.feedback) } label: {
+            Link(destination: Links.feedback) {
                 actionTile("text.bubble", "Send us feedback", "Ideas, bugs or requests")
             }
             ShareLink(item: Links.shareApp, message: Text("Shiurim and Daf Yomi from Hashevaynu")) {

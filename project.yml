@@ -59,10 +59,6 @@ targets:
         # The app opens notification links itself (in-app pages, shiurim, playlists),
         # so OneSignal shouldn't open them in Safari.
         OneSignal_suppress_launch_urls: true
-        # Web3Forms access key for More > Send us feedback (web3forms.com, free).
-        # Web3Forms forwards messages to the inbox it was created with, so that
-        # address never ships in the app. Empty = the Send button stays off.
-        FeedbackFormKey: ""
         BGTaskSchedulerPermittedIdentifiers: [org.hashevaynu.app.refresh]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

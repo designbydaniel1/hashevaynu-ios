@@ -16,6 +16,10 @@ on:
         description: "Also run the app in the Simulator and take screenshots (adds several minutes)"
         type: boolean
         default: false
+      appstore:
+        description: "Take App Store screenshots: iPhone 6.9-inch, iPad 13-inch, Apple Watch (adds several minutes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -154,6 +158,71 @@ jobs:
           else
             echo "No iPhone Duo simulator in this Xcode; skipping Duo screenshots"
           fi
+      - name: Take App Store screenshots
+        if: inputs.appstore
+        env:
+          SHOT_WAIT: ${{ contains(inputs.runner, 'intel') && '30' || '16' }}
+        run: |
+          set -x
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/FeedPlayer.app" -maxdepth 6 | head -1)
+          WATCHAPP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-watchsimulator/HashevaynuWatch.app" -maxdepth 6 | head -1)
+          xcrun simctl list devices available | grep -E "iPhone 17 Pro Max|iPad Pro 13|Apple Watch" || true
+          # First available simulator on platform $1 (iOS, watchOS) whose name starts with $2.
+          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if sys.argv[1] in k for x in v if x['name'].startswith(sys.argv[2])))" "$1" "$2" 2>/dev/null || true; }
+          boot() {
+            xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+            # Apple's usual status bar: 9:41, full battery and signal.
+            xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 \
+              --cellularMode active --cellularBars 4 --wifiBars 3 --operatorName "" || true
+            xcrun simctl ui "$DEV" appearance light
+          }
+          shot() { dir=$1; name=$2; shift 2
+            mkdir -p "appstore/$dir"
+            xcrun simctl terminate "$DEV" "$BUNDLE" || true
+            xcrun simctl launch "$DEV" "$BUNDLE" "$@"
+            sleep ${SHOT_WAIT:-16}
+            xcrun simctl io "$DEV" screenshot "appstore/$dir/$name.png"; }
+
+          BUNDLE=org.hashevaynu.app
+          for spec in "iphone-6.9in|iPhone 17 Pro Max|iPhone 16 Pro Max" "ipad-13in|iPad Pro 13-inch|iPad Pro (13-inch)"; do
+            IFS='|' read -r dir first second <<< "$spec"
+            DEV=$(pick iOS "$first"); [ -z "$DEV" ] && DEV=$(pick iOS "$second")
+            [ -z "$DEV" ] && { echo "::warning::No $first simulator; skipping $dir"; continue; }
+            boot
+            xcrun simctl install "$DEV" "$APP"
+            xcrun simctl privacy "$DEV" grant notifications $BUNDLE || true
+            xcrun simctl spawn "$DEV" defaults write $BUNDLE notify.asked -bool YES || true
+            # A little listening history, so Continue listening and the daf map have content.
+            xcrun simctl launch "$DEV" $BUNDLE -demoSeed YES; sleep 25
+            shot $dir 01-home
+            shot $dir 02-daf -startTab daf
+            shot $dir 03-player -demoPlayer YES
+            shot $dir 04-daf-map -startTab daf -demoMap YES
+            shot $dir 05-series -startTab series
+            shot $dir 06-speaker -startTab series -demoSpeaker YES
+            shot $dir 07-search -demoSearch YES
+            shot $dir 08-more -startTab more
+            xcrun simctl shutdown "$DEV" || true
+          done
+
+          # Apple Watch (required on the App Store page because the app has a watch app)
+          BUNDLE=org.hashevaynu.app.watchkitapp
+          DEV=$(pick watchOS "Apple Watch Ultra"); [ -z "$DEV" ] && DEV=$(pick watchOS "Apple Watch Series")
+          if [ -n "$DEV" ] && [ -n "$WATCHAPP" ]; then
+            xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+            xcrun simctl install "$DEV" "$WATCHAPP"
+            xcrun simctl launch "$DEV" $BUNDLE; sleep 30
+            shot watch 01-today
+          else
+            echo "::warning::No watch simulator or watch app build; skipping watch screenshots"
+          fi
+          find appstore -name "*.png" -exec sips -g pixelWidth -g pixelHeight {} \; | paste - - - | awk '{print $1, $3"x"$5}' | tee -a $GITHUB_STEP_SUMMARY
+      - name: Keep the App Store screenshots
+        if: always() && inputs.appstore
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: appstore/
       - name: Keep the screenshots
         if: always() && inputs.screenshots
         uses: actions/upload-artifact@v4
