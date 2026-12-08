@@ -7,12 +7,13 @@ struct EpisodeRow: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(DownloadStore.self) private var downloads
+    @Environment(\.playSource) private var source
 
     private var isCurrent: Bool { player.current?.id == episode.id }
 
     var body: some View {
         // Tap the row (or its play button) to play. Saving happens in the player.
-        Button { player.play(episode) } label: { content }
+        Button { player.play(episode, from: source) } label: { content }
             .buttonStyle(.plain)
             // VoiceOver reads the row as one stop: title, details and progress,
             // with Pause and Mark as Played as actions (the inner play button is hidden).
@@ -22,7 +23,7 @@ struct EpisodeRow: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(isCurrent && player.isPlaying ? "Now playing" : "Plays this shiur")
             .accessibilityAction(named: isCurrent && player.isPlaying ? "Pause" : "Play") {
-                isCurrent ? player.togglePlayPause() : player.play(episode)
+                isCurrent ? player.togglePlayPause() : player.play(episode, from: source)
             }
             .accessibilityAction(named: library.progress(for: episode) == 1 ? "Mark as Unplayed" : "Mark as Played") {
                 library.markFinished(episode, library.progress(for: episode) != 1)
@@ -36,7 +37,7 @@ struct EpisodeRow: View {
                 }
             }
             .contextMenu {
-                Button { player.play(episode) } label: { Label("Play", systemImage: "play") }
+                Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
                 if let link = episode.link {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
                         Label("Share", systemImage: "square.and.arrow.up")
@@ -77,7 +78,7 @@ struct EpisodeRow: View {
             }
             Spacer()
             Button {
-                isCurrent ? player.togglePlayPause() : player.play(episode)
+                isCurrent ? player.togglePlayPause() : player.play(episode, from: source)
             } label: {
                 SwapIcon(name: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
                     .font(.callout)
@@ -115,7 +116,7 @@ struct Artwork: View {
     var tint: String? = nil
 
     var body: some View {
-        AsyncImage(url: url) { image in
+        CachedImage(url: url) { image in
             image.resizable().scaledToFill()
         } placeholder: {
             if let badge, url == nil {

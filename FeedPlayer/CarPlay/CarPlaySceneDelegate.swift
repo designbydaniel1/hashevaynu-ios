@@ -88,8 +88,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         CPNowPlayingTemplate.shared.updateNowPlayingButtons([speedButton, save])
     }
 
-    private func play(_ ep: Episode) {
-        player.play(ep)
+    private func play(_ ep: Episode, from source: PlaySource = .feed) {
+        player.play(ep, from: source)
         updateNowPlayingButtons()
         showNowPlaying()
     }
@@ -133,7 +133,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         shiurimTab.updateSections(shiurimSections())
         dafTab.updateSections(dafSections())
         playlistsTab.updateSections(playlistSections())
-        savedTab.updateSections([CPListSection(items: library.saved.prefix(maxItems).map(row))])
+        savedTab.updateSections([CPListSection(items: library.saved.prefix(maxItems).map { row($0) })])
     }
 
     private var maxItems: Int { min(CPListTemplate.maximumItemCount, 60) }
@@ -168,7 +168,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
         let recent = Shiurim.recent(feed: feed, playlists: playlists)
         let latest = recent.isEmpty ? Shiurim.all(feed: feed, playlists: playlists) : recent
-        sections.append(CPListSection(items: latest.prefix(maxItems).map(row), header: "Latest shiurim", sectionIndexTitle: nil))
+        sections.append(CPListSection(items: latest.prefix(maxItems).map { row($0) }, header: "Latest shiurim", sectionIndexTitle: nil))
         return sections
     }
 
@@ -176,7 +176,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let masechtos = playlists.playlists.filter { $0.category == "daf" }
         var sections: [CPListSection] = []
         if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
-            let item = row(today)
+            let item = row(today, from: .playlist)
             item.setText("Today’s Daf: " + today.title.replacingOccurrences(of: " (Daf Yomi)", with: ""))
             sections.append(CPListSection(items: [item]))
         }
@@ -219,20 +219,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func open(_ series: Series, newestFirst: Bool) {
         let eps = newestFirst ? series.episodes.sorted { Shiurim.when($0) > Shiurim.when($1) } : series.episodes
         let list = CPListTemplate(title: series.shortName.isEmpty ? series.name : series.shortName,
-                                  sections: [CPListSection(items: eps.prefix(maxItems).map(row))])
+                                  sections: [CPListSection(items: eps.prefix(maxItems).map { row($0, from: .series(series.id)) })])
         interface?.pushTemplate(list, animated: true, completion: nil)
     }
 
     // MARK: Rows
 
-    private func row(_ ep: Episode) -> CPListItem {
+    private func row(_ ep: Episode, from source: PlaySource = .feed) -> CPListItem {
         let item = CPListItem(text: ep.title, detailText: Shiurim.meta(ep), image: Self.placeholder)
         item.playbackProgress = CGFloat(library.progress(for: ep) ?? 0)
         item.isPlaying = player.current?.id == ep.id && player.isPlaying
         item.playingIndicatorLocation = .trailing
         image(for: ep.imageURL) { item.setImage($0) }
         item.handler = { [weak self] _, completion in
-            self?.play(ep)
+            self?.play(ep, from: source)
             completion()
         }
         return item

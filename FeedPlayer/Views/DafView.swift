@@ -68,7 +68,7 @@ struct DafView: View {
                 Text(Shiurim.meta(ep)).font(.caption)
             }
             Text(ep.title.replacingOccurrences(of: " (Daf Yomi)", with: "")).font(.title.bold())
-            Button { playing ? player.pause() : player.play(ep) } label: {
+            Button { playing ? player.pause() : player.play(ep, from: .playlist) } label: {
                 Label(playing ? "Pause" : "Play today’s daf", systemImage: playing ? "pause.fill" : "play.fill")
                     .font(.headline).padding(.horizontal, 16).frame(height: 40)
                     .background(.white, in: Capsule()).foregroundStyle(Color.appBlueFill)

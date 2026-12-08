@@ -13,13 +13,13 @@ final class AppNavigation {
     /// What is pushed on the Shiurim and Daf tabs, so a notification can open a playlist.
     var homePath = NavigationPath()
     var dafPath = NavigationPath()
+    /// Everything open on the Series tab, in order, so Back always goes one screen up.
+    var seriesPath = NavigationPath()
     var showPlayer = false
     var showSearch = false
     var openAnnouncement: Announcement?
     /// Screenshot mode only: open the first masechta map / Rabbi Avi's page.
     var demoMap = false
-    var demoSpeaker = false
-    var demoTopic = false
 
     func openDonate() {
         openAnnouncement = nil

@@ -61,6 +61,7 @@ struct MoreView: View {
             }
             Button { nav.morePath.append(.donate) } label: { supportTile }
                 .buttonStyle(.plain)
+                .padding(.top, announcements.live.isEmpty ? 0 : 14)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
         }
         .listRowSeparator(.hidden)

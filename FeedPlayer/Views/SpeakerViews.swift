@@ -81,7 +81,7 @@ struct SpeakerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(spacing: 8) {
-                    AsyncImage(url: speaker.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
+                    CachedImage(url: speaker.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
                         .frame(width: 120, height: 120).clipShape(Circle())
                     Text(speaker.name).font(.title2.bold())
                     if !theirs.isEmpty {
@@ -149,7 +149,7 @@ private struct BookCard: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             // The whole cover, never cropped.
-            AsyncImage(url: book.cover) { $0.resizable().scaledToFit() } placeholder: {
+            CachedImage(url: book.cover) { $0.resizable().scaledToFit() } placeholder: {
                 Color.secondary.opacity(0.2).frame(height: 140)
             }
                 .frame(width: 92)

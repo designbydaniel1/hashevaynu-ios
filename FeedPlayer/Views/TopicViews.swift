@@ -10,7 +10,8 @@ struct TopicTile: View {
             Text(topic.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(2)
             Text("\(TopicIndex.count(topic, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        // Fills the row's height, so a one-line tile matches a two-line neighbour.
+        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.15)))
@@ -21,12 +22,32 @@ struct TopicTile: View {
 /// iPhone Duo held upright).
 struct TopicGrid: View {
     let topics: [Topic]
+    /// When set (Search), tapping a topic calls this instead of opening its page.
+    var onSelect: ((Topic) -> Void)? = nil
     @Environment(\.isWide) private var wide
     @Environment(\.isTightWide) private var tight
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: !wide ? 2 : tight ? 3 : 4), spacing: 10) {
-            ForEach(topics) { t in
-                NavigationLink(value: t) { TopicTile(topic: t) }.buttonStyle(.plain)
+        // A plain Grid, not LazyVGrid: its rows take the tallest tile's height and
+        // every tile in the row stretches to match. There are only a couple dozen topics.
+        let columns = !wide ? 2 : tight ? 3 : 4
+        let rows = stride(from: 0, to: topics.count, by: columns).map { Array(topics[$0..<min($0 + columns, topics.count)]) }
+        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            ForEach(rows, id: \.first!.id) { row in
+                GridRow {
+                    ForEach(row) { t in
+                        Group {
+                            if let onSelect {
+                                Button { onSelect(t) } label: { TopicTile(topic: t) }
+                            } else {
+                                NavigationLink(value: t) { TopicTile(topic: t) }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxHeight: .infinity)
+                    }
+                    // Keep a short last row's tiles the same width as the rest.
+                    ForEach(row.count..<columns, id: \.self) { _ in Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+                }
             }
         }
     }
@@ -44,7 +65,7 @@ struct TopicsSection: View {
                     Text("Topics").font(.title3.bold())
                     Text("\(ranked.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                     Spacer()
-                    NavigationLink("See all") { AllTopicsView() }
+                    NavigationLink("See all", value: AllTopicsRoute())
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
                 }
                 TopicGrid(topics: Array(ranked.prefix(6)))
@@ -54,10 +75,14 @@ struct TopicsSection: View {
     }
 }
 
+/// Value for the All Topics screen, so it is pushed by value like everything else on
+/// the stack (a closure link inside the lazy Series list kept popping back to it).
+struct AllTopicsRoute: Hashable {}
+
 struct AllTopicsView: View {
     @Environment(PlaylistStore.self) private var playlists
     var body: some View {
-        ScrollView {
+        OpensAtTop {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Shiurim grouped by subject, across every playlist").font(.subheadline).foregroundStyle(Color.appSecondary)
                 TopicGrid(topics: TopicIndex.ranked(in: playlists))

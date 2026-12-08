@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Search: opens with the keyboard up. The scope switch and browse tiles sit
 /// at the top; the search field and close button sit just above the keyboard.
+/// Tapping a browse tile or topic narrows the results in place (shown as a chip),
+/// and typing searches within it.
 struct SearchView: View {
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
@@ -9,10 +11,28 @@ struct SearchView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var scope = Scope.all
+    @State private var filter: Filter?
     @FocusState private var focused: Bool
     @Environment(\.isWide) private var wide
 
     enum Scope: String, CaseIterable { case all = "All", shiurim = "Shiurim", playlists = "Playlists" }
+
+    /// What the results are narrowed to.
+    enum Filter: Hashable {
+        case category(id: String, title: String)
+        case topic(Topic)
+        case speakers
+        case speaker(Speaker)
+
+        var title: String {
+            switch self {
+            case .category(_, let title): return title
+            case .topic(let t): return t.name
+            case .speakers: return "Speakers"
+            case .speaker(let sp): return sp.name
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,17 +43,22 @@ struct SearchView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal).padding(.bottom, 14)
-                    if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    if let filter { chip(filter) }
+                    if filter == nil && query.trimmingCharacters(in: .whitespaces).isEmpty {
                         browse
                         Text("Topics").font(.title3.bold()).padding(.horizontal).padding(.top, 22).padding(.bottom, 10)
-                        TopicGrid(topics: TopicIndex.ranked(in: playlists)).padding(.horizontal)
+                        TopicGrid(topics: TopicIndex.ranked(in: playlists)) { t in narrow(to: .topic(t)) }
+                            .padding(.horizontal)
                     } else { results }
                 }
+                .padding(.bottom, 20)
             }
-            .scrollDismissesKeyboard(.interactively)
+            // Scrolling puts the keyboard away; tapping the field brings it back.
+            .scrollDismissesKeyboard(.immediately)
             .safeAreaInset(edge: .bottom) { searchBar }
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
             .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
+            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0) }
             .toolbar(.hidden, for: .navigationBar)
             .appBackground()
             .onAppear { focused = true }
@@ -44,7 +69,7 @@ struct SearchView: View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Color.appSecondary)
-                TextField("Shiurim, dafim, playlists", text: $query)
+                TextField(filter.map { "Search in \($0.title)" } ?? "Shiurim, dafim, playlists", text: $query)
                     .focused($focused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
@@ -54,6 +79,9 @@ struct SearchView: View {
                 }
             }
             .padding(.horizontal, 16).frame(height: 52)
+            .contentShape(Capsule())
+            // Anywhere on the bar, not just the text, opens the keyboard again.
+            .onTapGesture { focused = true }
             .glass(in: Capsule())
             Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.headline).frame(width: 52, height: 52)
@@ -78,7 +106,7 @@ struct SearchView: View {
     private var browse: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: wide ? 3 : 2), spacing: 12) {
             ForEach(tiles) { t in
-                Button { open(t.id) } label: {
+                Button { narrow(to: t.id == "speakers" ? .speakers : .category(id: t.id, title: t.title)) } label: {
                     ZStack(alignment: .bottomLeading) {
                         t.color
                         Image(systemName: t.symbol).font(.system(size: 44, weight: .light))
@@ -96,30 +124,102 @@ struct SearchView: View {
         .padding(.horizontal)
     }
 
-    private func open(_ id: String) {
-        dismiss()
-        switch id {
-        case "daf": nav.tab = .daf
-        default: nav.tab = .series
+    private func narrow(to f: Filter) {
+        withAnimation(.snappy) { filter = f }
+    }
+
+    /// "Showing: Halacha ✕" — tap the chip to go back to everything.
+    private func chip(_ f: Filter) -> some View {
+        HStack(spacing: 8) {
+            Text("Showing").font(.subheadline).foregroundStyle(Color.appSecondary)
+            Button { withAnimation(.snappy) { filter = nil } } label: {
+                HStack(spacing: 6) {
+                    Text(f.title).font(.subheadline.weight(.semibold))
+                    Image(systemName: "xmark").font(.caption.weight(.bold))
+                }
+                .padding(.horizontal, 14).frame(height: 34)
+                .background(Color.appBlueFill, in: Capsule()).foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(f.title) filter")
+            .accessibilityHint("Removes the filter")
+            Spacer()
+        }
+        .padding(.horizontal).padding(.bottom, 14)
+    }
+
+    /// The playlists and shiurim a filter allows, before the typed text is applied.
+    private func scoped(_ all: [Episode]) -> (lists: [Series], shiurim: [Episode]) {
+        switch filter {
+        case nil:
+            return (playlists.playlists, all)
+        case .category(let id, _):
+            let lists = playlists.playlists.filter { $0.category == id }
+            return (lists, episodes(of: lists))
+        case .topic(let t):
+            let hits = TopicIndex.hits(t, in: playlists)
+            var seen = Set<String>()
+            let lists = hits.map(\.playlist).filter { seen.insert($0.id).inserted }
+            return (lists, hits.map(\.episode))
+        case .speaker(let sp):
+            let lists = playlists.playlists.filter(sp.owns)
+            return (lists, episodes(of: lists))
+        case .speakers:
+            return ([], [])
         }
     }
 
+    private func episodes(of lists: [Series]) -> [Episode] {
+        var seen = Set<String>()
+        return lists.flatMap(\.episodes).filter { seen.insert($0.id).inserted }.sorted { Shiurim.when($0) > Shiurim.when($1) }
+    }
+
     @ViewBuilder private var results: some View {
-        let q = query.lowercased()
-        let lists = playlists.playlists.filter { $0.name.lowercased().contains(q) }
-        let shiurim = Shiurim.all(feed: feed, playlists: playlists).filter { $0.title.lowercased().contains(q) }
-        let topics = TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let base = scoped(filter == nil ? Shiurim.all(feed: feed, playlists: playlists) : [])
+        let lists = q.isEmpty ? base.lists : base.lists.filter { $0.name.lowercased().contains(q) }
+        let shiurim = q.isEmpty ? base.shiurim : base.shiurim.filter { $0.title.lowercased().contains(q) }
+        // Topics only when searching everything; a filter already picked the subject.
+        let topics = filter != nil ? [] : TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
+        let speakers = filter == .speakers ? Speaker.all.filter { q.isEmpty || $0.name.lowercased().contains(q) } : []
+        if !speakers.isEmpty {
+            Text("SPEAKERS").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
+            ForEach(speakers) { sp in
+                Button { narrow(to: .speaker(sp)) } label: {
+                    HStack(spacing: 12) {
+                        CachedImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
+                            .frame(width: 44, height: 44).clipShape(Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(sp.name).font(.headline)
+                            Text("\(playlists.playlists.filter(sp.owns).count) playlists").font(.caption).foregroundStyle(Color.appSecondary)
+                        }
+                        Spacer()
+                        Image(systemName: "line.3.horizontal.decrease").font(.caption.bold()).foregroundStyle(.tertiary)
+                    }
+                    .padding(.horizontal).padding(.vertical, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        if case .speaker(let sp) = filter {
+            NavigationLink(value: sp) {
+                Label("About \(sp.name)", systemImage: "person.crop.circle")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
+            }
+            .padding(.horizontal).padding(.bottom, 10)
+        }
         if scope != .shiurim && !topics.isEmpty {
             Text("TOPICS").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
             ForEach(topics) { t in
-                NavigationLink(value: t) {
+                Button { narrow(to: .topic(t)) } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.name).font(.headline)
                             Text("Topic · \(TopicIndex.count(t, in: playlists).formatted()) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        Image(systemName: "line.3.horizontal.decrease").font(.caption.bold()).foregroundStyle(.tertiary)
                     }
                     .padding(.horizontal).padding(.vertical, 10)
                     .contentShape(Rectangle())
@@ -129,8 +229,8 @@ struct SearchView: View {
             .padding(.bottom, 10)
         }
         if scope != .shiurim && !lists.isEmpty {
-            Text("PLAYLISTS").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
-            ForEach(lists.prefix(12)) { s in
+            Text("PLAYLISTS · \(lists.count)").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal)
+            ForEach(lists.prefix(filter == nil ? 12 : 60)) { s in
                 NavigationLink(value: s) {
                     HStack(spacing: 12) {
                         PlaylistTile(series: s, size: 48)
@@ -147,10 +247,10 @@ struct SearchView: View {
             }
         }
         if scope != .playlists && !shiurim.isEmpty {
-            Text("SHIURIM").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal).padding(.top, 14)
+            Text("SHIURIM · \(shiurim.count.formatted())").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal).padding(.top, 14)
             ForEach(shiurim.prefix(40)) { EpisodeRow(episode: $0).padding(.horizontal) }
         }
-        if lists.isEmpty && shiurim.isEmpty && topics.isEmpty {
+        if lists.isEmpty && shiurim.isEmpty && topics.isEmpty && speakers.isEmpty {
             ContentUnavailableView.search(text: query).padding(.top, 40)
         }
     }

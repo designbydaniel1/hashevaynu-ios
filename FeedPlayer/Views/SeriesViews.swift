@@ -6,7 +6,8 @@ struct SeriesListView: View {
     @Environment(AppNavigation.self) private var nav
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.seriesPath) {
             ScrollView {
                 if playlists.sections.isEmpty {
                     // Until the first playlist sync arrives: group the feed by title.
@@ -28,8 +29,8 @@ struct SeriesListView: View {
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
             .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0) }
             .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
-            .navigationDestination(isPresented: Binding(get: { nav.demoSpeaker }, set: { nav.demoSpeaker = $0 })) { SpeakerView(speaker: .avi) }
-            .navigationDestination(isPresented: Binding(get: { nav.demoTopic }, set: { nav.demoTopic = $0 })) { TopicView(topic: Topic.all[1]) }
+            .navigationDestination(for: AllTopicsRoute.self) { _ in AllTopicsView() }
+            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0) }
             .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
@@ -115,9 +116,9 @@ private struct SpeakersRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("By speaker").font(.title3.bold()).padding(.horizontal).padding(.bottom, 6)
             ForEach(Speaker.all) { sp in
-                NavigationLink { SpeakerView(speaker: sp) } label: {
+                NavigationLink(value: sp) {
                     HStack(spacing: 12) {
-                        AsyncImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
+                        CachedImage(url: sp.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }
                             .frame(width: 44, height: 44)
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
@@ -141,8 +142,9 @@ private struct SpeakersRow: View {
 struct SeriesSectionView: View {
     let section: SeriesSection
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+        OpensAtTop {
+            // Top-aligned, so a two-line title never shifts its neighbour's cover down.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 16) {
                 ForEach(section.items) { s in
                     NavigationLink(value: s) { PlaylistCard(series: s, width: nil) }.buttonStyle(.plain)
                 }
@@ -176,16 +178,15 @@ struct PlaylistTile: View {
     var size: CGFloat?
 
     var body: some View {
-        Group {
-            if let art = series.artworkURL {
-                AsyncImage(url: art) { $0.resizable().scaledToFill() } placeholder: { designed }
-            } else {
-                designed
+        // A square that the artwork fills, so a non-square image can never stretch
+        // the tile or spill out of it.
+        Color.clear
+            .frame(width: size, height: size)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { designed }
             }
-        }
-        .frame(width: size, height: size)
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     private var designed: some View {
@@ -276,12 +277,14 @@ struct SeriesDetailView: View {
             } label: { Image(systemName: "arrow.up.arrow.down") }
             .accessibilityLabel("Order")
         }
+        // Shiurim started on this page play on through the series.
+        .environment(\.playSource, .series(series.id))
         .withMiniPlayer()
     }
 
     @ViewBuilder private func playButton(_ eps: [Episode]) -> some View {
         if let first = eps.first {
-            Button { player.play(first) } label: {
+            Button { player.play(first, from: .series(series.id)) } label: {
                 Label(oldestFirst ? "Play from the start" : "Play latest", systemImage: "play.fill")
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 14).frame(minHeight: 44)
