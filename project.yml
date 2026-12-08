@@ -52,7 +52,7 @@ targets:
         UIBackgroundModes: [audio, fetch, remote-notification]
         # OneSignal App ID (OneSignal dashboard > Settings > Keys & IDs). Not a secret:
         # it's in every copy of the app. Empty = OneSignal off.
-        OneSignalAppID: ""
+        OneSignalAppID: "130a1d45-2e66-41c1-9919-0d47b06bbf99"
         # The app opens notification links itself (in-app pages, shiurim, playlists),
         # so OneSignal shouldn't open them in Safari.
         OneSignal_suppress_launch_urls: true
