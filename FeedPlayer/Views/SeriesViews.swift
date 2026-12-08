@@ -211,6 +211,7 @@ struct SeriesDetailView: View {
     let series: Series
     @Environment(AudioPlayer.self) private var player
     @State private var oldestFirst = false
+    @State private var opened = false
     @Environment(\.isWide) private var wide
     /// The open iPhone Duo held upright: a smaller cover and one column of shiurim,
     /// so rows keep a usable width beside the cover.
@@ -247,6 +248,7 @@ struct SeriesDetailView: View {
                 .padding(.horizontal)
                 .appBackground()
             } else {
+            ScrollViewReader { proxy in
             List {
                 HStack(alignment: .top, spacing: 16) {
                     PlaylistTile(series: series, size: 120)
@@ -260,10 +262,19 @@ struct SeriesDetailView: View {
                 .padding(.vertical, 8)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
+                .id("top")
 
                 ForEach(eps) { EpisodeRow(episode: $0).listRowBackground(Color.clear) }
             }
             .listStyle(.plain)
+            // Always open at the cover, wherever the page was opened from.
+            .onAppear {
+                guard !opened else { return }
+                opened = true
+                proxy.scrollTo("top", anchor: .top)
+                Task { @MainActor in proxy.scrollTo("top", anchor: .top) }
+            }
+            }
             }
         }
         .navigationTitle(series.shortName.isEmpty ? series.name : series.shortName)

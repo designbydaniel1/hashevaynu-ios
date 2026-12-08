@@ -12,6 +12,7 @@ struct SearchView: View {
     @State private var scope = Scope.all
     @State private var filter: Filter?
     @FocusState private var focused: Bool
+    @State private var path = NavigationPath()
     @Environment(\.isWide) private var wide
 
     enum Scope: String, CaseIterable { case all = "All", shiurim = "Shiurim", playlists = "Playlists" }
@@ -34,7 +35,7 @@ struct SearchView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollViewReader { proxy in
             ScrollView {
                 Color.clear.frame(height: 0).id("top")
@@ -54,10 +55,11 @@ struct SearchView: View {
                 }
                 .padding(.bottom, 20)
             }
-            // New results always start at the top.
-            .onChange(of: scope) { proxy.scrollTo("top", anchor: .top) }
-            .onChange(of: filter) { proxy.scrollTo("top", anchor: .top) }
-            .onChange(of: query) { proxy.scrollTo("top", anchor: .top) }
+            // A new scope or filter builds a fresh scroll view, so it starts at the top
+            // (scrolling the old one raced the content change and stopped mid-page).
+            .id(ResetKey(scope: scope, filter: filter))
+            // New typing also starts at the top, once the new results are laid out.
+            .onChange(of: query) { Task { @MainActor in proxy.scrollTo("top", anchor: .top) } }
             }
             // Scrolling puts the keyboard away; tapping the field brings it back.
             .scrollDismissesKeyboard(.immediately)
@@ -67,9 +69,22 @@ struct SearchView: View {
             .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0).id($0) }
             .toolbar(.hidden, for: .navigationBar)
             .appBackground()
-            .onAppear { focused = true }
+            // Keyboard up as soon as search opens. Focus set during the fade-in can be
+            // dropped, so try again until the field has it.
+            .task {
+                for delay in [0, 150, 400] {
+                    try? await Task.sleep(for: .milliseconds(delay))
+                    if focused || !path.isEmpty { break }
+                    focused = true
+                }
+            }
+            // Opening a playlist or speaker puts the keyboard away first, so the new
+            // page opens at its top instead of shifting as the keyboard leaves.
+            .onChange(of: path.count) { if !path.isEmpty { focused = false } }
         }
     }
+
+    private struct ResetKey: Hashable { let scope: Scope; let filter: Filter? }
 
     private var searchBar: some View {
         HStack(spacing: 10) {

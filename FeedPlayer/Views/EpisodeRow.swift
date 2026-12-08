@@ -102,7 +102,7 @@ struct EpisodeRow: View {
         if let p = library.progress(for: episode) {
             if p >= 1 {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.caption2).foregroundStyle(Color.appSecondary)
+                    .font(.caption2).foregroundStyle(Color.appBlue)
                     .transition(.successCheck)
             } else {
                 InlineProgress(value: p)
