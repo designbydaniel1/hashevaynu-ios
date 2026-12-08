@@ -6,7 +6,10 @@ once-a-day "new shiur" alert, which the app makes on the phone and which doesn't
 ## One-time setup (owner)
 
 1. **Apple push key.** At developer.apple.com > Certificates, Identifiers & Profiles > **Keys**, press +,
-   name it "OneSignal", tick **Apple Push Notifications service (APNs)**, Continue, Register, and
+   name it "OneSignal", tick **Apple Push Notifications service (APNs)**, press **Configure** and choose
+   Environment **Sandbox & Production** (not Sandbox: TestFlight and the App Store use Production, and
+   OneSignal rejects a Sandbox-only key) and Key Restriction **Team Scoped (All Topics)**, Save,
+   Continue, Register, and
    **Download** the `AuthKey_XXXXXXXXXX.p8` file (you can only download it once). Note the **Key ID**.
    This is a different key from the App Store Connect API key the TestFlight job uses.
 2. **Turn on Push for the app's ID.** Same site > **Identifiers** > `org.hashevaynu.app` > tick
