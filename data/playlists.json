@@ -48,6 +48,7 @@
    "trackCount": 11,
    "created": "2026-10-28",
    "lastModified": "2026-12-03",
+   "pinned": false,
    "tracks": [
     {
      "id": "2449054818",
@@ -174,6 +175,7 @@
    "trackCount": 500,
    "created": "2020-07-14",
    "lastModified": "2026-12-03",
+   "pinned": false,
    "tracks": [
     {
      "id": "2227498589",
@@ -5190,6 +5192,7 @@
    "trackCount": 23,
    "created": "2025-12-16",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2230741208",
@@ -5436,6 +5439,7 @@
    "trackCount": 80,
    "created": "2025-08-28",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2171424693",
@@ -6252,6 +6256,7 @@
    "trackCount": 22,
    "created": "2025-03-25",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2063293876",
@@ -6488,6 +6493,7 @@
    "trackCount": 5,
    "created": "2025-01-07",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2003259755",
@@ -6554,6 +6560,7 @@
    "trackCount": 4,
    "created": "2024-11-15",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1952734839",
@@ -6610,6 +6617,7 @@
    "trackCount": 49,
    "created": "2024-02-06",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1739607606",
@@ -7116,6 +7124,7 @@
    "trackCount": 11,
    "created": "2025-10-20",
    "lastModified": "2026-11-17",
+   "pinned": false,
    "tracks": [
     {
      "id": "2439730185",
@@ -7242,6 +7251,7 @@
    "trackCount": 332,
    "created": "2020-01-07",
    "lastModified": "2026-09-20",
+   "pinned": false,
    "tracks": [
     {
      "id": "733976074",
@@ -10568,6 +10578,7 @@
    "trackCount": 104,
    "created": "2020-04-26",
    "lastModified": "2025-09-19",
+   "pinned": false,
    "tracks": [
     {
      "id": "860706541",
@@ -11624,6 +11635,7 @@
    "trackCount": 30,
    "created": "2023-10-26",
    "lastModified": "2025-06-24",
+   "pinned": false,
    "tracks": [
     {
      "id": "2118815847",
@@ -11940,6 +11952,7 @@
    "trackCount": 26,
    "created": "2023-11-05",
    "lastModified": "2025-02-02",
+   "pinned": false,
    "tracks": [
     {
      "id": "1656982134",
@@ -12216,6 +12229,7 @@
    "trackCount": 14,
    "created": "2020-06-01",
    "lastModified": "2022-12-19",
+   "pinned": false,
    "tracks": [
     {
      "id": "832199821",
@@ -12372,6 +12386,7 @@
    "trackCount": 9,
    "created": "2021-03-10",
    "lastModified": "2021-06-08",
+   "pinned": false,
    "tracks": [
     {
      "id": "1064334157",
@@ -12478,6 +12493,7 @@
    "trackCount": 29,
    "created": "2026-08-10",
    "lastModified": "2026-12-02",
+   "pinned": false,
    "tracks": [
     {
      "id": "2379040148",
@@ -12784,6 +12800,7 @@
    "trackCount": 179,
    "created": "2025-12-16",
    "lastModified": "2026-12-01",
+   "pinned": false,
    "tracks": [
     {
      "id": "2230943366",
@@ -14590,6 +14607,7 @@
    "trackCount": 375,
    "created": "2023-10-25",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "983387137",
@@ -18346,6 +18364,7 @@
    "trackCount": 26,
    "created": "2023-10-25",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1648699410",
@@ -18622,6 +18641,7 @@
    "trackCount": 104,
    "created": "2022-11-03",
    "lastModified": "2026-11-19",
+   "pinned": false,
    "tracks": [
     {
      "id": "1339089250",
@@ -19678,6 +19698,7 @@
    "trackCount": 366,
    "created": "2020-06-03",
    "lastModified": "2026-11-19",
+   "pinned": false,
    "tracks": [
     {
      "id": "833369098",
@@ -23344,6 +23365,7 @@
    "trackCount": 498,
    "created": "2024-07-15",
    "lastModified": "2026-10-25",
+   "pinned": false,
    "tracks": [
     {
      "id": "1871806212",
@@ -28330,6 +28352,7 @@
    "trackCount": 21,
    "created": "2025-01-06",
    "lastModified": "2025-05-27",
+   "pinned": false,
    "tracks": [
     {
      "id": "2002613007",
@@ -28556,6 +28579,7 @@
    "trackCount": 33,
    "created": "2020-03-16",
    "lastModified": "2020-08-13",
+   "pinned": false,
    "tracks": [
     {
      "id": "777204703",
@@ -28890,6 +28914,243 @@
    ]
   },
   {
+   "id": "1542560701",
+   "title": "Chanukah",
+   "category": "yomtov",
+   "order": 0,
+   "short": "Chanukah",
+   "badge": "CH",
+   "color": "#8A4B12",
+   "link": "https://soundcloud.com/user-964674366-190790323/sets/chanukah",
+   "artwork": "https://i1.sndcdn.com/artworks-jEW6eHey2PPkKYo8-32ZPrg-t500x500.jpg",
+   "trackCount": 22,
+   "created": "2022-12-19",
+   "lastModified": "2026-12-08",
+   "pinned": true,
+   "tracks": [
+    {
+     "id": "1154157352",
+     "title": "Chanukah- Fixing the \"Feet\" of Klal Yisroel",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-fixing-the-feet-of-klal-yisroel",
+     "date": "2021-11-05",
+     "uploaded": "2021-11-05T01:49:22Z",
+     "duration": 1756,
+     "audio": "https://feeds.soundcloud.com/stream/1154157352-user-964674366-190790323-chanukah-fixing-the-feet-of-klal-yisroel.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gtcRUwb2E1pZhpqp-niQihg-t500x500.jpg"
+    },
+    {
+     "id": "1158612403",
+     "title": "Chanukah and The Ability To Start Over",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-and-the-ability-to-start-over",
+     "date": "2021-11-12",
+     "uploaded": "2021-11-12T03:14:43Z",
+     "duration": 1788,
+     "audio": "https://feeds.soundcloud.com/stream/1158612403-user-964674366-190790323-chanukah-and-the-ability-to-start-over.mp3",
+     "artwork": null
+    },
+    {
+     "id": "1394500177",
+     "title": "Chanukah and fixing the instincts of Klal Yisroel",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-and-fixing-the-instincts-of-klal-yisroel",
+     "date": "2022-12-02",
+     "uploaded": "2022-12-02T02:18:50Z",
+     "duration": 1820,
+     "audio": "https://feeds.soundcloud.com/stream/1394500177-user-964674366-190790323-chanukah-and-fixing-the-instincts-of-klal-yisroel.mp3",
+     "artwork": null
+    },
+    {
+     "id": "1403765551",
+     "title": "Chanukah- Fixing The Middah of \"Hod\"",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-fixing-the-middah-of-hod",
+     "date": "2022-12-16",
+     "uploaded": "2022-12-16T03:33:56Z",
+     "duration": 2235,
+     "audio": "https://feeds.soundcloud.com/stream/1403765551-user-964674366-190790323-chanukah-fixing-the-middah-of-hod.mp3",
+     "artwork": null
+    },
+    {
+     "id": "1166256265",
+     "title": "Vayeishev-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/vayeishev-chanukah-5782-moonlight-of-emunah-r-dov-elias",
+     "date": "2021-11-25",
+     "uploaded": "2021-11-25T00:13:24Z",
+     "duration": 1110,
+     "audio": "https://feeds.soundcloud.com/stream/1166256265-user-964674366-190790323-vayeishev-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
+    },
+    {
+     "id": "1169885125",
+     "title": "Mikeitz-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias",
+     "date": "2021-12-01",
+     "uploaded": "2021-12-01T13:59:36Z",
+     "duration": 1190,
+     "audio": "https://feeds.soundcloud.com/stream/1169885125-user-964674366-190790323-mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
+    },
+    {
+     "id": "1169887732",
+     "title": "Mikeitz-Chanukah 5781 - Moonlight of Emunah - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias",
+     "date": "2021-12-01",
+     "uploaded": "2021-12-01T14:05:16Z",
+     "duration": 1205,
+     "audio": "https://feeds.soundcloud.com/stream/1169887732-user-964674366-190790323-mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
+    },
+    {
+     "id": "733976074",
+     "title": "Chanukah and the attack against the “Chosen” people - Dec 12, 2019",
+     "link": "https://soundcloud.com/user-964674366-190790323/mishmar-on-chanukah-dec-12-2019",
+     "date": "2019-12-25",
+     "uploaded": "2019-12-25T23:14:39Z",
+     "duration": 2497,
+     "audio": "https://feeds.soundcloud.com/stream/733976074-user-964674366-190790323-mishmar-on-chanukah-dec-12-2019.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-000658424653-rs66d1-t500x500.jpg"
+    },
+    {
+     "id": "733980085",
+     "title": "Mishmar \"Vayeishev - Yosef Hatzaddik And The First Chanukah\" - Dec 19, 2019",
+     "link": "https://soundcloud.com/user-964674366-190790323/mishmar-vayeishev-yosef-hatzaddik-and-the-first-chanukah-dec-19-2019",
+     "date": "2019-12-25",
+     "uploaded": "2019-12-25T23:30:35Z",
+     "duration": 2343,
+     "audio": "https://feeds.soundcloud.com/stream/733980085-user-964674366-190790323-mishmar-vayeishev-yosef-hatzaddik-and-the-first-chanukah-dec-19-2019.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-000658427428-74i93w-t500x500.jpg"
+    },
+    {
+     "id": "833353738",
+     "title": "Chanukah- The power to keep marching on",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-the-power-to-keep-marching-on",
+     "date": "2020-06-03",
+     "uploaded": "2020-06-03T13:53:26Z",
+     "duration": 2059,
+     "audio": "https://feeds.soundcloud.com/stream/833353738-user-964674366-190790323-chanukah-the-power-to-keep-marching-on.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
+    },
+    {
+     "id": "833353882",
+     "title": "Chanukah- Revealing the \"hidden light\" of creation",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-revealing-the-hidden-light-of-creation",
+     "date": "2020-06-03",
+     "uploaded": "2020-06-03T13:53:51Z",
+     "duration": 2813,
+     "audio": "https://feeds.soundcloud.com/stream/833353882-user-964674366-190790323-chanukah-revealing-the-hidden-light-of-creation.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
+    },
+    {
+     "id": "833355106",
+     "title": "Chanukah- The Miracle of the Fight",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-the-miracle-of-the-fight",
+     "date": "2020-06-03",
+     "uploaded": "2020-06-03T13:56:07Z",
+     "duration": 2413,
+     "audio": "https://feeds.soundcloud.com/stream/833355106-user-964674366-190790323-chanukah-the-miracle-of-the-fight.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
+    },
+    {
+     "id": "833696200",
+     "title": "Kislev- The Light Before the Darkness",
+     "link": "https://soundcloud.com/user-964674366-190790323/kislev-the-light-before-the-darkness",
+     "date": "2020-06-04",
+     "uploaded": "2020-06-04T01:13:15Z",
+     "duration": 1981,
+     "audio": "https://feeds.soundcloud.com/stream/833696200-user-964674366-190790323-kislev-the-light-before-the-darkness.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
+    },
+    {
+     "id": "927297949",
+     "title": "Bnei Yissaschar On Chanukah (Part 1)- The Ohr Ganuz",
+     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-on-chanukah-part-1-the-ohr-ganuz",
+     "date": "2020-11-11",
+     "uploaded": "2020-11-11T13:45:21Z",
+     "duration": 2169,
+     "audio": "https://feeds.soundcloud.com/stream/927297949-user-964674366-190790323-bnei-yissaschar-on-chanukah-part-1-the-ohr-ganuz.mp3",
+     "artwork": null
+    },
+    {
+     "id": "939941524",
+     "title": "Bnei Yissachar Chanukah- All Hashem Wants Is Effort",
+     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissachar-effort-all-hashem-wants-is-effort",
+     "date": "2020-12-02",
+     "uploaded": "2020-12-02T13:51:10Z",
+     "duration": 2089,
+     "audio": "https://feeds.soundcloud.com/stream/939941524-user-964674366-190790323-bnei-yissachar-effort-all-hashem-wants-is-effort.mp3",
+     "artwork": null
+    },
+    {
+     "id": "943574419",
+     "title": "Chanukah- Hashem ''Re - Choosing'' Klal Yisroel",
+     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-hashem-re-choosing-klal-yisroel",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T13:51:25Z",
+     "duration": 1091,
+     "audio": "https://feeds.soundcloud.com/stream/943574419-user-964674366-190790323-chanukah-hashem-re-choosing-klal-yisroel.mp3",
+     "artwork": null
+    },
+    {
+     "id": "944250217",
+     "title": "Bnei Yissaschar Chanukah The Greatness Of \"Chukim\"",
+     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-chanukah-thw-greatness-of-chukim",
+     "date": "2020-12-09",
+     "uploaded": "2020-12-09T13:40:55Z",
+     "duration": 2226,
+     "audio": "https://feeds.soundcloud.com/stream/944250217-user-964674366-190790323-bnei-yissaschar-chanukah-thw-greatness-of-chukim.mp3",
+     "artwork": null
+    },
+    {
+     "id": "947899819",
+     "title": "The Lubavitcher Rebbes View On Chanukah And Jewish Life",
+     "link": "https://soundcloud.com/user-964674366-190790323/the-lubavitcher-rebbes-view-on-chanukah-and-jewish-life",
+     "date": "2020-12-15",
+     "uploaded": "2020-12-15T13:48:38Z",
+     "duration": 1216,
+     "audio": "https://feeds.soundcloud.com/stream/947899819-user-964674366-190790323-the-lubavitcher-rebbes-view-on-chanukah-and-jewish-life.mp3",
+     "artwork": null
+    },
+    {
+     "id": "948607492",
+     "title": "Bnei Yissaschar Chanukah & The Miracles of Nature",
+     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-chanukah-the-miracles-of-nature",
+     "date": "2020-12-16",
+     "uploaded": "2020-12-16T14:06:35Z",
+     "duration": 2416,
+     "audio": "https://feeds.soundcloud.com/stream/948607492-user-964674366-190790323-bnei-yissaschar-chanukah-the-miracles-of-nature.mp3",
+     "artwork": null
+    },
+    {
+     "id": "1994242231",
+     "title": "Assorted Halachos- Part 58 (Chanukah)",
+     "link": "https://soundcloud.com/user-964674366-190790323/assorted-halachos-part-58-chanukah",
+     "date": "2024-12-25",
+     "uploaded": "2024-12-25T15:33:53Z",
+     "duration": 1551,
+     "audio": "https://feeds.soundcloud.com/stream/1994242231-user-964674366-190790323-assorted-halachos-part-58-chanukah.mp3",
+     "artwork": null
+    },
+    {
+     "id": "1993895819",
+     "title": "Mikeitz-Chanukah 5785 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias",
+     "date": "2024-12-24",
+     "uploaded": "2024-12-24T23:24:16Z",
+     "duration": 940,
+     "audio": "https://feeds.soundcloud.com/stream/1993895819-user-964674366-190790323-mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
+    },
+    {
+     "id": "2002623423",
+     "title": "2 Minute Halacha- Lighting Chanukah Candles At A Chanukah Party",
+     "link": "https://soundcloud.com/user-964674366-190790323/2-minute-halacha-lighting-chanukah-candles-at-a-chanukah-party",
+     "date": "2025-01-06",
+     "uploaded": "2025-01-06T20:37:28Z",
+     "duration": 122,
+     "audio": "https://feeds.soundcloud.com/stream/2002623423-user-964674366-190790323-2-minute-halacha-lighting-chanukah-candles-at-a-chanukah-party.mp3",
+     "artwork": null
+    }
+   ]
+  },
+  {
    "id": "1569489043",
    "title": "Purim",
    "category": "yomtov",
@@ -28902,6 +29163,7 @@
    "trackCount": 32,
    "created": "2023-02-12",
    "lastModified": "2026-02-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2050382180",
@@ -29238,6 +29500,7 @@
    "trackCount": 21,
    "created": "2025-03-24",
    "lastModified": "2025-04-06",
+   "pinned": false,
    "tracks": [
     {
      "id": "2057672468",
@@ -29452,242 +29715,6 @@
    ]
   },
   {
-   "id": "1542560701",
-   "title": "Chanukah",
-   "category": "yomtov",
-   "order": 0,
-   "short": "Chanukah",
-   "badge": "CH",
-   "color": "#8A4B12",
-   "link": "https://soundcloud.com/user-964674366-190790323/sets/chanukah",
-   "artwork": "https://i1.sndcdn.com/artworks-jEW6eHey2PPkKYo8-32ZPrg-t500x500.jpg",
-   "trackCount": 22,
-   "created": "2022-12-19",
-   "lastModified": "2025-01-07",
-   "tracks": [
-    {
-     "id": "1154157352",
-     "title": "Chanukah- Fixing the \"Feet\" of Klal Yisroel",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-fixing-the-feet-of-klal-yisroel",
-     "date": "2021-11-05",
-     "uploaded": "2021-11-05T01:49:22Z",
-     "duration": 1756,
-     "audio": "https://feeds.soundcloud.com/stream/1154157352-user-964674366-190790323-chanukah-fixing-the-feet-of-klal-yisroel.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gtcRUwb2E1pZhpqp-niQihg-t500x500.jpg"
-    },
-    {
-     "id": "1158612403",
-     "title": "Chanukah and The Ability To Start Over",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-and-the-ability-to-start-over",
-     "date": "2021-11-12",
-     "uploaded": "2021-11-12T03:14:43Z",
-     "duration": 1788,
-     "audio": "https://feeds.soundcloud.com/stream/1158612403-user-964674366-190790323-chanukah-and-the-ability-to-start-over.mp3",
-     "artwork": null
-    },
-    {
-     "id": "1394500177",
-     "title": "Chanukah and fixing the instincts of Klal Yisroel",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-and-fixing-the-instincts-of-klal-yisroel",
-     "date": "2022-12-02",
-     "uploaded": "2022-12-02T02:18:50Z",
-     "duration": 1820,
-     "audio": "https://feeds.soundcloud.com/stream/1394500177-user-964674366-190790323-chanukah-and-fixing-the-instincts-of-klal-yisroel.mp3",
-     "artwork": null
-    },
-    {
-     "id": "1403765551",
-     "title": "Chanukah- Fixing The Middah of \"Hod\"",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-fixing-the-middah-of-hod",
-     "date": "2022-12-16",
-     "uploaded": "2022-12-16T03:33:56Z",
-     "duration": 2235,
-     "audio": "https://feeds.soundcloud.com/stream/1403765551-user-964674366-190790323-chanukah-fixing-the-middah-of-hod.mp3",
-     "artwork": null
-    },
-    {
-     "id": "1166256265",
-     "title": "Vayeishev-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/vayeishev-chanukah-5782-moonlight-of-emunah-r-dov-elias",
-     "date": "2021-11-25",
-     "uploaded": "2021-11-25T00:13:24Z",
-     "duration": 1110,
-     "audio": "https://feeds.soundcloud.com/stream/1166256265-user-964674366-190790323-vayeishev-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "1169885125",
-     "title": "Mikeitz-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias",
-     "date": "2021-12-01",
-     "uploaded": "2021-12-01T13:59:36Z",
-     "duration": 1190,
-     "audio": "https://feeds.soundcloud.com/stream/1169885125-user-964674366-190790323-mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "1169887732",
-     "title": "Mikeitz-Chanukah 5781 - Moonlight of Emunah - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias",
-     "date": "2021-12-01",
-     "uploaded": "2021-12-01T14:05:16Z",
-     "duration": 1205,
-     "audio": "https://feeds.soundcloud.com/stream/1169887732-user-964674366-190790323-mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "733976074",
-     "title": "Chanukah and the attack against the “Chosen” people - Dec 12, 2019",
-     "link": "https://soundcloud.com/user-964674366-190790323/mishmar-on-chanukah-dec-12-2019",
-     "date": "2019-12-25",
-     "uploaded": "2019-12-25T23:14:39Z",
-     "duration": 2497,
-     "audio": "https://feeds.soundcloud.com/stream/733976074-user-964674366-190790323-mishmar-on-chanukah-dec-12-2019.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-000658424653-rs66d1-t500x500.jpg"
-    },
-    {
-     "id": "733980085",
-     "title": "Mishmar \"Vayeishev - Yosef Hatzaddik And The First Chanukah\" - Dec 19, 2019",
-     "link": "https://soundcloud.com/user-964674366-190790323/mishmar-vayeishev-yosef-hatzaddik-and-the-first-chanukah-dec-19-2019",
-     "date": "2019-12-25",
-     "uploaded": "2019-12-25T23:30:35Z",
-     "duration": 2343,
-     "audio": "https://feeds.soundcloud.com/stream/733980085-user-964674366-190790323-mishmar-vayeishev-yosef-hatzaddik-and-the-first-chanukah-dec-19-2019.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-000658427428-74i93w-t500x500.jpg"
-    },
-    {
-     "id": "833353738",
-     "title": "Chanukah- The power to keep marching on",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-the-power-to-keep-marching-on",
-     "date": "2020-06-03",
-     "uploaded": "2020-06-03T13:53:26Z",
-     "duration": 2059,
-     "audio": "https://feeds.soundcloud.com/stream/833353738-user-964674366-190790323-chanukah-the-power-to-keep-marching-on.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
-    },
-    {
-     "id": "833353882",
-     "title": "Chanukah- Revealing the \"hidden light\" of creation",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-revealing-the-hidden-light-of-creation",
-     "date": "2020-06-03",
-     "uploaded": "2020-06-03T13:53:51Z",
-     "duration": 2813,
-     "audio": "https://feeds.soundcloud.com/stream/833353882-user-964674366-190790323-chanukah-revealing-the-hidden-light-of-creation.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
-    },
-    {
-     "id": "833355106",
-     "title": "Chanukah- The Miracle of the Fight",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-the-miracle-of-the-fight",
-     "date": "2020-06-03",
-     "uploaded": "2020-06-03T13:56:07Z",
-     "duration": 2413,
-     "audio": "https://feeds.soundcloud.com/stream/833355106-user-964674366-190790323-chanukah-the-miracle-of-the-fight.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
-    },
-    {
-     "id": "833696200",
-     "title": "Kislev- The Light Before the Darkness",
-     "link": "https://soundcloud.com/user-964674366-190790323/kislev-the-light-before-the-darkness",
-     "date": "2020-06-04",
-     "uploaded": "2020-06-04T01:13:15Z",
-     "duration": 1981,
-     "audio": "https://feeds.soundcloud.com/stream/833696200-user-964674366-190790323-kislev-the-light-before-the-darkness.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-lLtUtkXlt7dRFuVg-5LrzBg-t500x500.jpg"
-    },
-    {
-     "id": "927297949",
-     "title": "Bnei Yissaschar On Chanukah (Part 1)- The Ohr Ganuz",
-     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-on-chanukah-part-1-the-ohr-ganuz",
-     "date": "2020-11-11",
-     "uploaded": "2020-11-11T13:45:21Z",
-     "duration": 2169,
-     "audio": "https://feeds.soundcloud.com/stream/927297949-user-964674366-190790323-bnei-yissaschar-on-chanukah-part-1-the-ohr-ganuz.mp3",
-     "artwork": null
-    },
-    {
-     "id": "939941524",
-     "title": "Bnei Yissachar Chanukah- All Hashem Wants Is Effort",
-     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissachar-effort-all-hashem-wants-is-effort",
-     "date": "2020-12-02",
-     "uploaded": "2020-12-02T13:51:10Z",
-     "duration": 2089,
-     "audio": "https://feeds.soundcloud.com/stream/939941524-user-964674366-190790323-bnei-yissachar-effort-all-hashem-wants-is-effort.mp3",
-     "artwork": null
-    },
-    {
-     "id": "943574419",
-     "title": "Chanukah- Hashem ''Re - Choosing'' Klal Yisroel",
-     "link": "https://soundcloud.com/user-964674366-190790323/chanukah-hashem-re-choosing-klal-yisroel",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T13:51:25Z",
-     "duration": 1091,
-     "audio": "https://feeds.soundcloud.com/stream/943574419-user-964674366-190790323-chanukah-hashem-re-choosing-klal-yisroel.mp3",
-     "artwork": null
-    },
-    {
-     "id": "944250217",
-     "title": "Bnei Yissaschar Chanukah The Greatness Of \"Chukim\"",
-     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-chanukah-thw-greatness-of-chukim",
-     "date": "2020-12-09",
-     "uploaded": "2020-12-09T13:40:55Z",
-     "duration": 2226,
-     "audio": "https://feeds.soundcloud.com/stream/944250217-user-964674366-190790323-bnei-yissaschar-chanukah-thw-greatness-of-chukim.mp3",
-     "artwork": null
-    },
-    {
-     "id": "947899819",
-     "title": "The Lubavitcher Rebbes View On Chanukah And Jewish Life",
-     "link": "https://soundcloud.com/user-964674366-190790323/the-lubavitcher-rebbes-view-on-chanukah-and-jewish-life",
-     "date": "2020-12-15",
-     "uploaded": "2020-12-15T13:48:38Z",
-     "duration": 1216,
-     "audio": "https://feeds.soundcloud.com/stream/947899819-user-964674366-190790323-the-lubavitcher-rebbes-view-on-chanukah-and-jewish-life.mp3",
-     "artwork": null
-    },
-    {
-     "id": "948607492",
-     "title": "Bnei Yissaschar Chanukah & The Miracles of Nature",
-     "link": "https://soundcloud.com/user-964674366-190790323/bnei-yissaschar-chanukah-the-miracles-of-nature",
-     "date": "2020-12-16",
-     "uploaded": "2020-12-16T14:06:35Z",
-     "duration": 2416,
-     "audio": "https://feeds.soundcloud.com/stream/948607492-user-964674366-190790323-bnei-yissaschar-chanukah-the-miracles-of-nature.mp3",
-     "artwork": null
-    },
-    {
-     "id": "1994242231",
-     "title": "Assorted Halachos- Part 58 (Chanukah)",
-     "link": "https://soundcloud.com/user-964674366-190790323/assorted-halachos-part-58-chanukah",
-     "date": "2024-12-25",
-     "uploaded": "2024-12-25T15:33:53Z",
-     "duration": 1551,
-     "audio": "https://feeds.soundcloud.com/stream/1994242231-user-964674366-190790323-assorted-halachos-part-58-chanukah.mp3",
-     "artwork": null
-    },
-    {
-     "id": "1993895819",
-     "title": "Mikeitz-Chanukah 5785 - moonLight of Emuna - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias",
-     "date": "2024-12-24",
-     "uploaded": "2024-12-24T23:24:16Z",
-     "duration": 940,
-     "audio": "https://feeds.soundcloud.com/stream/1993895819-user-964674366-190790323-mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
-    },
-    {
-     "id": "2002623423",
-     "title": "2 Minute Halacha- Lighting Chanukah Candles At A Chanukah Party",
-     "link": "https://soundcloud.com/user-964674366-190790323/2-minute-halacha-lighting-chanukah-candles-at-a-chanukah-party",
-     "date": "2025-01-06",
-     "uploaded": "2025-01-06T20:37:28Z",
-     "duration": 122,
-     "audio": "https://feeds.soundcloud.com/stream/2002623423-user-964674366-190790323-2-minute-halacha-lighting-chanukah-candles-at-a-chanukah-party.mp3",
-     "artwork": null
-    }
-   ]
-  },
-  {
    "id": "1991866704",
    "title": "Gemara Bekius with Rabbi Zakutinsky",
    "category": "gemara",
@@ -29700,6 +29727,7 @@
    "trackCount": 29,
    "created": "2025-03-25",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1964884467",
@@ -30006,6 +30034,7 @@
    "trackCount": 19,
    "created": "2026-11-19",
    "lastModified": "2026-12-07",
+   "pinned": false,
    "tracks": [
     {
      "id": "2441053407",
@@ -30212,6 +30241,7 @@
    "trackCount": 60,
    "created": "2026-09-18",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2403205275",
@@ -30828,6 +30858,7 @@
    "trackCount": 140,
    "created": "2026-05-01",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2312889287",
@@ -32244,6 +32275,7 @@
    "trackCount": 110,
    "created": "2026-01-13",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2246701052",
@@ -33360,6 +33392,7 @@
    "trackCount": 119,
    "created": "2025-09-16",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2171423157",
@@ -34566,6 +34599,7 @@
    "trackCount": 13,
    "created": "2025-09-03",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2164061961",
@@ -34712,6 +34746,7 @@
    "trackCount": 75,
    "created": "2025-06-20",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2116675215",
@@ -35478,6 +35513,7 @@
    "trackCount": 48,
    "created": "2025-05-02",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2088896904",
@@ -35974,6 +36010,7 @@
    "trackCount": 23,
    "created": "2025-04-10",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "2075352920",
@@ -36220,6 +36257,7 @@
    "trackCount": 112,
    "created": "2024-12-19",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1989692947",
@@ -37356,6 +37394,7 @@
    "trackCount": 174,
    "created": "2024-06-26",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1857113763",
@@ -39102,6 +39141,7 @@
    "trackCount": 119,
    "created": "2024-03-01",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1762200972",
@@ -40308,6 +40348,7 @@
    "trackCount": 117,
    "created": "2023-11-03",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1656099252",
@@ -41494,6 +41535,7 @@
    "trackCount": 81,
    "created": "2023-08-15",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1593631392",
@@ -42320,6 +42362,7 @@
    "trackCount": 88,
    "created": "2023-05-18",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1516862422",
@@ -43216,6 +43259,7 @@
    "trackCount": 48,
    "created": "2023-03-31",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1481919697",
@@ -43712,6 +43756,7 @@
    "trackCount": 64,
    "created": "2023-01-23",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1430850193",
@@ -44368,6 +44413,7 @@
    "trackCount": 91,
    "created": "2022-10-27",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1371049762",
@@ -45294,6 +45340,7 @@
    "trackCount": 111,
    "created": "2022-07-08",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1301863306",
@@ -46420,6 +46467,7 @@
    "trackCount": 121,
    "created": "2022-03-09",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1229155573",
@@ -47646,6 +47694,7 @@
    "trackCount": 25,
    "created": "2022-02-10",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1213285900",
@@ -47912,6 +47961,7 @@
    "trackCount": 27,
    "created": "2022-01-14",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1196478592",
@@ -48198,6 +48248,7 @@
    "trackCount": 31,
    "created": "2021-12-13",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1177073107",
@@ -48524,6 +48575,7 @@
    "trackCount": 29,
    "created": "2021-11-14",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1159854295",
@@ -48830,6 +48882,7 @@
    "trackCount": 35,
    "created": "2021-10-11",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1139822620",
@@ -49196,6 +49249,7 @@
    "trackCount": 39,
    "created": "2021-09-02",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1117481854",
@@ -49602,6 +49656,7 @@
    "trackCount": 55,
    "created": "2021-07-09",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1084528924",
@@ -50168,6 +50223,7 @@
    "trackCount": 87,
    "created": "2021-04-13",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1028560471",
@@ -51054,6 +51110,7 @@
    "trackCount": 21,
    "created": "2021-03-22",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "1013048992",
@@ -51280,6 +51337,7 @@
    "trackCount": 119,
    "created": "2020-11-23",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "934507531",
@@ -52486,6 +52544,7 @@
    "trackCount": 107,
    "created": "2020-08-10",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "873661378",
@@ -53572,6 +53631,7 @@
    "trackCount": 156,
    "created": "2020-03-16",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "771765262",
@@ -55148,6 +55208,7 @@
    "trackCount": 62,
    "created": "2020-01-07",
    "lastModified": "2026-11-26",
+   "pinned": false,
    "tracks": [
     {
      "id": "738740101",
@@ -55772,5 +55833,5 @@
    ]
   }
  ],
- "updated": "2026-12-07T13:50:02Z"
+ "updated": "2026-12-08T06:31:54Z"
 }
