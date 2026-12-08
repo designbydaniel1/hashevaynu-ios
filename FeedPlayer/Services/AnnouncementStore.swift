@@ -29,7 +29,7 @@ struct Announcement: Identifiable, Hashable, Decodable {
 
 @MainActor @Observable
 final class AnnouncementStore {
-    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-ios/main/data/announcement.json")!
+    static let url = URL(string: "https://raw.githubusercontent.com/designbydaniel1/hashevaynu-data/main/announcement.json")!
 
     private(set) var all: [Announcement] = []
     /// Announcements hidden with the X. A new announcement has a new id, so it shows again.

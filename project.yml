@@ -19,6 +19,9 @@ targets:
         excludes: ["CarPlay.entitlements", "FeedPlayer.entitlements"]
       # The widgets' play button runs inside the app.
       - Widgets/PlayShiurIntent.swift
+      # A copy of the playlists shipped in the app, shown until a download succeeds.
+      - path: data/playlists.json
+        buildPhase: resources
     dependencies:
       - target: HashevaynuWatch
       - target: HashevaynuWidgets
@@ -89,6 +92,11 @@ targets:
     sources:
       - Watch
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
+      - path: data/watch.json
+        buildPhase: resources
     dependencies:
       - target: HashevaynuWatchWidget
     settings:
@@ -121,6 +129,9 @@ targets:
     sources:
       - WatchWidget
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app.watchkitapp.widget
@@ -145,6 +156,12 @@ targets:
     sources:
       - Widgets
       - Shared
+      # To read the SoundCloud feed when data/watch.json can't be downloaded.
+      - FeedPlayer/Models/Episode.swift
+      - FeedPlayer/Services/FeedParser.swift
+      # Shown in the widget gallery and on first load, before the widget's own download.
+      - path: data/watch.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.hashevaynu.app.widgets
