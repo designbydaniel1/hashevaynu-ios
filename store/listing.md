@@ -49,7 +49,14 @@ https://www.hashevaynu.org
 https://www.hashevaynu.org
 
 ## Privacy Policy URL
-(needs a page on hashevaynu.org — see store/privacy-policy.md once written)
+https://www.hashevaynu.org/privacy  (paste store/privacy-policy.md into a new page with that address)
+
+## App Privacy answers (App Store Connect > App Privacy)
+Data collected: Yes, by OneSignal (notifications) only.
+- Identifiers > Device ID: App Functionality. Not linked to the user's identity. Not used for tracking.
+- Usage Data > Product Interaction (app opens, notification taps): Analytics, App Functionality. Not linked. Not tracking.
+- Location > Coarse Location (region from the IP address): App Functionality. Not linked. Not tracking.
+Everything else (listening history, saved shiurim, settings) stays on the device, so it doesn't count as collected.
 
 ## Category
 Primary: Education · Secondary: Lifestyle (or Reference)
