@@ -35,6 +35,14 @@ struct FeedPlayerApp: App {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    /// Starts OneSignal as the app launches (it needs the launch options to see a
+    /// notification that launched the app).
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        MainActor.assumeIsolated { PushService.start(launchOptions: launchOptions) }
+        return true
+    }
+
     /// iOS wakes the app when auto-downloads finish in the background.
     /// The download store files them, then tells iOS it's done.
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,

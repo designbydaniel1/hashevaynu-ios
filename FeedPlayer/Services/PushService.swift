@@ -63,13 +63,3 @@ extension PushService: OSNotificationClickListener {
         Task { @MainActor in PushService.shared.pending = url }
     }
 }
-
-/// Starts OneSignal as the app launches (it needs the launch options to see a
-/// notification that launched the app).
-final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        MainActor.assumeIsolated { PushService.start(launchOptions: launchOptions) }
-        return true
-    }
-}
