@@ -17,9 +17,12 @@ on:
         type: boolean
         default: false
       appstore:
-        description: "Take App Store screenshots: iPhone 6.9-inch, iPad 13-inch, Apple Watch (adds several minutes)"
+        description: "Take App Store screenshots: iPhone 6.9-inch, iPad 13-inch, iPhone Duo, Apple Watch (adds several minutes)"
         type: boolean
         default: false
+      devices:
+        description: "Which App Store screenshots to take (any of: iphone, ipad, duo, watch)"
+        default: "iphone,ipad,duo,watch"
 
 permissions:
   contents: write
@@ -166,7 +169,7 @@ jobs:
           set -x
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/FeedPlayer.app" -maxdepth 6 | head -1)
           WATCHAPP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-watchsimulator/HashevaynuWatch.app" -maxdepth 6 | head -1)
-          xcrun simctl list devices available | grep -E "iPhone 17 Pro Max|iPad Pro 13|Apple Watch" || true
+          xcrun simctl list devices available | grep -E "iPhone 17 Pro Max|iPad Pro 13|iPhone Duo|Apple Watch" || true
           # First available simulator on platform $1 (iOS, watchOS) whose name starts with $2.
           pick() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if sys.argv[1] in k for x in v if x['name'].startswith(sys.argv[2])))" "$1" "$2" 2>/dev/null || true; }
           boot() {
@@ -185,8 +188,10 @@ jobs:
             xcrun simctl io "$DEV" screenshot "appstore/$dir/$name.png"; }
 
           BUNDLE=org.hashevaynu.app
-          for spec in "iphone-6.9in|iPhone 17 Pro Max|iPhone 16 Pro Max" "ipad-13in|iPad Pro 13-inch|iPad Pro (13-inch)"; do
-            IFS='|' read -r dir first second <<< "$spec"
+          WANT=",${{ inputs.devices || 'iphone,ipad,duo,watch' }},"
+          for spec in "iphone|iphone-6.9in|iPhone 17 Pro Max|iPhone 16 Pro Max" "ipad|ipad-13in|iPad Pro 13-inch|iPad Pro (13-inch)" "duo|iphone-duo|iPhone Duo|iPhone Duo"; do
+            IFS='|' read -r key dir first second <<< "$spec"
+            [[ $WANT == *",$key,"* ]] || continue
             DEV=$(pick iOS "$first"); [ -z "$DEV" ] && DEV=$(pick iOS "$second")
             [ -z "$DEV" ] && { echo "::warning::No $first simulator; skipping $dir"; continue; }
             boot
@@ -209,7 +214,9 @@ jobs:
           # Apple Watch (required on the App Store page because the app has a watch app)
           BUNDLE=org.hashevaynu.app.watchkitapp
           DEV=$(pick watchOS "Apple Watch Ultra"); [ -z "$DEV" ] && DEV=$(pick watchOS "Apple Watch Series")
-          if [ -n "$DEV" ] && [ -n "$WATCHAPP" ]; then
+          if [[ $WANT != *",watch,"* ]]; then
+            echo "Watch not requested"
+          elif [ -n "$DEV" ] && [ -n "$WATCHAPP" ]; then
             xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
             xcrun simctl install "$DEV" "$WATCHAPP"
             xcrun simctl launch "$DEV" $BUNDLE; sleep 30
