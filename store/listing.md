@@ -68,6 +68,7 @@ Primary: Education · Secondary: Lifestyle (or Reference)
 2026 Hashevaynu
 
 ## Notes for App Review
+Full reply to the 2.1 Information Needed request, for this Notes field: store/app-review-reply.md
 Hashevaynu owns all the audio in this app. The shiurim are Hashevaynu's own recordings,
 published on Hashevaynu's SoundCloud account (soundcloud.com/user-964674366-190790323), and the
 app plays them from Hashevaynu's own SoundCloud feed. No sign-in is needed to review the app.
