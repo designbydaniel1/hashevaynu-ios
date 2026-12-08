@@ -11,6 +11,8 @@ struct MasechtaMapView: View {
     /// The open iPhone Duo held upright: a narrower side panel and 7 dafim across
     /// (the iPhone count), so each daf stays about 42 pt.
     @Environment(\.isTightWide) private var tight
+    /// iPhone in landscape: short screen, so a smaller progress ring.
+    @Environment(\.verticalSizeClass) private var heightClass
 
     private var name: String { series.shortName.isEmpty ? series.name : series.shortName }
 
@@ -47,12 +49,12 @@ struct MasechtaMapView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             header(learned: learned, total: dafim.count, started: started)
                             legend
-                            if let d = selected { dafCard(d).transition(.opacity) }
                         }
                         .padding(.vertical)
                     }
-                    .frame(width: tight ? 260 : 340)
-                    ScrollView { grid(dafim, columns: tight ? 7 : 11).padding(.vertical) }
+                    .frame(width: tight ? 260 : heightClass == .compact ? 280 : 340)
+                    // Room around the grid so the rings on the edge dafim aren't cut off.
+                    ScrollView { grid(dafim, columns: tight ? 7 : 11).padding(6).padding(.vertical) }
                 }
                 .padding(.horizontal)
             } else {
@@ -63,27 +65,33 @@ struct MasechtaMapView: View {
                         grid(dafim, columns: 7)
                     }
                     .padding()
-                    .padding(.bottom, selected == nil ? 0 : 150)
                 }
             }
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .withMiniPlayer()
-        .safeAreaInset(edge: .bottom) {
-            if !wide, let d = selected { dafCard(d).transition(.move(edge: .bottom).combined(with: .opacity)) }
-        }
     }
 
     private func grid(_ dafim: [Int], columns: Int) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 10) {
             ForEach(dafim, id: \.self) { d in
-                Button { withAnimation(.snappy) { selected = selected == d ? nil : d } } label: { cell(d) }
+                // The tapped daf opens in a small popover pointing at it, in every
+                // orientation, so nothing covers the player or the rest of the map.
+                // Tap outside (or the X) to close it.
+                Button { selected = selected == d ? nil : d } label: { cell(d) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Daf \(d), \(label(state(d)))")
+                    .popover(isPresented: Binding(get: { selected == d }, set: { if !$0, selected == d { selected = nil } })) {
+                        dafCard(d)
+                            .frame(idealWidth: 340, maxWidth: 380)
+                            .presentationCompactAdaptation(.popover)
+                    }
             }
         }
     }
+
+    private var ring: CGFloat { heightClass == .compact ? 68 : 92 }
 
     private func header(learned: Int, total: Int, started: [Int]) -> some View {
         let pct = total > 0 ? Double(learned) / Double(total) : 0
@@ -94,9 +102,11 @@ struct MasechtaMapView: View {
                     .rotationEffect(.degrees(-90))
                 Text("\(Int((pct * 100).rounded()))%").font(.title3.bold())
             }
-            .frame(width: 92, height: 92)
+            .padding(5)
+            .frame(width: ring, height: ring)
             VStack(alignment: .leading, spacing: 4) {
-                Text(name).font(.largeTitle.bold())
+                Text(name).font(heightClass == .compact ? .title.bold() : .largeTitle.bold())
+                    .lineLimit(1).minimumScaleFactor(0.7)
                 Text("\(learned) of \(total) dafim learned").font(.headline)
                 if let first = started.first {
                     Text("\(started.count) started · resume daf \(first)").font(.subheadline).foregroundStyle(Color.appSecondary)
@@ -167,7 +177,7 @@ struct MasechtaMapView: View {
                     Text(ep == nil ? "Coming soon" : label(st).capitalized(with: nil)).font(.subheadline).foregroundStyle(Color.appSecondary)
                 }
                 Spacer()
-                Button { withAnimation(.snappy) { selected = nil } } label: {
+                Button { selected = nil } label: {
                     Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 30, height: 30)
                         .background(Color.secondary.opacity(0.15), in: Circle())
                         .frame(width: 44, height: 44)
@@ -201,9 +211,6 @@ struct MasechtaMapView: View {
             }
         }
         .padding(16)
-        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 22))
-        .shadow(color: .black.opacity(0.15), radius: 18, y: 6)
-        .padding(.horizontal, 12).padding(.bottom, 8)
     }
 }
 

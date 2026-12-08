@@ -5,6 +5,8 @@ import SwiftUI
 struct AnnouncementTile: View {
     let announcement: Announcement
     var dismissible = false
+    /// In a list row (More tab): the list draws the background and corners.
+    var inList = false
     @Environment(AnnouncementStore.self) private var store
     @Environment(AppNavigation.self) private var nav
 
@@ -37,8 +39,8 @@ struct AnnouncementTile: View {
             .padding(.trailing, dismissible ? 24 : 0)
         }
         .padding(12)
-        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.secondary.opacity(0.15)))
+        .background(inList ? Color.clear : Color.appSurface, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.secondary.opacity(inList ? 0 : 0.15)))
         .overlay(alignment: .topTrailing) {
             if dismissible {
                 Button { withAnimation { store.dismiss(announcement) } } label: {

@@ -53,6 +53,7 @@ final class PlaylistStore {
     private struct Playlist: Decodable {
         let id: String, title: String, link: URL?, artwork: URL?, trackCount: Int?
         let category: String?, short: String?, badge: String?, color: String?, created: String?
+        let pinned: Bool?
         let tracks: [Track]
     }
     private struct Track: Decodable {
@@ -88,7 +89,7 @@ final class PlaylistStore {
                           episodes: episodes, artworkURL: p.artwork,
                           category: p.category ?? "more", badge: p.badge ?? "", tint: p.color,
                           shortName: p.short ?? p.title, created: p.created ?? "",
-                          playlistID: p.id, link: p.link.flatMap { $0.isSecureWebLink ? $0 : nil })
+                          playlistID: p.id, link: p.link.flatMap { $0.isSecureWebLink ? $0 : nil }, pinned: p.pinned ?? false)
         }
         return (playlists, categories.isEmpty ? [("more", "Playlists")] : categories)
     }

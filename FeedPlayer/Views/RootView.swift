@@ -38,7 +38,14 @@ struct RootView: View {
         // You land back exactly where you were.
         .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()) }
         .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0) }
-        .fullScreenCover(isPresented: $nav.showSearch) { SearchView().providesWidthClass() }
+        // Search fades in over everything (and out again), instead of sliding up as a sheet.
+        .overlay {
+            if nav.showSearch {
+                SearchView().providesWidthClass()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: nav.showSearch)
         .environment(nav)
         .overlay { ToastOverlay() }
         .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)

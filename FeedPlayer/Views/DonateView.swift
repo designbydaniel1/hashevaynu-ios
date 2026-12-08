@@ -6,13 +6,39 @@ struct DonateView: View {
     @Environment(ToastCenter.self) private var toasts
     private let address = "Hashevaynu, 144-49 72nd Drive, Flushing, NY 11367"
 
+    @Environment(\.isWide) private var wide
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Your donation makes you a partner in the important work we do.")
                     .font(.body).foregroundStyle(Color.appSecondary)
+                if wide {
+                    // Wide windows (iPad, landscape, the open iPhone Duo): two columns, like More.
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(spacing: 12) { zelleCard; paypalCard }
+                        VStack(spacing: 12) { checkCard; sponsorCard }
+                    }
+                } else {
+                    zelleCard
+                    paypalCard
+                    checkCard
+                    sponsorCard
+                }
+                Text("Hashevaynu is a 501(c)(3) non-profit, and all contributions are 100% tax-deductible (Tax ID 11-3295965).")
+                    .font(.caption).foregroundStyle(Color.appSecondary).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity).padding(.top, 8)
+            }
+            .padding()
+            .frame(maxWidth: 1000)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle("Donate")
+        .withMiniPlayer()
+    }
 
-                card {
+    private var zelleCard: some View {
+        card {
                     Text("Donate with Zelle").font(.headline)
                     Text("Free and immediate").font(.caption).foregroundStyle(Color.appSecondary)
                     (Text("In your bank’s app, add our email: ") + Text(Links.zelleEmail).bold())
@@ -22,14 +48,20 @@ struct DonateView: View {
                         toasts.show("Zelle email copied", symbol: "doc.on.doc.fill")
                     }
                 }
-                card {
+    }
+
+    private var paypalCard: some View {
+        card {
                     Text("Credit card via PayPal").font(.headline)
                     Text("Opens PayPal").font(.caption).foregroundStyle(Color.appSecondary)
                     Text("PayPal keeps a small fee from each donation, and it can take a few days to reach us.")
                         .font(.footnote).foregroundStyle(Color.appSecondary)
                     Link(destination: Links.paypal) { secondaryLabel("Donate with PayPal") }
                 }
-                card {
+    }
+
+    private var checkCard: some View {
+        card {
                     Text("Mail us a check").font(.headline)
                     (Text("Make checks payable to ") + Text("Hashevaynu").bold()).font(.subheadline).foregroundStyle(Color.appSecondary)
                     Text("Hashevaynu\n144-49 72nd Drive\nFlushing, NY 11367").font(.subheadline)
@@ -39,7 +71,10 @@ struct DonateView: View {
                     } label: { secondaryLabel("Copy address") }
                     .buttonStyle(.plain)
                 }
-                card {
+    }
+
+    private var sponsorCard: some View {
+        card {
                     Text("Sponsor a shiur").font(.headline)
                     Text("Dedicate a shiur l’ilui nishmas a loved one, or as a zechus for parnassah, shidduchim, or a refuah sheleimah. Reach out to donate or sponsor.")
                         .font(.subheadline).foregroundStyle(Color.appSecondary)
@@ -51,14 +86,6 @@ struct DonateView: View {
                         Link(destination: URL(string: "mailto:\(Links.zelleEmail)?subject=Sponsor%20a%20shiur")!) { secondaryLabel("Email us") }
                     }
                 }
-                Text("Hashevaynu is a 501(c)(3) non-profit, and all contributions are 100% tax-deductible (Tax ID 11-3295965).")
-                    .font(.caption).foregroundStyle(Color.appSecondary).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).padding(.top, 8)
-            }
-            .padding()
-        }
-        .navigationTitle("Donate")
-        .withMiniPlayer()
     }
 
     private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {

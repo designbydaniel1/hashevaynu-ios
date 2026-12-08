@@ -71,10 +71,13 @@ struct EpisodeRow: View {
                     .font(.headline)
                     .foregroundStyle(isCurrent ? Color.appBlue : .primary)
                     .lineLimit(2)
-                Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
-                .font(.caption).foregroundStyle(Color.appSecondary)
-                progressBar
-                    .motion(Motion.check, value: library.progress(for: episode) == 1)
+                // Progress sits on the date line, so it doesn't make the row taller.
+                HStack(spacing: 8) {
+                    Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
+                        .font(.caption).foregroundStyle(Color.appSecondary)
+                    progressBar
+                        .motion(Motion.check, value: library.progress(for: episode) == 1)
+                }
             }
             Spacer()
             Button {
@@ -98,11 +101,11 @@ struct EpisodeRow: View {
     @ViewBuilder private var progressBar: some View {
         if let p = library.progress(for: episode) {
             if p >= 1 {
-                Label("Played", systemImage: "checkmark.circle.fill")
+                Image(systemName: "checkmark.circle.fill")
                     .font(.caption2).foregroundStyle(Color.appSecondary)
                     .transition(.successCheck)
             } else {
-                ProgressView(value: p).tint(Color.appBlue).frame(maxWidth: 120)
+                InlineProgress(value: p)
             }
         }
     }
@@ -133,5 +136,17 @@ struct Artwork: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.12))
+    }
+}
+
+/// A short, thin progress bar that sits on a row's date line (half the old bar's width).
+struct InlineProgress: View {
+    let value: Double
+    var body: some View {
+        ProgressView(value: min(max(value, 0), 1))
+            .tint(Color.appBlue)
+            .frame(width: 60)
+            .scaleEffect(x: 1, y: 0.75, anchor: .center)
+            .accessibilityHidden(true)
     }
 }

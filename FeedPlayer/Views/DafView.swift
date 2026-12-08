@@ -50,7 +50,7 @@ struct DafView: View {
                 .padding(.bottom, 24)
             }
             .navigationTitle("Daf Yomi")
-            .navigationDestination(for: Series.self) { MasechtaMapView(series: $0) }
+            .navigationDestination(for: Series.self) { MasechtaMapView(series: $0).id($0) }
             .navigationDestination(isPresented: Binding(get: { nav.demoMap && !masechtos.isEmpty }, set: { nav.demoMap = $0 })) {
                 if let m = masechtos.first { MasechtaMapView(series: m) }
             }

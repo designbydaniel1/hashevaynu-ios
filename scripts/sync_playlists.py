@@ -133,6 +133,13 @@ def track_json(t, user_permalink):
     }
 
 
+def is_pinned(p):
+    """A playlist tagged "pinned" on SoundCloud (Edit > Tags) shows first in the app's
+    Featured and Playlists rows. Remove the tag to unpin. No app update needed."""
+    tags = (p.get("tag_list") or "").lower().replace('"', " ").split()
+    return "pinned" in tags or "pin" in tags
+
+
 def main():
     auth = {"Authorization": f"OAuth {get_token()}"}
     user = request(f"{API}/users/{USER_ID}", auth)
@@ -162,6 +169,7 @@ def main():
             "trackCount": p.get("track_count", len(tracks)),
             "created": date_of(p.get("created_at")),
             "lastModified": date_of(p.get("last_modified")),
+            "pinned": is_pinned(p),
             "tracks": items,
         })
         print(f"  {p.get('title')}: {len(tracks)} tracks")

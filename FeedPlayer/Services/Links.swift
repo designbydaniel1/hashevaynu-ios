@@ -26,5 +26,9 @@ enum Links {
     static let instagram = URL(string: "https://www.instagram.com/hashevaynu4u")!
     static let spotify = URL(string: "https://open.spotify.com/show/27smcGB1c2EglhPtJs7N6X")!
     static let applePodcasts = URL(string: "https://podcasts.apple.com/us/podcast/hashevaynu-daf-yomi-shiurims/id1515644306")!
+    /// What "Share the app" sends. Switch to the App Store page once the app is live:
+    /// https://apps.apple.com/app/id<App Store ID>
+    static let shareApp = URL(string: "https://www.hashevaynu.org")!
+
     static let soundcloud = URL(string: "https://soundcloud.com/user-964674366-190790323")!
 }

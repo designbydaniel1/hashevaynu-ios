@@ -26,11 +26,11 @@ struct SeriesListView: View {
                 }
             }
             .navigationTitle("Series")
-            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
-            .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0) }
-            .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
+            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
+            .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0).id($0) }
+            .navigationDestination(for: Topic.self) { TopicView(topic: $0).id($0) }
             .navigationDestination(for: AllTopicsRoute.self) { _ in AllTopicsView() }
-            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0) }
+            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0).id($0) }
             .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
@@ -38,7 +38,7 @@ struct SeriesListView: View {
 
     /// The 5 most recently published playlists, not counting Daf Yomi.
     private var featured: [Series] {
-        Array(playlists.playlists.filter { $0.category != "daf" }.sorted { $0.created > $1.created }.prefix(5))
+        Array(playlists.playlists.filter { $0.category != "daf" }.pinnedThenNewest().prefix(5))
     }
 
     private var fallback: some View {
@@ -284,8 +284,11 @@ struct SeriesDetailView: View {
 
     @ViewBuilder private func playButton(_ eps: [Episode]) -> some View {
         if let first = eps.first {
-            Button { player.play(first, from: .series(series.id)) } label: {
-                Label(oldestFirst ? "Play from the start" : "Play latest", systemImage: "play.fill")
+            // Like Play today's daf: turns into Pause while that shiur plays.
+            let playing = player.current?.id == first.id && player.isPlaying
+            Button { playing ? player.pause() : player.play(first, from: .series(series.id)) } label: {
+                Label(playing ? "Pause" : oldestFirst ? "Play from the start" : "Play latest",
+                      systemImage: playing ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 14).frame(minHeight: 44)
                     .background(Color.appBlueFill, in: Capsule())

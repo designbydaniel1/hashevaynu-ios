@@ -47,26 +47,33 @@ struct MoreView: View {
             .tint(.primary)
             .navigationTitle("More")
             .navigationDestination(for: AppNavigation.MoreRoute.self) { route in
-                switch route { case .donate: DonateView() }
+                switch route {
+                case .donate: DonateView()
+                case .feedback: FeedbackView()
+                }
             }
             .withMiniPlayer()
         }
     }
 
+    /// The announcement and Support tiles are list sections of their own, so their
+    /// corners are the same as every other group on this tab.
     @ViewBuilder private var supportSection: some View {
-        Section {
-            ForEach(announcements.live) { a in
-                AnnouncementTile(announcement: a)
-                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        ForEach(announcements.live) { a in
+            Section {
+                AnnouncementTile(announcement: a, inList: true)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.appSurface)
             }
+            .listSectionSpacing(12)
+        }
+        Section {
             Button { nav.morePath.append(.donate) } label: { supportTile }
                 .buttonStyle(.plain)
-                .padding(.top, announcements.live.isEmpty ? 0 : 14)
-                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.appBlueFill)
         }
-        .listRowSeparator(.hidden)
         .listSectionSpacing(12)
-
     }
 
     @ViewBuilder private var whatsappSection: some View {
@@ -153,27 +160,38 @@ struct MoreView: View {
 
     @ViewBuilder private var feedbackSection: some View {
         Section {
-            Link(destination: URL(string: "mailto:designbydaniel@gmail.com?subject=Hashevaynu%20iOS%20app")!) {
-                HStack(spacing: 12) {
-                    Image(systemName: "text.bubble").font(.title3).foregroundStyle(Color.appBlue)
-                        .frame(width: 40, height: 40)
-                        .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Send us feedback").font(.headline).foregroundStyle(.primary)
-                        Text("Ideas, bugs or requests").font(.caption).foregroundStyle(Color.appSecondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
-                }
+            Button { nav.morePath.append(.feedback) } label: {
+                actionTile("text.bubble", "Send us feedback", "Ideas, bugs or requests")
+            }
+            ShareLink(item: Links.shareApp, message: Text("Shiurim and Daf Yomi from Hashevaynu")) {
+                actionTile("square.and.arrow.up", "Share the app", "Send Hashevaynu to a friend")
             }
         } footer: {
-            VStack(spacing: 4) {
+            VStack(spacing: 8) {
                 Text("Hashevaynu for \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone") · Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
-                Link("App design by Daniel", destination: URL(string: "https://designbydaniel.com")!).underline()
+                    .font(.caption).foregroundStyle(Color.appSecondary)
+                Link(destination: URL(string: "https://designbydaniel.com")!) {
+                    Text("App design by Daniel").font(.footnote.bold()).foregroundStyle(Color.appBlue)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
             }
-            .font(.caption).foregroundStyle(Color.appSecondary)
-            .frame(maxWidth: .infinity).padding(.top, 14)
+            .frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32)
         }
+    }
+
+    private func actionTile(_ icon: String, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.title3).foregroundStyle(Color.appBlue)
+                .frame(width: 40, height: 40)
+                .background(Color.appBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline).foregroundStyle(.primary)
+                Text(detail).font(.caption).foregroundStyle(Color.appSecondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
     }
 
     private var appleMaps: URL { URL(string: "https://maps.apple.com/?daddr=Hashevaynu,+144-49+72nd+Drive,+Flushing,+NY+11367")! }
@@ -189,10 +207,11 @@ struct MoreView: View {
                 Text("Partner with us in spreading Torah").font(.subheadline)
             }
             Spacer()
+            Image(systemName: "chevron.right").font(.subheadline.bold())
         }
         .foregroundStyle(.white)
         .padding(16)
-        .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 18))
+        .contentShape(Rectangle())
     }
 
     private func row(_ title: String, _ detail: String? = nil, url: URL) -> some View {

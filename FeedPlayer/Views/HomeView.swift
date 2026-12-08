@@ -35,7 +35,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .navigationTitle("Hashevaynu")
-            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
+            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
             .refreshable {
                 async let a: Void = feed.refresh()
                 async let b: Void = playlists.refresh()
@@ -60,7 +60,7 @@ struct HomeView: View {
     private var startedEpisodes: [Episode] {
         Array(Shiurim.all(feed: feed, playlists: playlists)
             .filter { (library.progress(for: $0) ?? 0) > 0 && (library.progress(for: $0) ?? 0) < 1 }
-            .prefix(6))
+            .prefix(10))
     }
 
     /// Wide windows: the newest shiur and Continue listening share one row.
@@ -97,7 +97,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var playlistRow: some View {
-        let items = Array(playlists.playlists.sorted { $0.created > $1.created }.prefix(10))
+        let items = Array(playlists.playlists.pinnedThenNewest().prefix(10))
         if !items.isEmpty {
             SectionHeader(title: "Playlists", action: "See all \(playlists.playlists.count)") { nav.tab = .series }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -227,11 +227,14 @@ struct ContinueCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(episode.title).font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-                ProgressView(value: library.progress(for: episode) ?? 0).tint(Color.appBlue)
+                HStack(spacing: 8) {
+                    Text(Shiurim.meta(episode)).font(.caption).foregroundStyle(Color.appSecondary).lineLimit(1)
+                    InlineProgress(value: library.progress(for: episode) ?? 0)
+                }
             }
             Button { player.play(episode) } label: {
                 Image(systemName: "play.fill").font(.callout)

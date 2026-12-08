@@ -24,6 +24,15 @@ struct Series: Identifiable, Hashable {
     /// The SoundCloud playlist id and its page, for links in push notifications.
     var playlistID: String = ""
     var link: URL? = nil
+    /// Tagged "pinned" on SoundCloud: first in Featured and on Home's Playlists row.
+    var pinned: Bool = false
+}
+
+extension Array where Element == Series {
+    /// Pinned playlists first, then newest first.
+    func pinnedThenNewest() -> [Series] {
+        sorted { ($0.pinned ? 1 : 0, $0.created) > ($1.pinned ? 1 : 0, $1.created) }
+    }
 }
 
 enum SeriesCatalog {

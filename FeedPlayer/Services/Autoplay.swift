@@ -15,8 +15,17 @@ enum PlaySource: Equatable {
 /// Picks the shiur to play when one finishes. Skips ones already finished.
 @MainActor
 enum Autoplay {
+    /// Never stops while there's anything left to hear: the next shiur from the same
+    /// place (feed or series); at the end of a series, the newest shiur not yet played.
     static func next(after ep: Episode, from source: PlaySource,
                      feed: FeedStore, playlists: PlaylistStore, library: Library) -> Episode? {
+        if let n = nextInPlace(after: ep, from: source, feed: feed, playlists: playlists, library: library) { return n }
+        return Shiurim.all(feed: feed, playlists: playlists)
+            .first { $0.id != ep.id && !library.finished.contains($0.id) }
+    }
+
+    private static func nextInPlace(after ep: Episode, from source: PlaySource,
+                                    feed: FeedStore, playlists: PlaylistStore, library: Library) -> Episode? {
         switch source {
         case .feed:
             let all = Shiurim.all(feed: feed, playlists: playlists)
@@ -24,12 +33,12 @@ enum Autoplay {
             return all[(i + 1)...].first { !library.finished.contains($0.id) }
         case .series(let id):
             guard let list = playlists.playlists.first(where: { $0.id == id }) else {
-                return next(after: ep, from: .playlist, feed: feed, playlists: playlists, library: library)
+                return nextInPlace(after: ep, from: .playlist, feed: feed, playlists: playlists, library: library)
             }
             return following(ep, in: list, library: library)
         case .playlist:
             guard let list = playlists.playlists.first(where: { $0.episodes.contains { $0.id == ep.id } }) else {
-                return next(after: ep, from: .feed, feed: feed, playlists: playlists, library: library)
+                return nextInPlace(after: ep, from: .feed, feed: feed, playlists: playlists, library: library)
             }
             return following(ep, in: list, library: library)
         }

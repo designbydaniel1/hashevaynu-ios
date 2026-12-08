@@ -61,7 +61,7 @@ struct Speaker: Identifiable, Hashable {
         id: "dov", name: "R’ Dov Elias",
         photo: url(cdn + "1603752858225-0HQKCIQ0S2T5YX6BYS31/image-asset.png?format=500w"),
         bio: "R’ Dov Elias is an attorney by training, a real estate investor by trade, but his passion is in chesed and teaching. He is a lecturer at Hashevaynu in Queens, NY, a Daf Yomi maggid shiur, and the translator and adaptor of the Light of Emuna. The “moonLight of Emuna” recordings developed out of a weekly shiur he gives.",
-        links: [Link(title: "The Light of Emuna", url: url("https://www.tloe.us"))], books: [],
+        links: [], books: [],
         pattern: "dov elias|moonlight|nesivos|chovas")
 
     static let all = [avi, yehuda, dov]
@@ -97,8 +97,8 @@ struct SpeakerView: View {
                 }
                 .padding(.horizontal)
 
-                if !other.isEmpty { row("Playlists", other, width: 140) { nav.tab = .series } }
-                if !daf.isEmpty { row("Daf Yomi", daf, width: 120) { nav.tab = .daf } }
+                if !other.isEmpty { row("Playlists", other, width: 140) }
+                if !daf.isEmpty { row("Daf Yomi", daf, width: 120) }
 
                 if !speaker.books.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -116,13 +116,12 @@ struct SpeakerView: View {
         .withMiniPlayer()
     }
 
-    private func row(_ title: String, _ items: [Series], width: CGFloat, seeAll: @escaping () -> Void) -> some View {
+    private func row(_ title: String, _ items: [Series], width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.title3.bold())
                 Text("\(items.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                 Spacer()
-                Button("See all", action: seeAll).font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
             }
             .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {

@@ -8,7 +8,6 @@ struct SearchView: View {
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AppNavigation.self) private var nav
-    @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var scope = Scope.all
     @State private var filter: Filter?
@@ -36,7 +35,9 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
+                Color.clear.frame(height: 0).id("top")
                 VStack(alignment: .leading, spacing: 0) {
                     Picker("Search in", selection: $scope) {
                         ForEach(Scope.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -53,12 +54,17 @@ struct SearchView: View {
                 }
                 .padding(.bottom, 20)
             }
+            // New results always start at the top.
+            .onChange(of: scope) { proxy.scrollTo("top", anchor: .top) }
+            .onChange(of: filter) { proxy.scrollTo("top", anchor: .top) }
+            .onChange(of: query) { proxy.scrollTo("top", anchor: .top) }
+            }
             // Scrolling puts the keyboard away; tapping the field brings it back.
             .scrollDismissesKeyboard(.immediately)
             .safeAreaInset(edge: .bottom) { searchBar }
-            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0) }
-            .navigationDestination(for: Topic.self) { TopicView(topic: $0) }
-            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0) }
+            .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
+            .navigationDestination(for: Topic.self) { TopicView(topic: $0).id($0) }
+            .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0).id($0) }
             .toolbar(.hidden, for: .navigationBar)
             .appBackground()
             .onAppear { focused = true }
@@ -83,7 +89,7 @@ struct SearchView: View {
             // Anywhere on the bar, not just the text, opens the keyboard again.
             .onTapGesture { focused = true }
             .glass(in: Capsule())
-            Button { dismiss() } label: {
+            Button { focused = false; nav.showSearch = false } label: {
                 Image(systemName: "xmark").font(.headline).frame(width: 52, height: 52)
             }
             .foregroundStyle(.primary)

@@ -53,7 +53,7 @@ struct TopicGrid: View {
     }
 }
 
-/// Series tab section: the biggest topics, with See all.
+/// Series tab section: every topic, biggest first.
 struct TopicsSection: View {
     @Environment(PlaylistStore.self) private var playlists
 
@@ -65,10 +65,8 @@ struct TopicsSection: View {
                     Text("Topics").font(.title3.bold())
                     Text("\(ranked.count)").font(.subheadline).foregroundStyle(Color.appSecondary)
                     Spacer()
-                    NavigationLink("See all", value: AllTopicsRoute())
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
                 }
-                TopicGrid(topics: Array(ranked.prefix(6)))
+                TopicGrid(topics: ranked)
             }
             .padding(.horizontal)
         }
