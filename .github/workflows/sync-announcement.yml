@@ -2,7 +2,7 @@ name: Sync announcement
 
 on:
   schedule:
-    - cron: "7,37 * * * *"   # every 30 minutes, so page edits show up quickly
+    - cron: "7 */2 * * *"   # every 2 hours (each run costs build minutes); run it by hand for an urgent change
   workflow_dispatch:
 
 permissions:
