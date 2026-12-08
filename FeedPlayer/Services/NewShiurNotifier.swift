@@ -6,6 +6,7 @@ import UserNotifications
 /// Day 1 notifications: at most one standard iOS notification a day, only when
 /// new shiurim were uploaded. iOS wakes the app in the background (Background
 /// App Refresh) to check the feed, so no server is needed.
+/// The same check starts Auto-download, when it's on.
 /// The full Notifications center (days, times, categories) is planned for Day 2.
 enum NewShiurNotifier {
     static let taskID = "org.hashevaynu.app.refresh"
@@ -46,11 +47,16 @@ enum NewShiurNotifier {
     }
 
     static func checkForNewShiurim() async {
+        guard let (data, _) = try? await URLSession.shared.data(from: FeedStore.feedURL),
+              let episodes = try? FeedParser.parse(data).episodes, !episodes.isEmpty else { return }
+
+        // Auto-download (More > Downloads): start the newest shiurim downloading in the
+        // background, so they're on the phone before the listener opens the app.
+        await MainActor.run { AppServices.downloads.autoDownload(latest: episodes) }
+
         guard enabled else { return }
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard status == .authorized || status == .provisional else { return }
-        guard let (data, _) = try? await URLSession.shared.data(from: FeedStore.feedURL),
-              let episodes = try? FeedParser.parse(data).episodes, !episodes.isEmpty else { return }
 
         guard let lastSeen = defaults.string(forKey: "notify.lastSeen") else {
             markSeen(episodes)   // first run: start counting from now

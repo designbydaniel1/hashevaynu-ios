@@ -8,6 +8,9 @@ https://feeds.soundcloud.com/users/soundcloud:users:749441560/sounds.rss
 - Keeps the last downloaded feed so the list shows up offline
 - Mini player plus a full-screen player: scrubbing, skip back 15s / forward 30s, playback speed
 - Background audio, lock-screen and Control Center controls, Now Playing artwork
+- Carries on playing after a phone call, Siri, a navigation prompt or another app's audio (iPhone, iPad, CarPlay, Apple Watch, Apple TV)
+- Auto-download (More > Downloads): keeps the newest 1, 3, 5 or 10 shiurim on the phone, Wi-Fi only by default, in the background too
+- Auto-download on the Apple Watch (bottom of its list): today's daf and the newest 1, 3 or 5 shiurim, saved on the watch
 
 ## Build (on a Mac with Xcode 15 or later)
 

@@ -44,6 +44,7 @@ struct WatchRootView: View {
                     Text(store.isLoading ? "Loading shiurim…" : "Couldn’t load shiurim. Check the connection and pull down to try again.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                AutoDownloadSection()
             }
             .navigationTitle("Hashevaynu")
             .navigationDestination(for: Route.self) { route in
@@ -199,5 +200,34 @@ struct NowPlayingView: View {
     private func time(_ t: Double) -> String {
         let s = Int(t.isFinite ? t : 0)
         return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
+    }
+}
+
+/// Auto-download on the watch: today's daf and the newest shiurim saved on their own.
+struct AutoDownloadSection: View {
+    @Environment(WatchStore.self) private var store
+
+    var body: some View {
+        Section {
+            Toggle("Auto-download", isOn: Binding(
+                get: { store.autoEnabled },
+                set: { on in
+                    store.autoEnabled = on
+                    if on { store.autoDownload() } else { store.stopAuto() }
+                }))
+            if store.autoEnabled {
+                Picker("Keep", selection: Binding(
+                    get: { store.autoKeep },
+                    set: { store.autoKeep = $0; store.autoDownload() })) {
+                    ForEach(WatchStore.keepChoices, id: \.self) { n in
+                        Text(n == 1 ? "Latest shiur" : "Latest \(n)").tag(n)
+                    }
+                }
+            }
+        } header: {
+            Text("Settings")
+        } footer: {
+            Text("Saves today’s daf and the newest shiurim on the watch, so they play without your iPhone. Finished ones are removed.")
+        }
     }
 }

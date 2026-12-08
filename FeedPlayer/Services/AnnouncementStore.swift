@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// The weekly announcement from hashevaynu.org/push, which a GitHub Action
-/// copies to data/announcement.json every 30 minutes.
+/// copies to data/announcement.json every 2 hours.
 struct Announcement: Identifiable, Hashable, Decodable {
     struct CallToAction: Hashable, Decodable {
         let label: String

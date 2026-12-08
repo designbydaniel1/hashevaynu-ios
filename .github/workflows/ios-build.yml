@@ -2,14 +2,20 @@ name: Build iOS app
 
 # Builds the app for the iPhone Simulator on a Mac, so we know it compiles.
 # No signing is needed for this; TestFlight uploads come later.
+#
+# Runs only when started by hand (Actions > Build iOS app > Run workflow), not on every push:
+# Mac build minutes are the expensive kind. Screenshots are off unless asked for,
+# because they add several minutes to each run.
 on:
-  push:
-    paths: ["FeedPlayer/**", "Watch/**", "WatchWidget/**", "Shared/**", "Widgets/**", "TV/**", "project.yml", ".github/workflows/ios-build.yml"]
   workflow_dispatch:
     inputs:
       runner:
         description: "Mac to build on (macos-26, or macos-15-intel when Apple-silicon Macs are busy)"
         default: macos-26
+      screenshots:
+        description: "Also run the app in the Simulator and take screenshots (adds several minutes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -47,6 +53,7 @@ jobs:
           xcodebuild -project FeedPlayer.xcodeproj -target HashevaynuTV -sdk appletvsimulator \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
       - name: Run in the Simulator and take screenshots
+        if: inputs.screenshots
         env:
           # Intel Macs are slower, so wait longer before each screenshot.
           SHOT_WAIT: ${{ contains(inputs.runner, 'intel') && '30' || '14' }}
@@ -148,13 +155,13 @@ jobs:
             echo "No iPhone Duo simulator in this Xcode; skipping Duo screenshots"
           fi
       - name: Keep the screenshots
-        if: always()
+        if: always() && inputs.screenshots
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: shots/
       - name: Save the screenshots to the simulator-shots branch
-        if: always()
+        if: always() && inputs.screenshots
         run: |
           [ -d shots ] || exit 0
           cd shots

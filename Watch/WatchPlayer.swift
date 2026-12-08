@@ -17,11 +17,13 @@ final class WatchPlayer {
 
     @ObservationIgnored private let player = AVPlayer()
     @ObservationIgnored private var timeObserver: Any?
+    /// Carries on after a call, Siri, or another app's audio.
+    @ObservationIgnored private var interruptions: AudioInterruptions?
     @ObservationIgnored private let store: WatchStore
 
     init(store: WatchStore) {
         self.store = store
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
+        Self.setUpSession()
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 1, preferredTimescale: 600), queue: .main
         ) { [weak self] time in
@@ -40,6 +42,15 @@ final class WatchPlayer {
         c.skipForwardCommand.addTarget { [weak self] _ in self?.skip(by: 30); return .success }
         c.skipBackwardCommand.preferredIntervals = [15]
         c.skipBackwardCommand.addTarget { [weak self] _ in self?.skip(by: -15); return .success }
+        interruptions = AudioInterruptions(
+            isPlaying: { [weak self] in self?.isPlaying ?? false },
+            stopped: { [weak self] in self?.stoppedOnItsOwn() },
+            resume: { [weak self] in self?.resume() },
+            restoreSession: { Self.setUpSession() })
+    }
+
+    private static func setUpSession() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
     }
 
     func play(_ s: WatchShiur) {
@@ -57,6 +68,7 @@ final class WatchPlayer {
     /// Connects headphones if needed (watchOS shows its own picker), then plays.
     func resume() {
         guard current != nil else { return }
+        interruptions?.listenerPlayed()
         AVAudioSession.sharedInstance().activate(options: []) { [weak self] ok, error in
             Task { @MainActor in
                 guard let self else { return }
@@ -73,6 +85,15 @@ final class WatchPlayer {
     }
 
     func pause() {
+        interruptions?.listenerPaused()
+        player.pause()
+        isPlaying = false
+        if let s = current { store.setPosition(currentTime, for: s) }
+        updateNowPlaying()
+    }
+
+    /// The system stopped the audio (a call, or the headphones disconnected).
+    private func stoppedOnItsOwn() {
         player.pause()
         isPlaying = false
         if let s = current { store.setPosition(currentTime, for: s) }
