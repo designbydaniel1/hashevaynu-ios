@@ -98,12 +98,6 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             2>&1 | tee export.log
-          # The App Store copy must say production for pushes to arrive.
-          IPA=$(ls build/export/*.ipa 2>/dev/null | head -1)
-          if [ -n "$IPA" ]; then
-            unzip -oq "$IPA" -d build/ipa
-            codesign -d --entitlements - --xml build/ipa/Payload/*.app 2>/dev/null | plutil -p - || true
-          fi
           echo "Uploaded build ${{ github.run_number }} (version $VERSION). It appears in TestFlight after Apple processes it, usually 5–20 minutes." >> $GITHUB_STEP_SUMMARY
       - name: Remove the API key
         if: always()
