@@ -60,7 +60,11 @@ targets:
         # so OneSignal shouldn't open them in Safari.
         OneSignal_suppress_launch_urls: true
         BGTaskSchedulerPermittedIdentifiers: [org.hashevaynu.app.refresh]
-        UILaunchScreen: {}
+        # Launch screen: the full Hashevaynu logo on the app background (light and dark).
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
+          UIImageRespectsSafeAreaInsets: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

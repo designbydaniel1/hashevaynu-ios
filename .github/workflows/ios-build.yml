@@ -179,7 +179,8 @@ jobs:
           shot() { dir=$1; name=$2; shift 2
             mkdir -p "appstore/$dir"
             xcrun simctl terminate "$DEV" "$BUNDLE" || true
-            xcrun simctl launch "$DEV" "$BUNDLE" "$@"
+            # No announcement tile in the store shots.
+            xcrun simctl launch "$DEV" "$BUNDLE" -hideAnnouncement YES "$@"
             sleep ${SHOT_WAIT:-16}
             xcrun simctl io "$DEV" screenshot "appstore/$dir/$name.png"; }
 
@@ -196,7 +197,7 @@ jobs:
             xcrun simctl launch "$DEV" $BUNDLE -demoSeed YES; sleep 25
             shot $dir 01-home
             shot $dir 02-daf -startTab daf
-            shot $dir 03-player -demoPlayer YES
+            shot $dir 03-player -demoPlayer YES -demoPlaylist Purim
             shot $dir 04-daf-map -startTab daf -demoMap YES
             shot $dir 05-series -startTab series
             shot $dir 06-speaker -startTab series -demoSpeaker YES
@@ -223,6 +224,16 @@ jobs:
         with:
           name: app-store-screenshots
           path: appstore/
+      - name: Save the App Store screenshots to the app-store-shots branch
+        if: always() && inputs.appstore
+        run: |
+          [ -d appstore ] || exit 0
+          cd appstore
+          git init -q -b app-store-shots
+          git config user.name "hashevaynu-build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "App Store screenshots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-store-shots
       - name: Keep the screenshots
         if: always() && inputs.screenshots
         uses: actions/upload-artifact@v4

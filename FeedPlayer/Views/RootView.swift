@@ -85,7 +85,12 @@ struct RootView: View {
             if d.bool(forKey: "demoTopic") { try? await Task.sleep(for: .seconds(3)); nav.seriesPath.append(Topic.all[1]) }
             if d.bool(forKey: "demoPlayer") {
                 try? await Task.sleep(for: .seconds(4))
-                if let ep = Shiurim.recent(feed: feed, playlists: playlists).first { player.play(ep); nav.showPlayer = true }
+                // `-demoPlaylist Purim` plays the newest shiur in that playlist instead of the newest overall.
+                let pick = d.string(forKey: "demoPlaylist").flatMap { name in
+                    playlists.playlists.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?
+                        .episodes.max { Shiurim.when($0) < Shiurim.when($1) }
+                } ?? Shiurim.recent(feed: feed, playlists: playlists).first
+                if let ep = pick { player.play(ep); nav.showPlayer = true }
             }
         }
         // Widgets open hashevaynu://daf (today's daf) and hashevaynu://play/<SoundCloud track id>.

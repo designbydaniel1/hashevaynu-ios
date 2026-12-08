@@ -52,6 +52,8 @@ final class AnnouncementStore {
         f.timeZone = TimeZone(identifier: "America/New_York")
         f.dateFormat = "yyyy-MM-dd"
         let today = f.string(from: .now)
+        // Screenshot mode: `-hideAnnouncement YES` takes App Store shots without it.
+        if UserDefaults.standard.bool(forKey: "hideAnnouncement") { return [] }
         return all.filter { ($0.showUntil ?? today) >= today }
     }
 
