@@ -67,8 +67,8 @@ app plays them from Hashevaynu's own SoundCloud feed. No sign-in is needed to re
 CarPlay appears once Apple grants the CarPlay Audio entitlement.
 
 ## Screenshot captions
-Slide 1 — Logo on white, then: "Torah, wherever you are" (no subline)
-Slide 2 — "Listen anywhere" / "Download shiurim and keep learning offline"
-Slide 3 — "Keep up with the Daf" / "Today's daf, the moment it's posted"
-Slide 4 — "Track every daf" / "See your progress through each masechta"
-Slide 5 — "Browse by series & speaker" / "Halacha, Machshava, Gemara and more"
+Slide 1 — Hashevaynu logo in white on blue (no text)
+Slide 2 — "Listen anywhere" / "Download shiurim and keep listening offline"
+Slide 3 — "Keep up with the Daf" / "Every masechta, mapped and ready to play"
+Slide 4 — "Track every daf" / "See your progress through each masechta at a glance" (iPhone only)
+Slide 5 — "Browse by series" / "Halacha, Machshava, Gemara and many more"
