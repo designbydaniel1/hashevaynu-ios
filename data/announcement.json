@@ -1,21 +1,5 @@
 {
-  "announcements": [
-    {
-      "id": "1260decaf4a1",
-      "title": "PRE-CHANUKAH TOY DRIVE",
-      "body": "Monday, Dec 8\n8:00 PM @ Hashevaynu",
-      "image": "https://images.squarespace-cdn.com/content/v1/5d6b53a89e0b8f0001645836/f634c805-629c-43ee-878c-26e45c7f5371/Toy1.jpeg",
-      "imageAspect": 0.75,
-      "link": "https://www.hashevaynu.org/donate",
-      "cta": {
-        "label": "Donate",
-        "url": "https://www.hashevaynu.org/donate",
-        "action": "donate"
-      },
-      "date": "2026-12-08",
-      "showUntil": "2026-12-08"
-    }
-  ],
+  "announcements": [],
   "source": "https://www.hashevaynu.org/push",
-  "updated": "2026-12-07T07:41:32Z"
+  "updated": "2026-12-09T05:28:45Z"
 }
