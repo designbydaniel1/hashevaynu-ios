@@ -45,11 +45,21 @@
    "color": "#4C3A8C",
    "link": "https://soundcloud.com/user-964674366-190790323/sets/moonlight2",
    "artwork": "https://i1.sndcdn.com/artworks-twiNgBuATMuklZBG-YWs6MQ-t500x500.jpg",
-   "trackCount": 11,
+   "trackCount": 12,
    "created": "2026-10-28",
-   "lastModified": "2026-12-03",
+   "lastModified": "2026-12-09",
    "pinned": false,
    "tracks": [
+    {
+     "id": "2453670573",
+     "title": "Mikeitz-Chanukah 5787 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5787",
+     "date": "2026-12-09",
+     "uploaded": "2026-12-09T21:26:37Z",
+     "duration": 992,
+     "audio": "https://feeds.soundcloud.com/stream/2453670573-user-964674366-190790323-mikeitz-chanukah-5787.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-elPTz1wnCay9SS6L-ppo6HQ-t500x500.jpg"
+    },
     {
      "id": "2449054818",
      "title": "Vayeishev-Chanukah 5787 - moonLight of Emuna - R' Dov Elias",
@@ -174,9 +184,119 @@
    "artwork": "https://i1.sndcdn.com/artworks-pmwyIjFyUevCrQZE-eYXyIQ-t500x500.jpg",
    "trackCount": 500,
    "created": "2020-07-14",
-   "lastModified": "2026-12-03",
+   "lastModified": "2026-12-09",
    "pinned": false,
    "tracks": [
+    {
+     "id": "2231325584",
+     "title": "Mikeitz-Chanukah 5786 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5786-moonlight-of-emuna-r-dov-elias",
+     "date": "2025-12-17",
+     "uploaded": "2025-12-17T14:48:10Z",
+     "duration": 1098,
+     "audio": "https://feeds.soundcloud.com/stream/2231325584-user-964674366-190790323-mikeitz-chanukah-5786-moonlight-of-emuna-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-dLc7uKXP8Fnebzb0-WrrmGg-t500x500.jpg"
+    },
+    {
+     "id": "1993895819",
+     "title": "Mikeitz-Chanukah 5785 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias",
+     "date": "2024-12-24",
+     "uploaded": "2024-12-24T23:24:16Z",
+     "duration": 940,
+     "audio": "https://feeds.soundcloud.com/stream/1993895819-user-964674366-190790323-mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
+    },
+    {
+     "id": "1690334262",
+     "title": "Mikeitz-Chanukah 5784 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5784-moonlight-of-emuna-r-dov-elias",
+     "date": "2023-12-14",
+     "uploaded": "2023-12-14T14:31:25Z",
+     "duration": 962,
+     "audio": "https://feeds.soundcloud.com/stream/1690334262-user-964674366-190790323-mikeitz-chanukah-5784-moonlight-of-emuna-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
+    },
+    {
+     "id": "1406728882",
+     "title": "Mikeitz-Channukah 5783 - moonLight of Emuna - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-channukah-5783-moonlight-of-emuna-r-dov-elias",
+     "date": "2022-12-20",
+     "uploaded": "2022-12-20T19:32:16Z",
+     "duration": 922,
+     "audio": "https://feeds.soundcloud.com/stream/1406728882-user-964674366-190790323-mikeitz-channukah-5783-moonlight-of-emuna-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-QzJ859Y9CUqT8niq-RnPaeg-t500x500.jpg"
+    },
+    {
+     "id": "1169885125",
+     "title": "Mikeitz-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias",
+     "date": "2021-12-01",
+     "uploaded": "2021-12-01T13:59:36Z",
+     "duration": 1190,
+     "audio": "https://feeds.soundcloud.com/stream/1169885125-user-964674366-190790323-mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
+    },
+    {
+     "id": "1169887732",
+     "title": "Mikeitz-Chanukah 5781 - Moonlight of Emunah - R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias",
+     "date": "2021-12-01",
+     "uploaded": "2021-12-01T14:05:16Z",
+     "duration": 1205,
+     "audio": "https://feeds.soundcloud.com/stream/1169887732-user-964674366-190790323-mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
+    },
+    {
+     "id": "943840861",
+     "title": "Mikeitz Chanukah 5780- Moonlight of Emunah- R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5780-moonlight-of-emunah-r-dov-elias",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T19:32:11Z",
+     "duration": 1170,
+     "audio": "https://feeds.soundcloud.com/stream/943840861-user-964674366-190790323-mikeitz-chanukah-5780-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
+    },
+    {
+     "id": "943841215",
+     "title": "Mikeitz - Chanukah 5779- Moonlight of Emunah- R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5779-moonlight-of-emunah-r-dov-elias",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T19:32:54Z",
+     "duration": 780,
+     "audio": "https://feeds.soundcloud.com/stream/943841215-user-964674366-190790323-mikeitz-chanukah-5779-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
+    },
+    {
+     "id": "943841647",
+     "title": "Mikeitz - Chanukah 5778- Moonlight of Emunah- R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5778-moonlight-of-emunah-r-dov-elias",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T19:33:50Z",
+     "duration": 976,
+     "audio": "https://feeds.soundcloud.com/stream/943841647-user-964674366-190790323-mikeitz-chanukah-5778-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
+    },
+    {
+     "id": "943842682",
+     "title": "Mikeitz - Chanukah 5777- Moonlight of Emunah- R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5777-moonlight-of-emunah-r-dov-elias",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T19:35:52Z",
+     "duration": 690,
+     "audio": "https://feeds.soundcloud.com/stream/943842682-user-964674366-190790323-mikeitz-chanukah-5777-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
+    },
+    {
+     "id": "943843087",
+     "title": "Mikeitz - Chanukah 5776- Moonlight of Emunah- R' Dov Elias",
+     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5776-moonlight-of-emunah-r-dov-elias",
+     "date": "2020-12-08",
+     "uploaded": "2020-12-08T19:36:37Z",
+     "duration": 707,
+     "audio": "https://feeds.soundcloud.com/stream/943843087-user-964674366-190790323-mikeitz-chanukah-5776-moonlight-of-emunah-r-dov-elias.mp3",
+     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
+    },
     {
      "id": "2227498589",
      "title": "Vayeishev-Chanukah 5786 - moonLight of Emuna - R' Dov Elias",
@@ -5066,116 +5186,6 @@
      "duration": 635,
      "audio": "https://feeds.soundcloud.com/stream/1174131730-user-964674366-190790323-vayigash-5776-moonlight-of-emunah-r-dov-elias.mp3",
      "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "2231325584",
-     "title": "Mikeitz-Chanukah 5786 - moonLight of Emuna - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5786-moonlight-of-emuna-r-dov-elias",
-     "date": "2025-12-17",
-     "uploaded": "2025-12-17T14:48:10Z",
-     "duration": 1098,
-     "audio": "https://feeds.soundcloud.com/stream/2231325584-user-964674366-190790323-mikeitz-chanukah-5786-moonlight-of-emuna-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-dLc7uKXP8Fnebzb0-WrrmGg-t500x500.jpg"
-    },
-    {
-     "id": "1993895819",
-     "title": "Mikeitz-Chanukah 5785 - moonLight of Emuna - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias",
-     "date": "2024-12-24",
-     "uploaded": "2024-12-24T23:24:16Z",
-     "duration": 940,
-     "audio": "https://feeds.soundcloud.com/stream/1993895819-user-964674366-190790323-mikeitz-chanukah-5785-moonlight-of-emuna-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
-    },
-    {
-     "id": "1690334262",
-     "title": "Mikeitz-Chanukah 5784 - moonLight of Emuna - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5784-moonlight-of-emuna-r-dov-elias",
-     "date": "2023-12-14",
-     "uploaded": "2023-12-14T14:31:25Z",
-     "duration": 962,
-     "audio": "https://feeds.soundcloud.com/stream/1690334262-user-964674366-190790323-mikeitz-chanukah-5784-moonlight-of-emuna-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-iNXs2pkyslmkCpt5-N9CNFw-t500x500.jpg"
-    },
-    {
-     "id": "1406728882",
-     "title": "Mikeitz-Channukah 5783 - moonLight of Emuna - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-channukah-5783-moonlight-of-emuna-r-dov-elias",
-     "date": "2022-12-20",
-     "uploaded": "2022-12-20T19:32:16Z",
-     "duration": 922,
-     "audio": "https://feeds.soundcloud.com/stream/1406728882-user-964674366-190790323-mikeitz-channukah-5783-moonlight-of-emuna-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-QzJ859Y9CUqT8niq-RnPaeg-t500x500.jpg"
-    },
-    {
-     "id": "1169885125",
-     "title": "Mikeitz-Chanukah 5782 - Moonlight of Emunah - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias",
-     "date": "2021-12-01",
-     "uploaded": "2021-12-01T13:59:36Z",
-     "duration": 1190,
-     "audio": "https://feeds.soundcloud.com/stream/1169885125-user-964674366-190790323-mikeitz-chanukah-5782-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "1169887732",
-     "title": "Mikeitz-Chanukah 5781 - Moonlight of Emunah - R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias",
-     "date": "2021-12-01",
-     "uploaded": "2021-12-01T14:05:16Z",
-     "duration": 1205,
-     "audio": "https://feeds.soundcloud.com/stream/1169887732-user-964674366-190790323-mikeitz-chanukah-5781-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-gu8XSzGr2Ry0E3GD-RTCkLg-t500x500.jpg"
-    },
-    {
-     "id": "943840861",
-     "title": "Mikeitz Chanukah 5780- Moonlight of Emunah- R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5780-moonlight-of-emunah-r-dov-elias",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T19:32:11Z",
-     "duration": 1170,
-     "audio": "https://feeds.soundcloud.com/stream/943840861-user-964674366-190790323-mikeitz-chanukah-5780-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
-    },
-    {
-     "id": "943841215",
-     "title": "Mikeitz - Chanukah 5779- Moonlight of Emunah- R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5779-moonlight-of-emunah-r-dov-elias",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T19:32:54Z",
-     "duration": 780,
-     "audio": "https://feeds.soundcloud.com/stream/943841215-user-964674366-190790323-mikeitz-chanukah-5779-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
-    },
-    {
-     "id": "943841647",
-     "title": "Mikeitz - Chanukah 5778- Moonlight of Emunah- R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5778-moonlight-of-emunah-r-dov-elias",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T19:33:50Z",
-     "duration": 976,
-     "audio": "https://feeds.soundcloud.com/stream/943841647-user-964674366-190790323-mikeitz-chanukah-5778-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
-    },
-    {
-     "id": "943842682",
-     "title": "Mikeitz - Chanukah 5777- Moonlight of Emunah- R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5777-moonlight-of-emunah-r-dov-elias",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T19:35:52Z",
-     "duration": 690,
-     "audio": "https://feeds.soundcloud.com/stream/943842682-user-964674366-190790323-mikeitz-chanukah-5777-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
-    },
-    {
-     "id": "943843087",
-     "title": "Mikeitz - Chanukah 5776- Moonlight of Emunah- R' Dov Elias",
-     "link": "https://soundcloud.com/user-964674366-190790323/mikeitz-chanukah-5776-moonlight-of-emunah-r-dov-elias",
-     "date": "2020-12-08",
-     "uploaded": "2020-12-08T19:36:37Z",
-     "duration": 707,
-     "audio": "https://feeds.soundcloud.com/stream/943843087-user-964674366-190790323-mikeitz-chanukah-5776-moonlight-of-emunah-r-dov-elias.mp3",
-     "artwork": "https://i1.sndcdn.com/artworks-AOFqjwCntVADQzyC-B3DZcA-t500x500.jpg"
     }
    ]
   },
@@ -55853,5 +55863,5 @@
    ]
   }
  ],
- "updated": "2026-12-09T19:31:46Z"
+ "updated": "2026-12-10T02:14:19Z"
 }
