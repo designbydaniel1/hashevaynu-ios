@@ -1,18 +1,27 @@
 {
- "updated": "2026-12-10T02:14:19Z",
+ "updated": "2026-12-11T06:00:15Z",
  "today": {
-  "id": "2453411736",
-  "title": "Eirachin 22a-22b (Daf Yomi)",
+  "id": "2454064755",
+  "title": "Eirachin 23a-23b (Daf Yomi)",
   "playlist": "Eirachin",
-  "uploaded": "2026-12-09T15:22:44Z",
-  "duration": 2168,
-  "audio": "https://feeds.soundcloud.com/stream/2453411736-user-964674366-190790323-eirachin-22a-22b-daf-yomi.mp3",
+  "uploaded": "2026-12-10T13:40:37Z",
+  "duration": 2026,
+  "audio": "https://feeds.soundcloud.com/stream/2454064755-user-964674366-190790323-eirachin-23a-23b-daf-yomi.mp3",
   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
  },
  "masechta": {
   "title": "Eirachin",
   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg",
   "shiurim": [
+   {
+    "id": "2454064755",
+    "title": "Eirachin 23a-23b (Daf Yomi)",
+    "playlist": "Eirachin",
+    "uploaded": "2026-12-10T13:40:37Z",
+    "duration": 2026,
+    "audio": "https://feeds.soundcloud.com/stream/2454064755-user-964674366-190790323-eirachin-23a-23b-daf-yomi.mp3",
+    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+   },
    {
     "id": "2453411736",
     "title": "Eirachin 22a-22b (Daf Yomi)",
@@ -205,6 +214,15 @@
   ]
  },
  "latest": [
+  {
+   "id": "2454064755",
+   "title": "Eirachin 23a-23b (Daf Yomi)",
+   "playlist": "Eirachin",
+   "uploaded": "2026-12-10T13:40:37Z",
+   "duration": 2026,
+   "audio": "https://feeds.soundcloud.com/stream/2454064755-user-964674366-190790323-eirachin-23a-23b-daf-yomi.mp3",
+   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+  },
   {
    "id": "2453670573",
    "title": "Mikeitz-Chanukah 5787 - moonLight of Emuna - R' Dov Elias",
@@ -555,15 +573,6 @@
    "duration": 1134,
    "audio": "https://feeds.soundcloud.com/stream/2440513566-user-964674366-190790323-bechoros-61a-daf-yomi.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-j65JN8PlCR0A0DKt-bZkIkQ-t500x500.jpg"
-  },
-  {
-   "id": "2440265469",
-   "title": "Vayeitzei 5787 - moonLight of Emuna - R' Dov Elias",
-   "playlist": "moonLight of Emuna - R' Dov Elias 5787",
-   "uploaded": "2026-11-17T23:56:20Z",
-   "duration": 890,
-   "audio": "https://feeds.soundcloud.com/stream/2440265469-user-964674366-190790323-vayeitzei-5787-moonlight-of.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-elPTz1wnCay9SS6L-ppo6HQ-t500x500.jpg"
   }
  ]
 }
