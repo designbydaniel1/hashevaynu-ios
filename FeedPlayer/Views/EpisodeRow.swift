@@ -73,8 +73,13 @@ struct EpisodeRow: View {
                     .lineLimit(2)
                 // Progress sits on the date line, so it doesn't make the row taller.
                 HStack(spacing: 8) {
-                    Text(Shiurim.meta(episode) + (downloads.status(episode) == .downloaded ? " · Downloaded" : ""))
+                    Text(Shiurim.meta(episode))
                         .font(.caption).foregroundStyle(Color.appSecondary)
+                    // Downloaded: a small bookmark, the same size as the Played check.
+                    if downloads.status(episode) == .downloaded {
+                        Image(systemName: "bookmark.fill")
+                            .font(.caption2).foregroundStyle(Color.appBlue)
+                    }
                     progressBar
                         .motion(Motion.check, value: library.progress(for: episode) == 1)
                 }
@@ -83,7 +88,14 @@ struct EpisodeRow: View {
             Button {
                 isCurrent ? player.togglePlayPause() : player.play(episode, from: source)
             } label: {
-                SwapIcon(name: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
+                Group {
+                    // Loading on a slow connection: a spinner, so the tap clearly registered.
+                    if isCurrent && player.isPlaying && player.isBuffering {
+                        ProgressView().controlSize(.small).tint(Color.appBlue)
+                    } else {
+                        SwapIcon(name: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
+                    }
+                }
                     .font(.callout)
                     .foregroundStyle(Color.appBlue)
                     .frame(width: 36, height: 36)

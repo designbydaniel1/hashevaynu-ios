@@ -30,7 +30,9 @@ final class PlaylistStore {
     }
 
     func refresh() async {
-        guard let (data, response) = try? await URLSession.shared.data(from: Self.url),
+        // Skip the phone's saved copy, so a pull to refresh gets the newest sync.
+        let request = URLRequest(url: Self.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return }
         let decoded = Self.decode(data)
         guard !decoded.playlists.isEmpty else { return }

@@ -27,7 +27,13 @@ struct MiniPlayerView: View {
                 .accessibilityHint("Opens the player")
                 .accessibilityAddTraits(.isButton)
                 Button { player.togglePlayPause() } label: {
-                    SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                    Group {
+                        if player.isPlaying && player.isBuffering {
+                            ProgressView()
+                        } else {
+                            SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                        }
+                    }
                         .font(.title3).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(player.isPlaying ? "Pause" : "Play")

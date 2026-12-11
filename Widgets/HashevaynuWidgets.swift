@@ -37,8 +37,9 @@ struct ShiurimProvider: TimelineProvider {
         Task {
             let feed = await WatchFeed.fetch() ?? WatchFeed.cached()
             let entry = await Self.load(feed: feed)
-            // New shiurim usually go up during the day; look again every hour.
-            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(3600))))
+            // Look again in half an hour (iOS may wait longer to save battery). The app also
+            // asks the widgets to reload whenever it sees a new shiur.
+            completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(1800))))
         }
     }
 

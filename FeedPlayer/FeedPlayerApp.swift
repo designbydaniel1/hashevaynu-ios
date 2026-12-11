@@ -10,13 +10,14 @@ struct FeedPlayerApp: App {
     @State private var feed = AppServices.feed
     @State private var toasts = ToastCenter()
     @State private var playlists = AppServices.playlists
-    @State private var announcements = AnnouncementStore()
+    @State private var announcements = AppServices.announcements
     @State private var downloads = AppServices.downloads
 
     private let notificationDelegate = NotificationDelegate()
 
     init() {
         NewShiurNotifier.register()
+        RefreshStyle.hideSystemSpinner()
         UNUserNotificationCenter.current().delegate = notificationDelegate
     }
 

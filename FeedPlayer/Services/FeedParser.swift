@@ -88,3 +88,11 @@ final class FeedParser: NSObject, XMLParserDelegate {
         return parts.reduce(0) { $0 * 60 + $1 }
     }
 }
+
+extension URLRequest {
+    /// Always asks the server instead of the phone's saved copy. SoundCloud's feed says it
+    /// may be kept for an hour, so a plain request could show an hour-old list after a pull to refresh.
+    static func fresh(_ url: URL) -> URLRequest {
+        URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+    }
+}

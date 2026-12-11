@@ -34,19 +34,20 @@ struct HomeView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .appRefreshable()
+            // Get the likeliest next plays ready, so they start fast on a slow connection.
+            .task(id: recent.first?.id) {
+                if let latest = recent.first { AppServices.player.prewarm(latest) }
+                if let resume = startedEpisodes.first { AppServices.player.prewarm(resume) }
+            }
             .navigationTitle("Hashevaynu")
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
-            .refreshable {
-                async let a: Void = feed.refresh()
-                async let b: Void = playlists.refresh()
-                async let c: Void = announcements.refresh()
-                _ = await (a, b, c)
-            }
             .overlay {
                 if recent.isEmpty && feed.isLoading { ProgressView() }
             }
             .withMiniPlayer()
         }
+        .refreshHeader()
     }
 
     private var subtitle: some View {
