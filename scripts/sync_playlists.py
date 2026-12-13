@@ -114,6 +114,35 @@ def clean_link(url):
     return urllib.parse.urlsplit(url)._replace(query="", fragment="").geturl() if url else None
 
 
+def tags_of(item):
+    """SoundCloud's tag_list: words, with multi-word tags in double quotes."""
+    return [a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', item.get("tag_list") or "")]
+
+
+TOPIC_TAG = re.compile(r"^(no|not)?[\s_-]?topic\s*[:=]\s*(.+)$", re.I)
+
+
+def topic_tags(item):
+    """Topics set on SoundCloud (Edit > Tags) for a track or a whole playlist:
+    "topic: Shabbos" puts it in that topic (a new name makes a new topic),
+    "notopic: Shabbos" keeps it out of a topic it was matched to by its title.
+    Returns {"topics": [...], "notTopics": [...]}, leaving out empty lists."""
+    add, remove = [], []
+    for tag in tags_of(item):
+        m = TOPIC_TAG.match(tag.strip())
+        if not m:
+            continue
+        name = " ".join(m.group(2).replace("_", " ").split())
+        if name:
+            (remove if m.group(1) else add).append(name)
+    out = {}
+    if add:
+        out["topics"] = add
+    if remove:
+        out["notTopics"] = remove
+    return out
+
+
 def track_json(t, user_permalink):
     tid = t.get("id")
     link = clean_link(t.get("permalink_url"))
@@ -130,6 +159,7 @@ def track_json(t, user_permalink):
         # Same stream address the podcast feed uses, so the app can play older shiurim too.
         "audio": f"https://feeds.soundcloud.com/stream/{tid}-{user_permalink}-{permalink}.mp3" if permalink else None,
         "artwork": big_artwork(t.get("artwork_url")),
+        **topic_tags(t),
     }
 
 
@@ -170,6 +200,7 @@ def main():
             "created": date_of(p.get("created_at")),
             "lastModified": date_of(p.get("last_modified")),
             "pinned": is_pinned(p),
+            **topic_tags(p),
             "tracks": items,
         })
         print(f"  {p.get('title')}: {len(tracks)} tracks")

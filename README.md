@@ -12,6 +12,9 @@ https://feeds.soundcloud.com/users/soundcloud:users:749441560/sounds.rss
 - Auto-download (More > Downloads): keeps the newest 1, 3, 5 or 10 shiurim on the phone, Wi-Fi only by default, in the background too
 - Auto-download on the Apple Watch (bottom of its list): today's daf and the newest 1, 3 or 5 shiurim, saved on the watch
 
+## Topics
+Topics can be added or changed with SoundCloud tags (`topic: Shabbos`, `notopic: Kashrus`): see [docs/soundcloud-topics.md](docs/soundcloud-topics.md).
+
 ## Build (on a Mac with Xcode 15 or later)
 
 Option A: XcodeGen

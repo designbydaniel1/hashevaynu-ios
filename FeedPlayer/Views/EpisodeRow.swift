@@ -98,8 +98,9 @@ struct EpisodeRow: View {
                 }
                     .font(.callout)
                     .foregroundStyle(Color.appBlue)
-                    .frame(width: 36, height: 36)
-                    .background(Color.secondary.opacity(0.12), in: Circle())
+                    .frame(width: 40, height: 40)
+                    // How far in, as a ring around the button (like the Daf map).
+                    .background(ProgressRing(value: ringValue))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -110,15 +111,19 @@ struct EpisodeRow: View {
         .padding(.vertical, 4)
     }
 
+    /// Started but not finished; the shiur playing now moves with the player.
+    private var ringValue: Double {
+        if isCurrent, player.duration > 0 { return min(player.currentTime / player.duration, 1) }
+        let p = library.progress(for: episode) ?? 0
+        return p < 1 ? p : 0
+    }
+
+    /// Finished: the Played check on the date line. (Progress is the ring around play.)
     @ViewBuilder private var progressBar: some View {
-        if let p = library.progress(for: episode) {
-            if p >= 1 {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.caption2).foregroundStyle(Color.appBlue)
-                    .transition(.successCheck)
-            } else {
-                InlineProgress(value: p)
-            }
+        if let p = library.progress(for: episode), p >= 1 {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.caption2).foregroundStyle(Color.appBlue)
+                .transition(.successCheck)
         }
     }
 }
@@ -151,14 +156,26 @@ struct Artwork: View {
     }
 }
 
-/// A short, thin progress bar that sits on a row's date line (half the old bar's width).
-struct InlineProgress: View {
+/// A play button's ring: a light grey track, and a brand-blue arc that fills
+/// clockwise from the top as the shiur is listened to.
+struct ProgressRing: View {
     let value: Double
+    var lineWidth: CGFloat = 3
+
     var body: some View {
-        ProgressView(value: min(max(value, 0), 1))
-            .tint(Color.appBlue)
-            .frame(width: 60)
-            .scaleEffect(x: 1, y: 0.75, anchor: .center)
-            .accessibilityHidden(true)
+        let v = min(max(value, 0), 1)
+        ZStack {
+            Circle().fill(Color.secondary.opacity(0.12))
+            Circle().strokeBorder(Color.secondary.opacity(0.2), lineWidth: lineWidth)
+            if v > 0 {
+                Circle()
+                    .inset(by: lineWidth / 2)
+                    .trim(from: 0, to: max(v, 0.02))
+                    .stroke(Color.appBlue, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeOut(duration: 0.3), value: v)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
