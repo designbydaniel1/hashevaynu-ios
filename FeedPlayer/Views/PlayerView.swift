@@ -11,6 +11,8 @@ struct PlayerView: View {
     /// Transport icons grow with the user's text size, up to a limit that still fits.
     @ScaledMetric(relativeTo: .title) private var controlIcon: CGFloat = 30
     @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
+    @State private var backTaps = 0
+    @State private var forwardTaps = 0
 
     var body: some View {
         if let ep = player.current {
@@ -94,7 +96,9 @@ struct PlayerView: View {
 
     private var transport: some View {
         HStack(spacing: 44) {
-            Button { player.skip(by: -15) } label: { Image(systemName: "gobackward.15").font(.system(size: min(controlIcon, 44))) }
+            Button { player.skip(by: -15); backTaps += 1 } label: {
+                SkipIcon(name: "gobackward.15", turn: -1, taps: backTaps).font(.system(size: min(controlIcon, 44)))
+            }
                 .accessibilityLabel("Skip back 15 seconds")
             Button { player.togglePlayPause() } label: {
                 SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
@@ -105,7 +109,9 @@ struct PlayerView: View {
                     .shadow(color: Color.appBlue.opacity(0.3), radius: 12, y: 6)
             }
             .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-            Button { player.skip(by: 30) } label: { Image(systemName: "goforward.30").font(.system(size: min(controlIcon, 44))) }
+            Button { player.skip(by: 30); forwardTaps += 1 } label: {
+                SkipIcon(name: "goforward.30", turn: 1, taps: forwardTaps).font(.system(size: min(controlIcon, 44)))
+            }
                 .accessibilityLabel("Skip forward 30 seconds")
         }
         .foregroundStyle(.primary)
@@ -153,7 +159,7 @@ struct PlayerView: View {
                 toasts.show(saved ? "Saved for later" : "Removed from Saved", symbol: saved ? "bookmark.fill" : "bookmark.slash")
             } label: {
                 ActionTile { SwapIcon(name: library.isSaved(ep) ? "bookmark.fill" : "bookmark") }
-                    .foregroundStyle(library.isSaved(ep) ? Color.orange : .primary)
+                    .foregroundStyle(library.isSaved(ep) ? Color.appBlue : .primary)
             }
             .accessibilityLabel(library.isSaved(ep) ? "Remove from Saved" : "Save")
             Menu {
@@ -178,6 +184,28 @@ struct PlayerView: View {
     }
 
     private func rateLabel(_ r: Float) -> String { r == r.rounded() ? "\(Int(r))×" : "\(r.formatted())×" }
+}
+
+/// Skip back / forward: each tap spins the arrow once around in its direction
+/// (back turns counterclockwise), like Apple Podcasts. Still with Reduce Motion.
+private struct SkipIcon: View {
+    let name: String
+    /// -1 counterclockwise, 1 clockwise.
+    let turn: Double
+    let taps: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Image(systemName: name)
+            .keyframeAnimator(initialValue: 0.0, trigger: taps) { icon, angle in
+                icon.rotationEffect(.degrees(reduceMotion ? 0 : angle))
+            } keyframes: { _ in
+                CubicKeyframe(360 * turn, duration: 0.45)
+                // A full turn looks the same as none: settle back at 0 for the next tap.
+                MoveKeyframe(0)
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: taps)
+    }
 }
 
 /// One of the four equal buttons at the bottom of the player.

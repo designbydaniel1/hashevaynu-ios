@@ -113,7 +113,7 @@ struct SwapText: View {
 /// overshoot and eight particles sprinkle outward when it becomes saved.
 struct SaveButton: View {
     let isSaved: Bool
-    var color: Color = .orange
+    var color: Color = .appBlue
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
