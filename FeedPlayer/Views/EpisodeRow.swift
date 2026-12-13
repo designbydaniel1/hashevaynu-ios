@@ -33,7 +33,7 @@ struct EpisodeRow: View {
                     ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
                         Label("Share", systemImage: "square.and.arrow.up")
                     }
-                    .tint(.blue)
+                    .tint(Color.appBlue)
                 }
             }
             .contextMenu {

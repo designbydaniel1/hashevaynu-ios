@@ -44,9 +44,13 @@ private struct AppRefreshable: ViewModifier {
         content
             .modifier(PullReader(state: state))
             .refreshable {
+                // The download carries on in the background and the screen closes right
+                // away: waiting for it here kept the page pulled open on a slow connection
+                // (or after a long pull). The mark spins briefly so the pull registered.
                 state?.refreshing = true
-                await RefreshCenter.shared.refreshAll()
-                state?.refreshing = false
+                defer { state?.refreshing = false }
+                Task { await RefreshCenter.shared.refreshAll() }
+                try? await Task.sleep(for: .milliseconds(450))
             }
     }
 }

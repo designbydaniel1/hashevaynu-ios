@@ -29,9 +29,8 @@ enum Links {
     /// More > Send us feedback: opens Mail with this address and subject filled in.
     static let feedback = URL(string: "mailto:hashevaynutech@gmail.com?subject=Hashevaynu%20app%20feedback")!
 
-    /// What "Share the app" sends. Switch to the App Store page once the app is live:
-    /// https://apps.apple.com/app/id<App Store ID>
-    static let shareApp = URL(string: "https://www.hashevaynu.org")!
+    /// What "Share the app" sends: the App Store page.
+    static let shareApp = URL(string: "https://apps.apple.com/us/app/hashevaynu/id6842759388")!
 
     static let soundcloud = URL(string: "https://soundcloud.com/user-964674366-190790323")!
 }

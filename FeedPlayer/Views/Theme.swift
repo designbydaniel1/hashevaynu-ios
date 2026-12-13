@@ -31,11 +31,10 @@ extension View {
 }
 
 extension Color {
-    /// Brand blue for links, the selected tab and progress. Passes WCAG AA (4.5:1)
-    /// on the off-white and dark backgrounds.
-    static let appBlue = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x5F / 255, green: 0xA3 / 255, blue: 0xFF / 255, alpha: 1)
-        : UIColor(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255, alpha: 1) })
+    /// Brand blue for links, the selected tab, icons and progress: one blue (#0062E4)
+    /// everywhere, light and dark, so the app shows a single shade. 5.4:1 on the
+    /// off-white background; in dark mode it is 3.5:1, fine for icons and bold labels.
+    static let appBlue = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255)
 }
 
 extension Color {

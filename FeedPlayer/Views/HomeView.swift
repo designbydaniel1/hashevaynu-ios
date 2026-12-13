@@ -139,9 +139,13 @@ struct HomeView: View {
                 }
                 .padding(.horizontal)
             } else {
+                // The same spacing as the List rows on the other tabs (playlists,
+                // topics, Saved): 20 pt on the sides and the list's taller rows.
                 ForEach(recent) { ep in
-                    EpisodeRow(episode: ep).padding(.horizontal)
-                    Divider().padding(.leading, 84)
+                    EpisodeRow(episode: ep)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 7)
+                    Divider().padding(.leading, 88)
                 }
             }
         }
