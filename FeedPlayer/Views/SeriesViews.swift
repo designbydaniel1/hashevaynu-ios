@@ -177,7 +177,9 @@ private struct PlaylistCard: View {
 struct PlaylistTile: View {
     let series: Series
     var size: CGFloat?
-    var cornerRadius: CGFloat = 16
+    /// Defaults to the shiur covers' corners (12% of the size), up to 16 pt on big covers,
+    /// so small tiles in lists aren't rounder than the shiurim beside them.
+    var cornerRadius: CGFloat? = nil
 
     var body: some View {
         // A square that the artwork fills, so a non-square image can never stretch
@@ -188,7 +190,7 @@ struct PlaylistTile: View {
             .overlay {
                 CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { designed }
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? size.map { min($0 * 0.12, 16) } ?? 16))
     }
 
     private var designed: some View {

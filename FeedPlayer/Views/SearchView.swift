@@ -46,7 +46,7 @@ struct SearchView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal).padding(.bottom, 14)
                     if let filter { chip(filter) }
-                    if filter == nil && query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    if filter == nil && !isSearching {
                         browse
                         Text("Topics").font(.title3.bold()).padding(.horizontal).padding(.top, 22).padding(.bottom, 10)
                         TopicGrid(topics: TopicIndex.ranked(in: playlists)) { t in narrow(to: .topic(t)) }
@@ -57,9 +57,19 @@ struct SearchView: View {
             }
             // A new scope or filter builds a fresh scroll view, so it starts at the top
             // (scrolling the old one raced the content change and stopped mid-page).
-            .id(ResetKey(scope: scope, filter: filter))
-            // New typing also starts at the top, once the new results are laid out.
-            .onChange(of: query) { Task { @MainActor in proxy.scrollTo("top", anchor: .top) } }
+            // Same when typing starts: the results replace the browse page in a fresh
+            // scroll view, so they show from the top instead of where browsing left off.
+            .id(ResetKey(scope: scope, filter: filter, searching: isSearching))
+            .defaultScrollAnchor(.top)
+            // Each new letter also goes back to the top, once the new results are laid
+            // out (scrolling straight away raced the layout and stopped mid-page).
+            .onChange(of: query) {
+                Task { @MainActor in
+                    proxy.scrollTo("top", anchor: .top)
+                    try? await Task.sleep(for: .milliseconds(60))
+                    proxy.scrollTo("top", anchor: .top)
+                }
+            }
             }
             // Scrolling puts the keyboard away; tapping the field brings it back.
             .scrollDismissesKeyboard(.immediately)
@@ -84,7 +94,9 @@ struct SearchView: View {
         }
     }
 
-    private struct ResetKey: Hashable { let scope: Scope; let filter: Filter? }
+    private struct ResetKey: Hashable { let scope: Scope; let filter: Filter?; let searching: Bool }
+
+    private var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private var searchBar: some View {
         HStack(spacing: 10) {
