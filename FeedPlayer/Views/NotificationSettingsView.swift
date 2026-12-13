@@ -54,7 +54,8 @@ struct NotificationSettingsView: View {
                     .foregroundStyle(Color.appSecondary)
             }
         }
-        .scrollContentBackground(.hidden)
+        // The same off-white page as More, around the white rows.
+        .appBackground()
         .tint(.primary)
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)

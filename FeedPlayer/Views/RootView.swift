@@ -13,6 +13,15 @@ struct RootView: View {
     @AppStorage("theme") private var theme = "system"
     @Environment(\.scenePhase) private var scenePhase
 
+    private var scheme: ColorScheme? { theme == "dark" ? .dark : theme == "light" ? .light : nil }
+
+    private func applyTheme() {
+        let style: UIUserInterfaceStyle = theme == "dark" ? .dark : theme == "light" ? .light : .unspecified
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+        }
+    }
+
     var body: some View {
         @Bindable var nav = nav
         TabView(selection: $nav.tab) {
@@ -37,8 +46,8 @@ struct RootView: View {
         .modifier(GlassTabBar(showPlayer: $nav.showPlayer))
         // The player is a native bottom sheet: swipe down or tap the chevron to minimize.
         // You land back exactly where you were.
-        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()) }
-        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0) }
+        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()).preferredColorScheme(scheme) }
+        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0).preferredColorScheme(scheme) }
         // Search fades in over everything (and out again), instead of sliding up as a sheet.
         .overlay {
             if nav.showSearch {
@@ -49,7 +58,12 @@ struct RootView: View {
         .animation(.easeOut(duration: 0.2), value: nav.showSearch)
         .environment(nav)
         .overlay { ToastOverlay() }
-        .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
+        .preferredColorScheme(scheme)
+        // The Dark mode switch also sets the window itself. preferredColorScheme alone
+        // can leave the player sheet half in the old mode (white text on the light page
+        // after switching back and forth), because the sheet's own colours follow the window.
+        .onAppear { applyTheme() }
+        .onChange(of: theme) { applyTheme() }
         // Fresh data on launch, and each time the app comes back to the front.
         .task { await RefreshCenter.shared.refreshAll() }
         .onChange(of: scenePhase) { old, phase in
@@ -196,13 +210,17 @@ private struct GlassTabBar: ViewModifier {
 struct MiniPlayerHost: ViewModifier {
     @Environment(AudioPlayer.self) private var player
     @Environment(AppNavigation.self) private var nav
+    @Environment(\.backToSearch) private var backToSearch
 
     func body(content: Content) -> some View {
         let base = content
             .appBackground()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { nav.showSearch = true } label: { Image(systemName: "magnifyingglass") }
+                    // Inside search (a playlist opened from the results), it goes back to search.
+                    Button {
+                        if let backToSearch { backToSearch() } else { nav.showSearch = true }
+                    } label: { Image(systemName: "magnifyingglass") }
                         .accessibilityLabel("Search")
                 }
             }
@@ -225,6 +243,19 @@ struct MiniPlayerHost: ViewModifier {
 
 extension View {
     func withMiniPlayer() -> some View { modifier(MiniPlayerHost()) }
+}
+
+private struct BackToSearchKey: EnvironmentKey {
+    static let defaultValue: (@MainActor () -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    /// Set by Search for the pages opened from its results: the search button there
+    /// returns to the search field instead of opening search again (it is already open).
+    var backToSearch: (@MainActor () -> Void)? {
+        get { self[BackToSearchKey.self] }
+        set { self[BackToSearchKey.self] = newValue }
+    }
 }
 
 /// On iPad (iOS 18+) the player opens as a large page sheet, wide enough in

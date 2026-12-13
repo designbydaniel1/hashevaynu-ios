@@ -92,6 +92,11 @@ struct SearchView: View {
             // page opens at its top instead of shifting as the keyboard leaves.
             .onChange(of: path.count) { if !path.isEmpty { focused = false } }
         }
+        // The search button on a playlist or speaker opened from here: back to the results.
+        .environment(\.backToSearch) {
+            path = NavigationPath()
+            focused = true
+        }
     }
 
     private struct ResetKey: Hashable { let scope: Scope; let filter: Filter?; let searching: Bool }
