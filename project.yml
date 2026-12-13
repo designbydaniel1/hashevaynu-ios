@@ -47,7 +47,7 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "2"
     info:
       path: FeedPlayer/Info.plist
@@ -63,7 +63,7 @@ targets:
         # Launch screen: the full Hashevaynu logo on the app background (light and dark).
         UILaunchScreen:
           UIColorName: LaunchBackground
-          UIImageName: LaunchLogo
+          UIImageName: SplashLogo
           UIImageRespectsSafeAreaInsets: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -113,7 +113,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Hashevaynu
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SKIP_INSTALL: YES
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "2"
     info:
       path: Watch/Info.plist
@@ -145,7 +145,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Today's Daf
         SKIP_INSTALL: YES
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "2"
     info:
       path: WatchWidget/Info.plist
@@ -176,7 +176,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Hashevaynu
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "2"
     info:
       path: Widgets/Info.plist
@@ -205,7 +205,7 @@ targets:
         SWIFT_VERSION: "5.9"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Hashevaynu
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "2"
     info:
       path: TV/Info.plist

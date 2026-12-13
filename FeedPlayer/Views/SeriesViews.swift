@@ -25,15 +25,16 @@ struct SeriesListView: View {
                     .padding(.vertical, 8)
                 }
             }
+            .appRefreshable()
             .navigationTitle("Series")
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
             .navigationDestination(for: SeriesSection.self) { SeriesSectionView(section: $0).id($0) }
             .navigationDestination(for: Topic.self) { TopicView(topic: $0).id($0) }
             .navigationDestination(for: AllTopicsRoute.self) { _ in AllTopicsView() }
             .navigationDestination(for: Speaker.self) { SpeakerView(speaker: $0).id($0) }
-            .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
+        .refreshHeader()
     }
 
     /// The 5 most recently published playlists, not counting Daf Yomi.
@@ -176,6 +177,7 @@ private struct PlaylistCard: View {
 struct PlaylistTile: View {
     let series: Series
     var size: CGFloat?
+    var cornerRadius: CGFloat = 16
 
     var body: some View {
         // A square that the artwork fills, so a non-square image can never stretch
@@ -186,7 +188,7 @@ struct PlaylistTile: View {
             .overlay {
                 CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { designed }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
     }
 
     private var designed: some View {

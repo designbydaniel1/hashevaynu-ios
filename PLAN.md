@@ -26,7 +26,7 @@ The design lives in the claude.ai design canvas, and the working preview is the
 - Look: off-white `#F8F6F1` background, brand blue `#0062E4` (dark mode `#5FA3FF`).
 
 ## 3. Data the app reads (already running)
-- `data/playlists.json`: SoundCloud playlists and shiurim, synced every 6 hours
+- `data/playlists.json`: SoundCloud playlists and shiurim, synced every 2 hours
   (`sync-playlists.yml`). Each shiur has an exact `uploaded` time.
 - `data/announcement.json`: the announcement from hashevaynu.org/push, synced every 2 hours
   (`sync-announcement.yml`).

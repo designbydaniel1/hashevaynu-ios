@@ -34,19 +34,20 @@ struct HomeView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .appRefreshable()
+            // Get the likeliest next plays ready, so they start fast on a slow connection.
+            .task(id: recent.first?.id) {
+                if let latest = recent.first { AppServices.player.prewarm(latest) }
+                if let resume = startedEpisodes.first { AppServices.player.prewarm(resume) }
+            }
             .navigationTitle("Hashevaynu")
             .navigationDestination(for: Series.self) { SeriesDetailView(series: $0).id($0) }
-            .refreshable {
-                async let a: Void = feed.refresh()
-                async let b: Void = playlists.refresh()
-                async let c: Void = announcements.refresh()
-                _ = await (a, b, c)
-            }
             .overlay {
                 if recent.isEmpty && feed.isLoading { ProgressView() }
             }
             .withMiniPlayer()
         }
+        .refreshHeader()
     }
 
     private var subtitle: some View {
@@ -224,6 +225,22 @@ struct ContinueCard: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
 
+    private var isCurrent: Bool { player.current?.id == episode.id }
+
+    private var progress: Double {
+        if isCurrent, player.duration > 0 { return min(player.currentTime / player.duration, 1) }
+        return library.progress(for: episode) ?? 0
+    }
+
+    /// "Dec 3 · 17 min left" (short enough for the card), else "Dec 3 · 38 min".
+    private var details: String {
+        let total = isCurrent && player.duration > 0 ? player.duration : (episode.duration ?? 0)
+        guard total > 0, progress > 0, progress < 1 else { return Shiurim.meta(episode) }
+        let left = max(1, Int((total * (1 - progress) / 60).rounded()))
+        let day = (episode.uploaded ?? episode.pubDate).map { $0.formatted(.dateTime.month(.abbreviated).day()) + " · " } ?? ""
+        return day + "\(left) min left"
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
@@ -231,21 +248,25 @@ struct ContinueCard: View {
                 Text(episode.title).font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-                HStack(spacing: 8) {
-                    Text(Shiurim.meta(episode)).font(.caption).foregroundStyle(Color.appSecondary).lineLimit(1)
-                    InlineProgress(value: library.progress(for: episode) ?? 0)
-                }
+                Text(details).font(.caption).foregroundStyle(Color.appSecondary).lineLimit(1)
             }
-            Button { player.play(episode) } label: {
-                Image(systemName: "play.fill").font(.callout)
-                    .frame(width: 40, height: 40)
-                    .background(Color.appBlueFill, in: Circle())
-                    .foregroundStyle(.white)
+            Button { isCurrent ? player.togglePlayPause() : player.play(episode) } label: {
+                Group {
+                    if isCurrent && player.isPlaying && player.isBuffering {
+                        ProgressView().controlSize(.small).tint(Color.appBlue)
+                    } else {
+                        SwapIcon(name: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
+                    }
+                }
+                    .font(.callout)
+                    .foregroundStyle(Color.appBlue)
                     .frame(width: 44, height: 44)
+                    // The same ring as the shiur rows, a touch heavier on the card.
+                    .background(ProgressRing(value: progress, lineWidth: 3.5))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Resume \(episode.title)")
+            .accessibilityLabel(isCurrent && player.isPlaying ? "Pause \(episode.title)" : "Resume \(episode.title)")
         }
         .padding(12)
         .frame(width: fill ? nil : min(width, 360))

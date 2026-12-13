@@ -43,11 +43,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         watchForChanges()
 
         // The car can start the app before the phone screen ever opens, so load fresh data here too.
-        Task {
-            async let a: Void = feed.refresh()
-            async let b: Void = playlists.refresh()
-            _ = await (a, b)
-        }
+        Task { await RefreshCenter.shared.refreshAll() }
     }
 
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene,

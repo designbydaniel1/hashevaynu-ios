@@ -8,6 +8,9 @@ struct MoreView: View {
     @Environment(FeedStore.self) private var feed
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("theme") private var theme = "system"
+    @AppStorage("notify.enabled") private var notifyOn = true
+    @AppStorage("notify.kind") private var notifyKind = NewShiurNotifier.Kind.all.rawValue
+    @AppStorage("notify.everyUpload") private var notifyEvery = false
     @State private var directionsChoice = false
     @Environment(\.isWide) private var wide
 
@@ -47,7 +50,10 @@ struct MoreView: View {
             .tint(.primary)
             .navigationTitle("More")
             .navigationDestination(for: AppNavigation.MoreRoute.self) { route in
-                switch route { case .donate: DonateView() }
+                switch route {
+                case .donate: DonateView()
+                case .notifications: NotificationSettingsView()
+                }
             }
             .withMiniPlayer()
         }
@@ -99,6 +105,14 @@ struct MoreView: View {
 
     @ViewBuilder private var downloadsSection: some View {
         Section {
+            NavigationLink(value: AppNavigation.MoreRoute.notifications) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Notifications").foregroundStyle(.primary)
+                    Text(notifySummary).font(.caption).foregroundStyle(Color.appSecondary)
+                }
+            }
+        }
+        Section {
             Toggle("Auto-download new shiurim", isOn: Binding(
                 get: { downloads.autoEnabled },
                 set: { on in
@@ -128,6 +142,13 @@ struct MoreView: View {
                  : "Download the newest shiurim on their own, so they're ready with no connection.")
                 .foregroundStyle(Color.appSecondary)
         }
+    }
+
+    /// "Once a day · All new shiurim", or "New shiurim off".
+    private var notifySummary: String {
+        guard notifyOn else { return "New shiurim off" }
+        let kind = NewShiurNotifier.Kind(rawValue: notifyKind) ?? .all
+        return "\(notifyEvery ? "Each upload" : "Once a day") · \(kind.label)"
     }
 
     /// Wi-Fi only changed: start the waiting downloads again with the new setting.

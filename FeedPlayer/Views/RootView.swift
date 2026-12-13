@@ -11,6 +11,7 @@ struct RootView: View {
     @State private var push = PushService.shared
     /// "system", "light" or "dark", set by the Dark mode switch on the More tab.
     @AppStorage("theme") private var theme = "system"
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var nav = nav
@@ -49,9 +50,11 @@ struct RootView: View {
         .environment(nav)
         .overlay { ToastOverlay() }
         .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
-        .task { await feed.refresh() }
-        .task { await playlists.refresh() }
-        .task { await announcements.refresh() }
+        // Fresh data on launch, and each time the app comes back to the front.
+        .task { await RefreshCenter.shared.refreshAll() }
+        .onChange(of: scenePhase) { old, phase in
+            if phase == .active && old == .background { Task { await RefreshCenter.shared.refreshAll() } }
+        }
         // Screenshot mode for the build job: `-startTab daf`, `-demoPlayer YES`, `-demoSearch YES`.
         .task {
             let d = UserDefaults.standard
@@ -120,8 +123,7 @@ extension RootView {
     func open(_ url: URL) async {
         guard let target = DeepLink(url) else { return }
         if target.needsData, resolve(target) == nil {
-            await playlists.refresh()
-            await feed.refresh()
+            await RefreshCenter.shared.refreshAll()
         }
         switch (target, resolve(target)) {
         case (.home, _):

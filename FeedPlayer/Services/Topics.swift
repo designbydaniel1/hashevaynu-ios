@@ -1,7 +1,10 @@
 import Foundation
 
 /// A subject that runs across playlists (Shabbos, Tefillah, Pesach ...).
-/// A shiur belongs to a topic when its title, or its playlist's name, mentions it.
+/// A shiur belongs to a topic when its title, or its playlist's name, mentions it,
+/// or when it (or its playlist) has the tag "topic: <name>" on SoundCloud.
+/// "notopic: <name>" keeps it out. A tag with a name that isn't a topic yet makes
+/// a new topic, with no app update. (scripts/sync_playlists.py reads the tags.)
 struct Topic: Identifiable, Hashable {
     let id: String
     let name: String
@@ -37,6 +40,8 @@ enum TopicIndex {
 
     private static var cacheKey = -1
     private static var cache: [String: [Hit]] = [:]
+    /// The built-in topics, then any new ones made by SoundCloud tags.
+    private static var topics: [Topic] = Topic.all
 
     static func hits(_ topic: Topic, in store: PlaylistStore) -> [Hit] {
         build(store)
@@ -48,30 +53,67 @@ enum TopicIndex {
     /// Topics with shiurim, biggest first.
     static func ranked(in store: PlaylistStore) -> [Topic] {
         build(store)
-        return Topic.all.filter { (cache[$0.id]?.count ?? 0) > 0 }
+        return topics.filter { (cache[$0.id]?.count ?? 0) > 0 }
             .sorted { (cache[$0.id]?.count ?? 0) > (cache[$1.id]?.count ?? 0) }
     }
 
+    /// "Mussar & Middos", "mussar and middos" and "mussar-middos" all compare the same.
+    private static func key(_ name: String) -> String {
+        name.lowercased().replacingOccurrences(of: "&", with: " and ")
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty && $0 != "and" }.joined(separator: " ")
+    }
+
     private static func build(_ store: PlaylistStore) {
-        let key = store.playlists.reduce(0) { $0 + $1.episodes.count }
-        guard key != cacheKey else { return }
-        let regexes = Topic.all.map { ($0.id, try? NSRegularExpression(pattern: $0.pattern, options: [.caseInsensitive])) }
+        guard store.revision != cacheKey else { return }
+        let builtIn = Topic.all.map { ($0, try? NSRegularExpression(pattern: $0.pattern, options: [.caseInsensitive])) }
+
+        // Each tag name to a topic: the topic of that name (or id), else the built-in topic
+        // whose words it uses ("Rosh Hashanah" joins "Rosh Hashanah & Yom Kippur"), else a new topic.
+        var all = Topic.all
+        var byKey: [String: String] = [:]
+        for t in all { byKey[key(t.name)] = t.id; byKey[key(t.id)] = t.id }
+        func topicID(_ name: String) -> String {
+            let k = key(name)
+            if let id = byKey[k] { return id }
+            let range = NSRange(name.startIndex..., in: name)
+            if let match = builtIn.first(where: { $0.1?.firstMatch(in: name, range: range) != nil }) {
+                byKey[k] = match.0.id
+                return match.0.id
+            }
+            let new = Topic(id: "tag-" + k.replacingOccurrences(of: " ", with: "-"),
+                            name: name == name.lowercased() ? name.capitalized : name, pattern: "")
+            all.append(new)
+            byKey[k] = new.id
+            return new.id
+        }
+
         var result: [String: [Hit]] = [:]
         var seen: Set<String> = []
-        for list in store.playlists where list.category != "daf" {
+        for list in store.playlists {
             for ep in list.episodes where !seen.contains(ep.id) {
+                let tags = store.topicTags[ep.id]
+                // Daf Yomi stays out of the title-matched topics; tags can still add a daf.
+                guard list.category != "daf" || tags != nil else { continue }
                 seen.insert(ep.id)
-                // "moonLight of Emuna" is a series name, not the topic Emunah.
-                let text = (ep.title + " || " + list.name)
-                    .replacingOccurrences(of: "moonlight of emunah?", with: "", options: [.regularExpression, .caseInsensitive])
-                let range = NSRange(text.startIndex..., in: text)
-                for (id, re) in regexes where re?.firstMatch(in: text, range: range) != nil {
-                    result[id, default: []].append(Hit(episode: ep, playlist: list))
+                var ids: Set<String> = []
+                if list.category != "daf" {
+                    // "moonLight of Emuna" is a series name, not the topic Emunah.
+                    let text = (ep.title + " || " + list.name)
+                        .replacingOccurrences(of: "moonlight of emunah?", with: "", options: [.regularExpression, .caseInsensitive])
+                    let range = NSRange(text.startIndex..., in: text)
+                    for (topic, re) in builtIn where re?.firstMatch(in: text, range: range) != nil { ids.insert(topic.id) }
                 }
+                if let tags {
+                    ids.formUnion(tags.add.map(topicID))
+                    ids.subtract(tags.remove.map(topicID))
+                }
+                for id in ids { result[id, default: []].append(Hit(episode: ep, playlist: list)) }
             }
         }
         for id in result.keys { result[id]?.sort { Shiurim.when($0.episode) > Shiurim.when($1.episode) } }
         cache = result
-        cacheKey = key
+        topics = all
+        cacheKey = store.revision
     }
 }

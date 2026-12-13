@@ -2,12 +2,13 @@ import BackgroundTasks
 import Foundation
 import UIKit
 import UserNotifications
+import WidgetKit
 
-/// Day 1 notifications: at most one standard iOS notification a day, only when
-/// new shiurim were uploaded. iOS wakes the app in the background (Background
-/// App Refresh) to check the feed, so no server is needed.
-/// The same check starts Auto-download, when it's on.
-/// The full Notifications center (days, times, categories) is planned for Day 2.
+/// New-shiur notifications: a standard iOS notification when new shiurim are uploaded,
+/// once a day or for each upload, for every shiur or only some (More > Notifications).
+/// iOS wakes the app in the background (Background App Refresh) to check the feed,
+/// so no server is needed. iOS picks the exact times, so an alert can come a while
+/// after the upload. The same check starts Auto-download and refreshes the widgets.
 enum NewShiurNotifier {
     static let taskID = "org.hashevaynu.app.refresh"
     private static let defaults = UserDefaults.standard
@@ -16,6 +17,38 @@ enum NewShiurNotifier {
     static var enabled: Bool {
         get { defaults.object(forKey: "notify.enabled") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "notify.enabled") }
+    }
+
+    /// Which new shiurim to be told about.
+    enum Kind: String, CaseIterable, Identifiable {
+        case all, daf, notDaf
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .all: "All new shiurim"
+            case .daf: "Daf Yomi only"
+            case .notDaf: "All except Daf Yomi"
+            }
+        }
+        func includes(_ ep: Episode) -> Bool {
+            let isDaf = ep.title.contains("(Daf Yomi)")
+            switch self {
+            case .all: return true
+            case .daf: return isDaf
+            case .notDaf: return !isDaf
+            }
+        }
+    }
+
+    static var kind: Kind {
+        get { defaults.string(forKey: "notify.kind").flatMap(Kind.init(rawValue:)) ?? .all }
+        set { defaults.set(newValue.rawValue, forKey: "notify.kind") }
+    }
+
+    /// On: one alert for each check that finds something new. Off (the default): at most one a day.
+    static var everyUpload: Bool {
+        get { defaults.bool(forKey: "notify.everyUpload") }
+        set { defaults.set(newValue, forKey: "notify.everyUpload") }
     }
 
     // MARK: Background refresh
@@ -33,10 +66,11 @@ enum NewShiurNotifier {
         }
     }
 
-    /// Ask iOS to wake the app again in a few hours. iOS decides the exact time.
+    /// Ask iOS to wake the app again in about an hour. iOS decides the exact time
+    /// (more often for apps that are opened often, less on low battery).
     static func schedule() {
         let request = BGAppRefreshTaskRequest(identifier: taskID)
-        request.earliestBeginDate = Date(timeIntervalSinceNow: 3 * 3600)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 3600)
         try? BGTaskScheduler.shared.submit(request)
     }
 
@@ -47,8 +81,14 @@ enum NewShiurNotifier {
     }
 
     static func checkForNewShiurim() async {
-        guard let (data, _) = try? await URLSession.shared.data(from: FeedStore.feedURL),
+        guard let (data, _) = try? await URLSession.shared.data(for: .fresh(FeedStore.feedURL)),
               let episodes = try? FeedParser.parse(data).episodes, !episodes.isEmpty else { return }
+
+        // Something new since the last check: bring the widgets up to date.
+        if defaults.string(forKey: "widgets.newest") != episodes.first?.id {
+            defaults.set(episodes.first?.id, forKey: "widgets.newest")
+            WidgetCenter.shared.reloadAllTimelines()
+        }
 
         // Auto-download (More > Downloads): start the newest shiurim downloading in the
         // background, so they're on the phone before the listener opens the app.
@@ -62,13 +102,18 @@ enum NewShiurNotifier {
             markSeen(episodes)   // first run: start counting from now
             return
         }
-        let fresh = Array(episodes.prefix { $0.id != lastSeen }.prefix(30))
-        guard !fresh.isEmpty else { return }
+        let unseen = Array(episodes.prefix { $0.id != lastSeen }.prefix(30))
+        guard !unseen.isEmpty else { return }
+        let fresh = unseen.filter(kind.includes)
+        // Only kinds the listener turned off: nothing to say, and nothing to save for later.
+        guard !fresh.isEmpty else { markSeen(episodes); return }
 
-        // At most one a day, and never on Shabbos. Anything new waits for the next allowed day.
+        // Never on Shabbos, and at most one a day unless they asked for each upload.
+        // Anything new waits for the next allowed time.
         let now = Date()
         let today = dayKey(now)
-        guard defaults.string(forKey: "notify.lastDay") != today, !isShabbos(now) else { return }
+        guard !isShabbos(now) else { return }
+        guard everyUpload || defaults.string(forKey: "notify.lastDay") != today else { return }
 
         let content = UNMutableNotificationContent()
         if fresh.count == 1 {
@@ -80,7 +125,7 @@ enum NewShiurNotifier {
         }
         content.sound = .default
         content.threadIdentifier = "new-shiurim"
-        let request = UNNotificationRequest(identifier: "new-shiurim-\(today)", content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: "new-shiurim-\(fresh[0].id)", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
         defaults.set(today, forKey: "notify.lastDay")
         markSeen(episodes)

@@ -3,6 +3,13 @@ import Observation
 
 /// Loads the real SoundCloud playlists that the sync job writes to data/playlists.json
 /// and copies to the public hashevaynu-data repository (this one is private).
+/// Topics set with SoundCloud tags ("topic: Shabbos", "notopic: Shabbos") for one shiur,
+/// its own and its playlist's together. See Topics.swift.
+struct TopicTags {
+    var add: [String] = []
+    var remove: [String] = []
+}
+
 struct PlaylistSection: Identifiable {
     let id: String
     let title: String
@@ -16,6 +23,10 @@ final class PlaylistStore {
     private(set) var playlists: [Series] = []
     /// Sections for the Series tab, in order, each with its playlists.
     private(set) var sections: [PlaylistSection] = []
+    /// Topic tags from SoundCloud, by shiur id.
+    private(set) var topicTags: [String: TopicTags] = [:]
+    /// Goes up each time new playlists arrive, so worked-out lists (topics) know to start over.
+    private(set) var revision = 0
 
     private let cacheURL = FileManager.default
         .urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -30,7 +41,9 @@ final class PlaylistStore {
     }
 
     func refresh() async {
-        guard let (data, response) = try? await URLSession.shared.data(from: Self.url),
+        // Skip the phone's saved copy, so a pull to refresh gets the newest sync.
+        let request = URLRequest(url: Self.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return }
         let decoded = Self.decode(data)
         guard !decoded.playlists.isEmpty else { return }
@@ -38,8 +51,10 @@ final class PlaylistStore {
         try? data.write(to: cacheURL)
     }
 
-    private func apply(_ d: (playlists: [Series], categories: [(String, String)])) {
+    private func apply(_ d: (playlists: [Series], categories: [(String, String)], tags: [String: TopicTags])) {
         playlists = d.playlists
+        topicTags = d.tags
+        revision += 1
         sections = d.categories.compactMap { id, title in
             let items = d.playlists.filter { $0.category == id }
             return items.isEmpty ? nil : PlaylistSection(id: id, title: title, playlists: items)
@@ -54,10 +69,12 @@ final class PlaylistStore {
         let id: String, title: String, link: URL?, artwork: URL?, trackCount: Int?
         let category: String?, short: String?, badge: String?, color: String?, created: String?
         let pinned: Bool?
+        let topics: [String]?, notTopics: [String]?
         let tracks: [Track]
     }
     private struct Track: Decodable {
         let id: String, title: String, link: URL?, date: String?, uploaded: String?, duration: Double?, audio: URL?, artwork: URL?
+        let topics: [String]?, notTopics: [String]?
     }
 
     private static let dateFormat: DateFormatter = {
@@ -67,9 +84,19 @@ final class PlaylistStore {
         return f
     }()
 
-    private static func decode(_ data: Data) -> (playlists: [Series], categories: [(String, String)]) {
-        guard let file = try? JSONDecoder().decode(File.self, from: data) else { return ([], []) }
+    private static func decode(_ data: Data) -> (playlists: [Series], categories: [(String, String)], tags: [String: TopicTags]) {
+        guard let file = try? JSONDecoder().decode(File.self, from: data) else { return ([], [], [:]) }
         let categories = (file.categories ?? []).map { ($0.id, $0.title) }
+        var tags: [String: TopicTags] = [:]
+        for p in file.playlists {
+            for t in p.tracks {
+                let add = (p.topics ?? []) + (t.topics ?? []), remove = (p.notTopics ?? []) + (t.notTopics ?? [])
+                guard !add.isEmpty || !remove.isEmpty else { continue }
+                let id = "tag:soundcloud,2010:tracks/\(t.id)"
+                tags[id, default: TopicTags()].add += add
+                tags[id, default: TopicTags()].remove += remove
+            }
+        }
         let playlists: [Series] = file.playlists.compactMap { p in
             let episodes = p.tracks.compactMap { t -> Episode? in
                 guard let audio = t.audio else { return nil }
@@ -91,6 +118,6 @@ final class PlaylistStore {
                           shortName: p.short ?? p.title, created: p.created ?? "",
                           playlistID: p.id, link: p.link.flatMap { $0.isSecureWebLink ? $0 : nil }, pinned: p.pinned ?? false)
         }
-        return (playlists, categories.isEmpty ? [("more", "Playlists")] : categories)
+        return (playlists, categories.isEmpty ? [("more", "Playlists")] : categories, tags)
     }
 }

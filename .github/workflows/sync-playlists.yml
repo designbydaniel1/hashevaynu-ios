@@ -2,7 +2,7 @@ name: Sync SoundCloud playlists
 
 on:
   schedule:
-    - cron: "23 */6 * * *"   # every 6 hours, so new uploads show up the same day
+    - cron: "23 */2 * * *"   # every 2 hours (the app also reads new uploads straight from the SoundCloud feed)
   workflow_dispatch:          # lets you run it any time from the Actions tab
 
 permissions:

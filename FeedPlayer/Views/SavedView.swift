@@ -38,10 +38,10 @@ struct SavedView: View {
                     }
                 }
                 .listStyle(.plain)
+                .appRefreshable()
                 }
             }
             .navigationTitle("Saved")
-            .refreshable { await feed.refresh() }
             .overlay {
                 if items.isEmpty {
                     if showing == .saved {
@@ -55,6 +55,7 @@ struct SavedView: View {
             }
             .withMiniPlayer()
         }
+        .refreshHeader()
     }
 
     /// Wide windows: the switch sits at the top and the list splits into two columns.
@@ -79,5 +80,6 @@ struct SavedView: View {
             }
             .padding(.horizontal)
         }
+        .appRefreshable()
     }
 }

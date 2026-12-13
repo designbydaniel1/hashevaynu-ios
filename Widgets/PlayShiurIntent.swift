@@ -18,10 +18,17 @@ struct PlayShiurIntent: AudioPlaybackIntent {
         #if MAIN_APP
         let id = "tag:soundcloud,2010:tracks/\(trackID)"
         let player = AppServices.player
+        func find() -> Episode? {
+            Shiurim.all(feed: AppServices.feed, playlists: AppServices.playlists).first { $0.id == id }
+        }
         if player.current?.id == id {
             player.togglePlayPause()
-        } else if let ep = Shiurim.all(feed: AppServices.feed, playlists: AppServices.playlists).first(where: { $0.id == id }) {
+        } else if let ep = find() {
             player.play(ep)
+        } else {
+            // The widget can know a new shiur before the app does: load the feed, then play.
+            await RefreshCenter.shared.refreshAll()
+            if let ep = find() { player.play(ep) }
         }
         #endif
         return .result()

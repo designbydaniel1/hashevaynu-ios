@@ -48,6 +48,17 @@ final class PushService: NSObject {
         return granted
     }
 
+    /// Messages sent from the OneSignal dashboard (announcements, events), on or off
+    /// for this phone (More > Notifications). Separate from the new-shiur alerts.
+    static var announcementsOn: Bool {
+        isConfigured && OneSignal.User.pushSubscription.optedIn
+    }
+
+    static func setAnnouncements(_ on: Bool) {
+        guard isConfigured else { return }
+        if on { OneSignal.User.pushSubscription.optIn() } else { OneSignal.User.pushSubscription.optOut() }
+    }
+
     /// The link of a tapped notification: Launch URL, else Additional Data `link`.
     /// No link opens the app as it is.
     nonisolated static func link(launchURL: String?, additionalData: [AnyHashable: Any]?) -> URL? {

@@ -20,11 +20,13 @@ final class FeedStore {
         }
     }
 
-    func refresh() async {
+    /// - Returns: whether the feed downloaded.
+    @discardableResult
+    func refresh() async -> Bool {
         isLoading = true
         defer { isLoading = false }
         do {
-            let (data, response) = try await URLSession.shared.data(from: Self.feedURL)
+            let (data, response) = try await URLSession.shared.data(for: .fresh(Self.feedURL))
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
                 throw URLError(.badServerResponse)
             }
@@ -34,8 +36,10 @@ final class FeedStore {
             AppServices.downloads.autoDownload(latest: parsed.episodes)
             try? data.write(to: cacheURL)
             errorMessage = nil
+            return true
         } catch {
             errorMessage = error.localizedDescription
+            return false
         }
     }
 }

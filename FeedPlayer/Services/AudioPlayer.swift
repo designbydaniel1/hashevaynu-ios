@@ -26,6 +26,15 @@ final class AudioPlayer {
     @ObservationIgnored private var interruptions: AudioInterruptions?
     /// What to play when a shiur ends (set up in AppServices); nil stops.
     @ObservationIgnored var nextEpisode: ((Episode, PlaySource) -> Episode?)?
+    /// Shiurim the listener is likely to play next, already connected and checked,
+    /// so they start sooner on a slow connection (see `prewarm`).
+    @ObservationIgnored private var warm: [String: (asset: AVURLAsset, at: Date)] = [:]
+    /// The next autoplay shiur has been warmed for the current one.
+    @ObservationIgnored private var warmedNext = false
+    /// The current shiur was already reloaded once after a network failure.
+    @ObservationIgnored private var retried = false
+    @ObservationIgnored private var failObserver: NSObjectProtocol?
+    @ObservationIgnored private var itemStatus: NSKeyValueObservation?
 
     init(library: Library) {
         self.library = library
@@ -41,6 +50,12 @@ final class AudioPlayer {
                     self.duration = d
                 }
                 if abs(self.currentTime - self.lastSaved) >= 5 { self.savePosition() }
+                // A minute from the end: get the next autoplay shiur ready.
+                if !self.warmedNext, self.duration > 0, self.duration - self.currentTime < 60,
+                   let ep = self.current, let next = self.nextEpisode?(ep, self.source) {
+                    self.warmedNext = true
+                    self.prewarm(next)
+                }
             }
         }
         statusObservation = player.observe(\.timeControlStatus) { [weak self] p, _ in
@@ -73,10 +88,21 @@ final class AudioPlayer {
         lastSaved = resumeAt
         duration = episode.duration ?? 0
         artwork = nil
+        warmedNext = false
+        retried = false
 
-        // Play the downloaded copy when there is one, so it works offline.
-        let item = AVPlayerItem(url: DownloadStore.localURL(for: episode) ?? episode.audioURL)
+        let item = makeItem(for: episode)
         player.replaceCurrentItem(with: item)
+        watchForFailure(of: item)
+        observeEnd(of: item)
+        if resumeAt > 5 {
+            player.seek(to: CMTime(seconds: resumeAt - 3, preferredTimescale: 600))
+        }
+        play()
+        loadArtwork(for: episode)
+    }
+
+    private func observeEnd(of item: AVPlayerItem) {
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = NotificationCenter.default.addObserver(
             forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main
@@ -95,11 +121,70 @@ final class AudioPlayer {
                 self.updateNowPlaying()
             }
         }
-        if resumeAt > 5 {
-            player.seek(to: CMTime(seconds: resumeAt - 3, preferredTimescale: 600))
+    }
+
+    // MARK: Starting quickly on a slow connection
+
+    /// The downloaded copy when there is one (works offline); else a shiur warmed up
+    /// in advance; else a new stream.
+    private func makeItem(for episode: Episode) -> AVPlayerItem {
+        if let local = DownloadStore.localURL(for: episode) { return AVPlayerItem(url: local) }
+        return AVPlayerItem(asset: takeWarm(episode) ?? AVURLAsset(url: episode.audioURL))
+    }
+
+    /// Gets a shiur ready before it's tapped, the way podcast apps do: follows SoundCloud's
+    /// redirect to the audio server, opens the connection and reads the start of the file.
+    /// Only a few kilobytes; skipped in Low Data Mode. Call for the shiur most likely next
+    /// (the newest one, the first in Continue listening, today's daf, the next in autoplay).
+    func prewarm(_ episode: Episode) {
+        guard episode.id != current?.id, warm[episode.id] == nil,
+              DownloadStore.localURL(for: episode) == nil else { return }
+        // Keep a handful, and none old enough for the audio server's link to have expired.
+        warm = warm.filter { Date.now.timeIntervalSince($0.value.at) < 20 * 60 }
+        if warm.count >= 4, let oldest = warm.min(by: { $0.value.at < $1.value.at })?.key { warm[oldest] = nil }
+        let asset = AVURLAsset(url: episode.audioURL, options: [AVURLAssetAllowsConstrainedNetworkAccessKey: false])
+        warm[episode.id] = (asset, .now)
+        Task {
+            // Not playable (offline, Low Data Mode): drop it, so a play starts afresh.
+            if (try? await asset.load(.isPlayable)) != true { warm[episode.id] = nil }
         }
-        play()
-        loadArtwork(for: episode)
+    }
+
+    private func takeWarm(_ episode: Episode) -> AVURLAsset? {
+        guard let entry = warm.removeValue(forKey: episode.id),
+              Date.now.timeIntervalSince(entry.at) < 20 * 60 else { return nil }
+        // Still loading is fine: the play picks up where the warm-up got to.
+        switch entry.asset.status(of: .isPlayable) {
+        case .failed, .loaded(false): return nil
+        default: return entry.asset
+        }
+    }
+
+    /// A dropped connection or an expired link: load the shiur again where it stopped, once.
+    private func watchForFailure(of item: AVPlayerItem) {
+        if let failObserver { NotificationCenter.default.removeObserver(failObserver) }
+        failObserver = NotificationCenter.default.addObserver(
+            forName: AVPlayerItem.failedToPlayToEndTimeNotification, object: item, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.recover() }
+        }
+        itemStatus = item.observe(\.status) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            Task { @MainActor in self?.recover() }
+        }
+    }
+
+    private func recover() {
+        guard let ep = current, !retried else { return }
+        retried = true
+        let resumeAt = currentTime
+        let wasPlaying = isPlaying
+        let item = AVPlayerItem(url: DownloadStore.localURL(for: ep) ?? ep.audioURL)
+        player.replaceCurrentItem(with: item)
+        observeEnd(of: item)
+        watchForFailure(of: item)
+        if resumeAt > 1 { player.seek(to: CMTime(seconds: resumeAt, preferredTimescale: 600)) }
+        if wasPlaying { player.playImmediately(atRate: rate) }
     }
 
     func play() {

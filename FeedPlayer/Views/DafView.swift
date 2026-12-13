@@ -49,14 +49,20 @@ struct DafView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .appRefreshable()
+            .task(id: masechtos.first?.episodes.first?.id) {
+                if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
+                    player.prewarm(today)
+                }
+            }
             .navigationTitle("Daf Yomi")
             .navigationDestination(for: Series.self) { MasechtaMapView(series: $0).id($0) }
             .navigationDestination(isPresented: Binding(get: { nav.demoMap && !masechtos.isEmpty }, set: { nav.demoMap = $0 })) {
                 if let m = masechtos.first { MasechtaMapView(series: m) }
             }
-            .refreshable { await playlists.refresh() }
             .withMiniPlayer()
         }
+        .refreshHeader()
     }
 
     private func todayCard(_ ep: Episode) -> some View {
@@ -122,12 +128,19 @@ struct DafView: View {
     private func masechtaRow(_ m: Series) -> some View {
         let (learned, total) = counts(m)
         return HStack(spacing: 12) {
-            PlaylistTile(series: m, size: 48)
+            // Same corners as the shiur covers in the feed.
+            PlaylistTile(series: m, size: 48, cornerRadius: 48 * 0.12)
             VStack(alignment: .leading, spacing: 4) {
                 Text(m.shortName.isEmpty ? m.name : m.shortName).font(.headline)
                 if learned > 0 {
-                    ProgressView(value: Double(learned), total: Double(max(total, 1))).tint(Color.appBlue)
-                    Text("\(learned) of \(total) dafim").font(.caption).foregroundStyle(Color.appSecondary)
+                    // Progress on the same line as "12 of 32 dafim", half the old bar's length.
+                    HStack(spacing: 8) {
+                        Text("\(learned) of \(total) dafim").font(.caption).foregroundStyle(Color.appSecondary)
+                        ProgressView(value: Double(learned), total: Double(max(total, 1)))
+                            .tint(Color.appBlue)
+                            .frame(width: 110)
+                            .accessibilityHidden(true)
+                    }
                 } else {
                     Text("\(total) dafim").font(.caption).foregroundStyle(Color.appSecondary)
                 }
