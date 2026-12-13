@@ -30041,9 +30041,9 @@
    "color": "#1D4E89",
    "link": "https://soundcloud.com/user-964674366-190790323/sets/33-daf-yomi-eirachin",
    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg",
-   "trackCount": 24,
+   "trackCount": 25,
    "created": "2026-11-19",
-   "lastModified": "2026-12-11",
+   "lastModified": "2026-12-13",
    "pinned": false,
    "tracks": [
     {
@@ -30284,6 +30284,16 @@
      "uploaded": "2026-12-11T16:47:45Z",
      "duration": 1056,
      "audio": "https://feeds.soundcloud.com/stream/2455031352-user-964674366-190790323-eirachin-25a-25b-daf-yomi.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2455994565",
+     "title": "Eirachin 26a-26b (Daf Yomi)",
+     "link": "https://soundcloud.com/user-964674366-190790323/eirachin-26a-26b-daf-yomi",
+     "date": "2026-12-13",
+     "uploaded": "2026-12-13T15:03:31Z",
+     "duration": 1440,
+     "audio": "https://feeds.soundcloud.com/stream/2455994565-user-964674366-190790323-eirachin-26a-26b-daf-yomi.mp3",
      "artwork": null
     }
    ]
@@ -55893,5 +55903,5 @@
    ]
   }
  ],
- "updated": "2026-12-11T23:46:25Z"
+ "updated": "2026-12-13T19:17:23Z"
 }
