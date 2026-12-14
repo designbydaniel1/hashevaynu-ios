@@ -190,7 +190,8 @@ extension RootView {
         let all = Shiurim.all(feed: feed, playlists: playlists)
         switch target {
         case .todayDaf:
-            return playlists.playlists.first { $0.category == "daf" }?
+            return playlists.playlists.first { $0.category == "daf" }
+                .map { Shiurim.withFeed($0, feed: feed) }?
                 .episodes.max { Shiurim.when($0) < Shiurim.when($1) }.map(Resolved.episode)
         case .track(let id):
             return all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }.map(Resolved.episode)

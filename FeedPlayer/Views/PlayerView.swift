@@ -53,6 +53,8 @@ struct PlayerView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
             .appBackground()
+            // Like Apple's own players: past this size the controls ran off the screen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
         }
     }

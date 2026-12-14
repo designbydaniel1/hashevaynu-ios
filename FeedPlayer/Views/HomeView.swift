@@ -182,30 +182,36 @@ struct SectionHeader: View {
 struct LatestShiurCard: View {
     let episode: Episode
     @Environment(AudioPlayer.self) private var player
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let playing = player.current?.id == episode.id && player.isPlaying
+        // The largest text sizes stack each row, so no word is split or cut short.
+        let row = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            row {
                 Text("LATEST SHIUR").font(.caption.weight(.bold)).tracking(1)
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 Text(Shiurim.meta(episode)).font(.caption)
             }
             HStack(spacing: 14) {
-                Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
-                    .padding(2)
-                    .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
-                Text(episode.title).font(.title3.bold()).lineLimit(3)
+                if !typeSize.isAccessibilitySize {
+                    Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
+                        .padding(2)
+                        .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+                }
+                Text(episode.title).font(.title3.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 3)
             }
-            HStack {
+            row {
                 Text(Shiurim.speaker(of: episode)).font(.subheadline)
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 Button {
                     playing ? player.pause() : player.play(episode)
                 } label: {
                     Label(playing ? "Pause" : "Play", systemImage: playing ? "pause.fill" : "play.fill")
                         .font(.headline)
-                        .padding(.horizontal, 16).frame(height: 40)
+                        .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 40)
                         .background(.white, in: Capsule())
                         .foregroundStyle(Color.appBlueFill)
                 }

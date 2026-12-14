@@ -226,9 +226,12 @@ struct SeriesDetailView: View {
     /// and two columns of rows beside it are too narrow to show titles. It keeps the
     /// one-list layout, which suits a short, wide screen.
     @Environment(\.verticalSizeClass) private var heightClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let eps = oldestFirst ? Array(series.episodes.reversed()) : series.episodes
+        // By date, as the menu says (the playlist's own order is not always newest first).
+        let newest = series.episodes.sorted { Shiurim.when($0) > Shiurim.when($1) }
+        let eps = oldestFirst ? Array(newest.reversed()) : newest
         Group {
             if wide && heightClass != .compact {
                 // Wide windows: cover and Play stay on the left, shiurim on the right
@@ -246,7 +249,9 @@ struct SeriesDetailView: View {
                     ScrollViewReader { proxy in
                     ScrollView {
                         Color.clear.frame(height: 0).id("top")
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 28), count: tight ? 1 : 2), spacing: 0) {
+                        // Columns at least 320 pt wide, so titles get room: one on iPad portrait
+                        // and the open Duo, two on iPad landscape (a fixed two cut titles short).
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 28)], spacing: 0) {
                             ForEach(eps) { ep in
                                 VStack(spacing: 0) {
                                     EpisodeRow(episode: ep)
@@ -264,11 +269,15 @@ struct SeriesDetailView: View {
             } else {
             ScrollViewReader { proxy in
             List {
-                HStack(alignment: .top, spacing: 16) {
+                // The largest text sizes put the cover above the name, so the name and
+                // Play button get the full width.
+                (typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 16))) {
                     PlaylistTile(series: series, size: 120)
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(series.name).font(.title3.bold()).lineLimit(3)
+                        Text(series.name).font(.title3.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 3)
                         Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
                         playButton(eps).padding(.top, 4)
                     }
@@ -310,8 +319,8 @@ struct SeriesDetailView: View {
                 Label(playing ? "Pause" : oldestFirst ? "Play from the start" : "Play latest",
                       systemImage: playing ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
-                    .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(Color.appBlueFill, in: Capsule())
+                    .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 44)
+                    .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 22))
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)

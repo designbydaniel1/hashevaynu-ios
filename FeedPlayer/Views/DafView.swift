@@ -4,12 +4,17 @@ import SwiftUI
 /// (The daf-by-daf map comes in the next batch.)
 struct DafView: View {
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(FeedStore.self) private var feed
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(AppNavigation.self) private var nav
     @Environment(\.isWide) private var wide
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var masechtos: [Series] { playlists.playlists.filter { $0.category == "daf" } }
+    /// Each masechta with any newer dafim from the feed (see Shiurim.withFeed).
+    private var masechtos: [Series] {
+        playlists.playlists.filter { $0.category == "daf" }.map { Shiurim.withFeed($0, feed: feed) }
+    }
 
     var body: some View {
         @Bindable var nav = nav
@@ -70,17 +75,20 @@ struct DafView: View {
 
     private func todayCard(_ ep: Episode) -> some View {
         let playing = player.current?.id == ep.id && player.isPlaying
+        // The largest text sizes stack the header, so "TODAY'S DAF" isn't split.
+        let header = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
         return VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            header {
                 Text("TODAY’S DAF").font(.caption.weight(.bold)).tracking(1)
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 Text(Shiurim.meta(ep)).font(.caption)
             }
             Text(ep.title.replacingOccurrences(of: " (Daf Yomi)", with: "")).font(.title.bold())
             Button { playing ? player.pause() : player.play(ep, from: .playlist) } label: {
                 Label(playing ? "Pause" : "Play today’s daf", systemImage: playing ? "pause.fill" : "play.fill")
-                    .font(.headline).padding(.horizontal, 16).frame(height: 40)
-                    .background(.white, in: Capsule()).foregroundStyle(Color.appBlueFill)
+                    .font(.headline).padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 40)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 20)).foregroundStyle(Color.appBlueFill)
             }
             .buttonStyle(.plain)
         }
