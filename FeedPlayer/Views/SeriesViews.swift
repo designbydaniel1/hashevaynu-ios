@@ -220,11 +220,15 @@ struct SeriesDetailView: View {
     /// The open iPhone Duo held upright: a smaller cover and one column of shiurim,
     /// so rows keep a usable width beside the cover.
     @Environment(\.isTightWide) private var tight
+    /// iPhone in landscape is wide but short: the cover column doesn't fit its height
+    /// and two columns of rows beside it are too narrow to show titles. It keeps the
+    /// one-list layout, which suits a short, wide screen.
+    @Environment(\.verticalSizeClass) private var heightClass
 
     var body: some View {
         let eps = oldestFirst ? Array(series.episodes.reversed()) : series.episodes
         Group {
-            if wide {
+            if wide && heightClass != .compact {
                 // Wide windows: cover and Play stay on the left, shiurim on the right
                 // (one column on the open Duo held upright).
                 HStack(alignment: .top, spacing: tight ? 24 : 32) {

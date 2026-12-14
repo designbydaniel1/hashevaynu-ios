@@ -25,6 +25,12 @@ struct SavedView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
+                    if items.isEmpty {
+                        emptyState
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
+
                     ForEach(items) { ep in
                         EpisodeRow(episode: ep)
                             .listRowBackground(Color.clear)
@@ -42,20 +48,25 @@ struct SavedView: View {
                 }
             }
             .navigationTitle("Saved")
-            .overlay {
-                if items.isEmpty {
-                    if showing == .saved {
-                        ContentUnavailableView("Nothing saved yet", systemImage: "bookmark",
-                            description: Text("Tap the bookmark in the player to save a shiur for later.").foregroundColor(Color.appSecondary))
-                    } else {
-                        ContentUnavailableView("No downloads yet", systemImage: "arrow.down.circle",
-                            description: Text("Tap the download button in the player to listen without a connection.").foregroundColor(Color.appSecondary))
-                    }
-                }
-            }
             .withMiniPlayer()
         }
         .refreshHeader()
+    }
+
+    /// Shown under the switch, not over the whole page: in landscape the page is
+    /// too short to center it without covering the switch.
+    @ViewBuilder private var emptyState: some View {
+        Group {
+            if showing == .saved {
+                ContentUnavailableView("Nothing saved yet", systemImage: "bookmark",
+                    description: Text("Tap the bookmark in the player to save a shiur for later.").foregroundColor(Color.appSecondary))
+            } else {
+                ContentUnavailableView("No downloads yet", systemImage: "arrow.down.circle",
+                    description: Text("Tap the download button in the player to listen without a connection.").foregroundColor(Color.appSecondary))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
     }
 
     /// Wide windows: the switch sits at the top and the list splits into two columns.
@@ -67,6 +78,7 @@ struct SavedView: View {
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 360)
+                if items.isEmpty { emptyState }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 32), GridItem(.flexible())], spacing: 0) {
                     ForEach(items) { ep in
                         VStack(spacing: 0) {
