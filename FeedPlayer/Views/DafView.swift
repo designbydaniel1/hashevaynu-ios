@@ -32,7 +32,10 @@ struct DafView: View {
                     }
                     SectionHeader(title: "Daf map", note: "\(masechtos.count) masechtos")
                     if wide {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), spacing: 0) {
+                        // As many columns as fit with each row at least 300 pt: 3 on iPad
+                        // landscape, 2 on iPad portrait and iPhone landscape. A fixed 3 cut
+                        // the "12 of 32 dafim" line and its bar short on the narrower ones.
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 16)], spacing: 0) {
                             ForEach(masechtos) { m in
                                 VStack(spacing: 0) {
                                     NavigationLink(value: m) { masechtaRow(m) }.buttonStyle(.plain)

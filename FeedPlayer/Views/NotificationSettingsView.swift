@@ -11,6 +11,8 @@ struct NotificationSettingsView: View {
     @AppStorage("notify.everyUpload") private var everyUpload = false
     @State private var status: UNAuthorizationStatus = .notDetermined
 
+    private var device: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
+
     private var allowed: Bool { status == .authorized || status == .provisional || status == .ephemeral }
 
     var body: some View {
@@ -24,7 +26,7 @@ struct NotificationSettingsView: View {
                     }
                     .foregroundStyle(Color.appBlue)
                 } footer: {
-                    Text("Notifications are off for Hashevaynu in the iPhone’s Settings. Turn them on there to get alerts.")
+                    Text("Notifications are off for Hashevaynu in the \(device)’s Settings. Turn them on there to get alerts.")
                         .foregroundStyle(Color.appSecondary)
                 }
             }
@@ -50,7 +52,7 @@ struct NotificationSettingsView: View {
             } header: {
                 Text("New uploads").foregroundStyle(Color.appSecondary)
             } footer: {
-                Text("iPhone checks for new shiurim in the background a few times a day, so an alert can come a little after the upload. No alerts on Shabbos.")
+                Text("\(device) checks for new shiurim in the background a few times a day, so an alert can come a little after the upload. No alerts on Shabbos.")
                     .foregroundStyle(Color.appSecondary)
             }
         }
@@ -59,6 +61,7 @@ struct NotificationSettingsView: View {
         .tint(.primary)
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
+        .withMiniPlayer()
         .task { await readStatus() }
         // Back from the iPhone's Settings: show what changed there.
         .onChange(of: scenePhase) { _, phase in
