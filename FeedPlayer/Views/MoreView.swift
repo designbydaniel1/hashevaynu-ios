@@ -91,6 +91,7 @@ struct MoreView: View {
         Section(header: Text("Contact").foregroundStyle(Color.appSecondary)) {
             row("Call", Links.phoneDisplay, url: Links.phone)
             row("Email", Links.zelleEmail, url: Links.email)
+            row("Website", "www.hashevaynu.org", url: Links.website)
             row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
             row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
             Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
