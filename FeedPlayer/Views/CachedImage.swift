@@ -55,7 +55,6 @@ final class ImageCache: @unchecked Sendable {
 /// back to it, so See all always opens at the start of the page.
 struct OpensAtTop<Content: View>: View {
     @ViewBuilder let content: () -> Content
-    @State private var opened = false
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -63,12 +62,41 @@ struct OpensAtTop<Content: View>: View {
                 content()
             }
             .defaultScrollAnchor(.top)
-            .onAppear {
-                guard !opened else { return }
-                opened = true
-                proxy.scrollTo("top", anchor: .top)
-            }
+            .startsAtTop(proxy)
         }
+    }
+}
+
+extension View {
+    /// For a pushed page's scroll view or list, whose first view has `.id("top")`:
+    /// opens at that top, not wherever the layout settled. Pages opened from Search
+    /// arrive while the keyboard is still going down; its height leaving the screen
+    /// moved the page part way down. So it scrolls to the top again when the keyboard
+    /// has gone (only in the page's first moments, never after the listener scrolls).
+    func startsAtTop(_ proxy: ScrollViewProxy) -> some View { modifier(StartsAtTop(proxy: proxy)) }
+}
+
+private struct StartsAtTop: ViewModifier {
+    let proxy: ScrollViewProxy
+    @State private var openedAt: Date?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                // Coming back to the page keeps the listener's place.
+                guard openedAt == nil else { return }
+                openedAt = .now
+                top()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+                if let openedAt, Date.now.timeIntervalSince(openedAt) < 2 { top() }
+            }
+    }
+
+    private func top() {
+        proxy.scrollTo("top", anchor: .top)
+        // Once more after this layout pass, which can still move the content.
+        Task { @MainActor in proxy.scrollTo("top", anchor: .top) }
     }
 }
 

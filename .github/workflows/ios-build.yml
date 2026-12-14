@@ -114,6 +114,7 @@ jobs:
             shot notifications $mode -startTab more -demoMore notifications
             shot player $mode -demoPlayer YES
             shot search $mode -demoSearch YES
+            shot search-results $mode -demoSearch YES -demoQuery daf
           done
           # The largest text size (Settings > Accessibility > Larger Text).
           xcrun simctl ui "$DEV" content_size accessibility-extra-extra-extra-large || true
@@ -139,6 +140,7 @@ jobs:
           shot iphone-land-donate light -landscape YES -startTab more -demoMore donate
           shot iphone-land-player light -landscape YES -demoPlayer YES
           shot iphone-land-search light -landscape YES -demoSearch YES
+          shot iphone-land-search-results light -landscape YES -demoSearch YES -demoQuery parsha
           ROT=
           xcrun simctl shutdown "$DEV" || true
 

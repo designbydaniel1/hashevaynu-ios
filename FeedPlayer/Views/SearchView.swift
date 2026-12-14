@@ -36,7 +36,7 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollViewReader { proxy in
+            ScrollViewReader { _ in
             ScrollView {
                 Color.clear.frame(height: 0).id("top")
                 VStack(alignment: .leading, spacing: 0) {
@@ -59,17 +59,10 @@ struct SearchView: View {
             // (scrolling the old one raced the content change and stopped mid-page).
             // Same when typing starts: the results replace the browse page in a fresh
             // scroll view, so they show from the top instead of where browsing left off.
-            .id(ResetKey(scope: scope, filter: filter, searching: isSearching))
+            // Each new letter too: scrolling the old scroll view to the top raced the
+            // new results' layout and could stop part way down, so it is never reused.
+            .id(ResetKey(scope: scope, filter: filter, query: query.trimmingCharacters(in: .whitespaces).lowercased()))
             .defaultScrollAnchor(.top)
-            // Each new letter also goes back to the top, once the new results are laid
-            // out (scrolling straight away raced the layout and stopped mid-page).
-            .onChange(of: query) {
-                Task { @MainActor in
-                    proxy.scrollTo("top", anchor: .top)
-                    try? await Task.sleep(for: .milliseconds(60))
-                    proxy.scrollTo("top", anchor: .top)
-                }
-            }
             }
             // Scrolling puts the keyboard away; tapping the field brings it back.
             .scrollDismissesKeyboard(.immediately)
@@ -82,6 +75,8 @@ struct SearchView: View {
             // Keyboard up as soon as search opens. Focus set during the fade-in can be
             // dropped, so try again until the field has it.
             .task {
+                // Screenshot mode: `-demoQuery daf` opens with those results.
+                if let q = UserDefaults.standard.string(forKey: "demoQuery") { query = q }
                 for delay in [0, 150, 400] {
                     try? await Task.sleep(for: .milliseconds(delay))
                     if focused || !path.isEmpty { break }
@@ -99,7 +94,7 @@ struct SearchView: View {
         }
     }
 
-    private struct ResetKey: Hashable { let scope: Scope; let filter: Filter?; let searching: Bool }
+    private struct ResetKey: Hashable { let scope: Scope; let filter: Filter?; let query: String }
 
     private var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 

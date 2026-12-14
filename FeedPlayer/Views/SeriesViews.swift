@@ -218,7 +218,6 @@ struct SeriesDetailView: View {
     let series: Series
     @Environment(AudioPlayer.self) private var player
     @State private var oldestFirst = false
-    @State private var opened = false
     @Environment(\.isWide) private var wide
     /// The open iPhone Duo held upright: a smaller cover and one column of shiurim,
     /// so rows keep a usable width beside the cover.
@@ -244,7 +243,9 @@ struct SeriesDetailView: View {
                     }
                     .frame(width: tight ? 200 : 260, alignment: .leading)
                     .padding(.top, 20)
+                    ScrollViewReader { proxy in
                     ScrollView {
+                        Color.clear.frame(height: 0).id("top")
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 28), count: tight ? 1 : 2), spacing: 0) {
                             ForEach(eps) { ep in
                                 VStack(spacing: 0) {
@@ -254,6 +255,8 @@ struct SeriesDetailView: View {
                             }
                         }
                         .padding(.vertical, 12)
+                    }
+                    .startsAtTop(proxy)
                     }
                 }
                 .padding(.horizontal)
@@ -279,12 +282,7 @@ struct SeriesDetailView: View {
             }
             .listStyle(.plain)
             // Always open at the cover, wherever the page was opened from.
-            .onAppear {
-                guard !opened else { return }
-                opened = true
-                proxy.scrollTo("top", anchor: .top)
-                Task { @MainActor in proxy.scrollTo("top", anchor: .top) }
-            }
+            .startsAtTop(proxy)
             }
             }
         }
