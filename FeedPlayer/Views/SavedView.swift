@@ -70,9 +70,8 @@ struct SavedView: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 32), GridItem(.flexible())], spacing: 0) {
                     ForEach(items) { ep in
                         VStack(spacing: 0) {
-                            EpisodeRow(episode: ep, removal: showing == .downloaded
-                                ? (label: "Remove download", symbol: "trash", action: { downloads.remove(ep) })
-                                : (label: "Unsave", symbol: "bookmark.slash", action: { library.toggleSaved(ep) }))
+                            // Its long-press menu has Unsave and Remove Download.
+                            EpisodeRow(episode: ep)
                             Divider().padding(.leading, 68)
                         }
                     }

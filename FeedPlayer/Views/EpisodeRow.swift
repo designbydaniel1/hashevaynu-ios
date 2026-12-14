@@ -2,11 +2,10 @@ import SwiftUI
 
 struct EpisodeRow: View {
     let episode: Episode
-    /// An extra destructive menu item, such as Unsave or Remove download.
-    var removal: (label: String, symbol: String, action: () -> Void)? = nil
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(DownloadStore.self) private var downloads
+    @Environment(ToastCenter.self) private var toasts
     @Environment(\.playSource) private var source
 
     private var isCurrent: Bool { player.current?.id == episode.id }
@@ -36,20 +35,26 @@ struct EpisodeRow: View {
                     .tint(Color.appBlue)
                 }
             }
+            // Long press: Play, Save, Download (each turns into its undo once done).
             .contextMenu {
                 Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
-                if let link = episode.link {
-                    ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                    }
+                let saved = library.isSaved(episode)
+                Button(role: saved ? .destructive : nil) {
+                    library.toggleSaved(episode)
+                    toasts.show(saved ? "Removed from Saved" : "Saved for later", symbol: saved ? "bookmark.slash" : "bookmark.fill")
+                } label: {
+                    saved ? Label("Unsave", systemImage: "bookmark.slash") : Label("Save", systemImage: "bookmark")
                 }
-                let done = library.progress(for: episode) == 1
-                Button { library.markFinished(episode, !done) } label: {
-                    done ? Label("Mark as Unplayed", systemImage: "circle")
-                         : Label("Mark as Played", systemImage: "checkmark.circle")
-                }
-                if let removal {
-                    Button(role: .destructive, action: removal.action) { Label(removal.label, systemImage: removal.symbol) }
+                switch downloads.status(episode) {
+                case .none, .failed:
+                    Button { downloads.start(episode) } label: { Label("Download", systemImage: "arrow.down.circle") }
+                case .downloading:
+                    Button { downloads.cancel(episode) } label: { Label("Cancel Download", systemImage: "stop.circle") }
+                case .downloaded:
+                    Button(role: .destructive) {
+                        downloads.remove(episode)
+                        toasts.show("Download removed", symbol: "trash")
+                    } label: { Label("Remove Download", systemImage: "trash") }
                 }
             }
     }
