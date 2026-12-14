@@ -33,7 +33,9 @@ struct DonateView: View {
             .frame(maxWidth: 1000)
             .frame(maxWidth: .infinity)
         }
-        // Links read as text, not blue, like More.
+        // Links (PayPal, Call, Email) look and press exactly like the buttons
+        // (Copy address, Copy Zelle email): the same plain style, text not blue.
+        .buttonStyle(.plain)
         .tint(.primary)
         .navigationTitle("Donate")
         .withMiniPlayer()
