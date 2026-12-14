@@ -249,7 +249,7 @@ private struct DownloadButton: View {
                 case .downloaded:
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.appBlue)
                 case .failed:
-                    Image(systemName: "exclamationmark.arrow.circlepath").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.arrow.circlepath").foregroundStyle(Color.appWarning)
                 case .none:
                     Image(systemName: "arrow.down.to.line")
                 }

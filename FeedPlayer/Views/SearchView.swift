@@ -128,7 +128,7 @@ struct SearchView: View {
 
     private struct Tile: Identifiable { let id: String; let title: String; let color: Color; let symbol: String }
     private var tiles: [Tile] {
-        [Tile(id: "daf", title: "Daf Yomi", color: .appBlue, symbol: "book"),
+        [Tile(id: "daf", title: "Daf Yomi", color: .appBlueFill, symbol: "book"),
          Tile(id: "halacha", title: "Halacha", color: Color(hex: "#0F6B5C")!, symbol: "text.page"),
          Tile(id: "machshava", title: "Machshava & Mussar", color: Color(hex: "#4C3A8C")!, symbol: "lightbulb"),
          Tile(id: "yomtov", title: "Yomim Tovim", color: Color(hex: "#B4531A")!, symbol: "flame"),

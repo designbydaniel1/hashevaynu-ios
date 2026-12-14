@@ -88,7 +88,7 @@ struct AnnouncementDetailView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(Color.appBlue)
+                    .tint(Color.appBlueFill)
                     .padding(.horizontal, 20).padding(.bottom, 8)
                 }
             }

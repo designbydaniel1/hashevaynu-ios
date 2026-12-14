@@ -31,16 +31,27 @@ extension View {
 }
 
 extension Color {
-    /// Brand blue for links, the selected tab, icons and progress: one blue (#0062E4)
-    /// everywhere, light and dark, so the app shows a single shade. 5.4:1 on the
-    /// off-white background; in dark mode it is 3.5:1, fine for icons and bold labels.
-    static let appBlue = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255)
+    /// Brand blue for text, links, the selected tab, icons and progress. Light mode:
+    /// #0062E4, 4.5:1 or better on the off-white page, cards and grey tiles. Dark mode:
+    /// a lighter #5C9DFF, 5.2:1 or better on the dark page, cards and grey buttons. The
+    /// brand blue itself is only 2.6-3.5:1 on those, under the 4.5:1 WCAG AA asks for
+    /// text. Never put white text on this: use appBlueFill for filled backgrounds.
+    static let appBlue = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x5C / 255, green: 0x9D / 255, blue: 0xFF / 255, alpha: 1)
+        : UIColor(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255, alpha: 1) })
 }
 
 extension Color {
     /// Brand blue for filled backgrounds (cards, Play buttons), the same in light and dark.
     /// White text on it is 5.4:1.
     static let appBlueFill = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255)
+
+    /// Warnings (a download that failed). System orange is about 2:1 on the light
+    /// page, under the 3:1 icons need; light mode uses a darker orange (4.2:1 on the
+    /// grey buttons). Dark mode keeps system orange (9:1).
+    static let appWarning = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? .systemOrange
+        : UIColor(red: 0xC2 / 255, green: 0x41 / 255, blue: 0x0C / 255, alpha: 1) })
 }
 
 extension Color {

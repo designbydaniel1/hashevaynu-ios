@@ -33,6 +33,8 @@ struct DonateView: View {
             .frame(maxWidth: 1000)
             .frame(maxWidth: .infinity)
         }
+        // Links read as text, not blue, like More.
+        .tint(.primary)
         .navigationTitle("Donate")
         .withMiniPlayer()
     }
@@ -106,6 +108,8 @@ struct DonateView: View {
     private func secondaryLabel(_ title: String) -> some View {
         Text(title).font(.headline).frame(maxWidth: .infinity).frame(height: 46)
             .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
-            .foregroundStyle(.primary)
+            // Color.primary, not .primary: inside a Link, .primary takes the link's blue,
+            // which on this grey fails contrast in dark mode.
+            .foregroundStyle(Color.primary)
     }
 }
