@@ -54,6 +54,9 @@ struct WatchFeed: Codable {
         return try? FeedParser.parse(data)
     }
 
+    /// A shiur this feed knows, by SoundCloud track id.
+    func shiur(id: String) -> WatchShiur? { known[id] }
+
     /// Every shiur a feed knows, by id.
     private var known: [String: WatchShiur] {
         Dictionary(([today].compactMap { $0 } + latest + (masechta?.shiurim ?? [])).map { ($0.id, $0) },

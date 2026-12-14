@@ -4,12 +4,15 @@ import SwiftUI
 /// (The daf-by-daf map comes in the next batch.)
 struct DafView: View {
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(FeedStore.self) private var feed
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(AppNavigation.self) private var nav
     @Environment(\.isWide) private var wide
 
     private var masechtos: [Series] { playlists.playlists.filter { $0.category == "daf" } }
+    /// The newest daf, from the feed if it has one the synced playlists don't yet.
+    private var today: Episode? { Shiurim.latestDaf(feed: feed, playlists: playlists) }
 
     var body: some View {
         @Bindable var nav = nav
@@ -17,7 +20,7 @@ struct DafView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Rabbi Avi Zakutinsky").font(.subheadline).foregroundStyle(Color.appSecondary).padding(.horizontal)
-                    if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
+                    if let today {
                         if wide, let current = masechtos.first {
                             // Wide windows: today's daf beside this masechta's progress.
                             HStack(alignment: .top, spacing: 20) {
@@ -50,10 +53,8 @@ struct DafView: View {
                 .padding(.bottom, 24)
             }
             .appRefreshable()
-            .task(id: masechtos.first?.episodes.first?.id) {
-                if let today = masechtos.first?.episodes.max(by: { Shiurim.when($0) < Shiurim.when($1) }) {
-                    player.prewarm(today)
-                }
+            .task(id: today?.id) {
+                if let today { player.prewarm(today) }
             }
             .navigationTitle("Daf Yomi")
             .navigationDestination(for: Series.self) { MasechtaMapView(series: $0).id($0) }

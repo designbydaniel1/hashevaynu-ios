@@ -21,14 +21,18 @@ struct PlayShiurIntent: AudioPlaybackIntent {
         func find() -> Episode? {
             Shiurim.all(feed: AppServices.feed, playlists: AppServices.playlists).first { $0.id == id }
         }
+        // A daf carries on through its masechta, as it does in the app.
+        func start(_ ep: Episode) {
+            player.play(ep, from: Shiurim.isDaf(ep, playlists: AppServices.playlists) ? .playlist : .feed)
+        }
         if player.current?.id == id {
             player.togglePlayPause()
         } else if let ep = find() {
-            player.play(ep)
+            start(ep)
         } else {
             // The widget can know a new shiur before the app does: load the feed, then play.
             await RefreshCenter.shared.refreshAll()
-            if let ep = find() { player.play(ep) }
+            if let ep = find() { start(ep) }
         }
         #endif
         return .result()

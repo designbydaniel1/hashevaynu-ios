@@ -5,9 +5,15 @@ import WidgetKit
 
 /// Home Screen and Lock Screen widgets: Today's Daf and the latest shiurim.
 /// They read the same small data/watch.json the Apple Watch uses.
-/// Tapping opens the app and plays (hashevaynu://daf, hashevaynu://play/<track id>).
+/// Tapping opens the app and plays the shiur shown (hashevaynu://daf/<track id>,
+/// hashevaynu://play/<track id>), so it is never an older one the app had cached.
 
 private let brandBlue = Color(red: 0, green: 0x62 / 255, blue: 0xE4 / 255)
+
+/// Opens the app on this daf: hashevaynu://daf/<track id>, or the newest daf if the widget has none yet.
+func dafURL(_ shiur: WatchShiur?) -> URL {
+    URL(string: "hashevaynu://daf" + (shiur.map { "/\($0.id)" } ?? ""))!
+}
 
 struct ShiurimEntry: TimelineEntry {
     let date: Date
@@ -157,7 +163,7 @@ struct TodayDafView: View {
 
     var body: some View {
         content
-            .widgetURL(URL(string: "hashevaynu://daf"))
+            .widgetURL(dafURL(entry.today))
             .containerBackground(for: .widget) {
                 if family.isAccessory { Color.clear } else { brandBlue }
             }
@@ -328,7 +334,7 @@ struct PlayerView: View {
                     }
                     .buttonStyle(.plain)
                     if let today = entry.today, today.id != s.id {
-                        Link(destination: URL(string: "hashevaynu://daf")!) {
+                        Link(destination: dafURL(today)) {
                             Text("Daf: \(today.daf)").font(.caption.weight(.semibold))
                                 .padding(.horizontal, 12).padding(.vertical, 7)
                                 .background(.white.opacity(0.18), in: Capsule())

@@ -7,13 +7,15 @@ import Foundation
 /// - nothing: just opens the app
 /// - `donate` or `hashevaynu://donate`: the Donate page
 /// - a SoundCloud shiur or playlist link: plays the shiur or opens the playlist in the app
-/// - `hashevaynu://daf`: plays today's daf
+/// - `hashevaynu://daf`: plays the newest daf. Widgets send `hashevaynu://daf/<track id>`,
+///   the daf they show, so the app plays that one even before its own data catches up.
 /// - `hashevaynu://play/<track id>` or `hashevaynu://playlist/<playlist id or title>`
 /// - any other https link: opens that web page
 enum DeepLink: Equatable {
     case home
     case donate
-    case todayDaf
+    /// The newest daf; the track id when the widget knows which one it is showing.
+    case todayDaf(String?)
     case track(String)
     case playlist(String)
     /// A soundcloud.com page: a shiur or playlist in the app if it matches one, otherwise the web page.
@@ -27,7 +29,7 @@ enum DeepLink: Equatable {
             switch url.host?.lowercased() {
             case nil, "", "home", "open": self = .home
             case "donate": self = .donate
-            case "daf": self = .todayDaf
+            case "daf": self = .todayDaf(rest.last.flatMap { $0.isEmpty ? nil : $0 })
             case "play":
                 guard let id = rest.last, !id.isEmpty else { return nil }
                 self = .track(id)
@@ -69,7 +71,7 @@ enum DeepLink: Equatable {
         switch self {
         case .home: URL(string: "hashevaynu://home")
         case .donate: URL(string: "hashevaynu://donate")
-        case .todayDaf: URL(string: "hashevaynu://daf")
+        case .todayDaf(let id): URL(string: "hashevaynu://daf" + (id.map { "/\($0)" } ?? ""))
         case .track(let id): URL(string: "hashevaynu://play/\(id)")
         case .playlist(let key):
             key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed).flatMap { URL(string: "hashevaynu://playlist/\($0)") }

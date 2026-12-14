@@ -56,8 +56,13 @@ struct WatchRootView: View {
             .refreshable { await store.refresh() }
             .task { await store.refresh() }
             .onOpenURL { url in
-                // The Today's Daf complication opens hashevaynu://daf.
-                if url.host == "daf", let today = store.feed?.today { play(today) }
+                // The Today's Daf complication opens hashevaynu://daf/<track id>, the daf it shows.
+                guard url.host == "daf" else { return }
+                let id = url.pathComponents.filter { $0 != "/" }.last
+                Task {
+                    if let id, store.feed?.shiur(id: id) == nil { await store.refresh() }
+                    if let s = id.flatMap({ store.feed?.shiur(id: $0) }) ?? store.feed?.today { play(s) }
+                }
             }
         }
     }

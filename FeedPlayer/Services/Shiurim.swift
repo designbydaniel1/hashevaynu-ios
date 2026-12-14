@@ -23,6 +23,27 @@ enum Shiurim {
 
     static func when(_ ep: Episode) -> Date { ep.uploaded ?? ep.pubDate ?? .distantPast }
 
+    /// A Daf Yomi shiur: in a daf playlist, or titled "… (Daf Yomi)" (a new daf the
+    /// SoundCloud feed has before the playlists are synced).
+    @MainActor
+    static func isDaf(_ ep: Episode, playlists: PlaylistStore) -> Bool {
+        ep.title.localizedCaseInsensitiveContains("(Daf Yomi)")
+            || playlists.playlists.contains { $0.category == "daf" && $0.episodes.contains { $0.id == ep.id } }
+    }
+
+    /// Today's daf: the newest daf in the feed or the playlists. The playlists are only
+    /// synced every few hours, so on their own they can still have yesterday's daf.
+    @MainActor
+    static func latestDaf(feed: FeedStore, playlists: PlaylistStore) -> Episode? {
+        let synced = playlists.playlists.first { $0.category == "daf" }?.episodes.max { when($0) < when($1) }
+        let live = feed.podcast?.episodes
+            .filter { $0.title.localizedCaseInsensitiveContains("(Daf Yomi)") }
+            .max { when($0) < when($1) }
+        guard let live, when(live) > (synced.map(when) ?? .distantPast) else { return synced ?? live }
+        // Prefer the playlist copy of the same shiur (cover, exact time) if there is one.
+        return all(feed: feed, playlists: playlists).first { $0.id == live.id } ?? live
+    }
+
     /// Shiurim from the last 30 days, newest first.
     @MainActor
     static func recent(feed: FeedStore, playlists: PlaylistStore) -> [Episode] {

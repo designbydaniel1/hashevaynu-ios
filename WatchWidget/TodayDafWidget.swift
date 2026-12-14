@@ -34,7 +34,8 @@ struct DafWidgetView: View {
 
     var body: some View {
         content
-            .widgetURL(URL(string: "hashevaynu://daf"))
+            // The daf shown, by id, so the watch app plays this one and not an older cached one.
+            .widgetURL(URL(string: "hashevaynu://daf" + (entry.today.map { "/\($0.id)" } ?? "")))
             .containerBackground(for: .widget) { Color(red: 0.04, green: 0.16, blue: 0.33) }
     }
 

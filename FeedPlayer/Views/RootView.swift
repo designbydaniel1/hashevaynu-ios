@@ -110,7 +110,7 @@ struct RootView: View {
                 if let ep = pick { player.play(ep); nav.showPlayer = true }
             }
         }
-        // Widgets open hashevaynu://daf (today's daf) and hashevaynu://play/<SoundCloud track id>.
+        // Widgets open hashevaynu://daf/<track id> (today's daf) and hashevaynu://play/<SoundCloud track id>.
         .onOpenURL { url in Task { await open(url) } }
         // A tapped push notification (see PushService and DeepLink).
         .onChange(of: push.pending) { _, link in
@@ -136,17 +136,25 @@ extension RootView {
     /// isn't in the downloaded data yet, refreshes once and tries again.
     func open(_ url: URL) async {
         guard let target = DeepLink(url) else { return }
-        if target.needsData, resolve(target) == nil {
+        var found = resolve(target)
+        // Not in the app's data yet (a widget can know a new shiur first), or a daf link
+        // without an id that only found an older daf: load the newest data and look again.
+        if target.needsData, found == nil || isOldDaf(target, found) {
             await RefreshCenter.shared.refreshAll()
+            found = resolve(target) ?? found
         }
-        switch (target, resolve(target)) {
+        if found == nil, case .todayDaf = target {
+            // The widget's daf isn't anywhere the app can see: the newest daf it has.
+            found = Shiurim.latestDaf(feed: feed, playlists: playlists).map(Resolved.episode)
+        }
+        switch (target, found) {
         case (.home, _):
             nav.tab = .shiurim
         case (.donate, _):
             nav.openDonate()
         case (_, .episode(let ep)?):
-            // Today's daf carries on through the masechta; anything else through the feed.
-            player.play(ep, from: target == .todayDaf ? .playlist : .feed)
+            // A daf carries on through the masechta; anything else through the feed.
+            player.play(ep, from: Shiurim.isDaf(ep, playlists: playlists) ? .playlist : .feed)
             nav.showPlayer = true
         case (_, .playlist(let s)?):
             nav.openPlaylist(s)
@@ -158,14 +166,22 @@ extension RootView {
         }
     }
 
+    /// A plain hashevaynu://daf link that found a daf from before today: there may be a newer one.
+    private func isOldDaf(_ target: DeepLink, _ found: Resolved?) -> Bool {
+        guard case .todayDaf(nil) = target, case .episode(let ep)? = found else { return false }
+        return !Calendar.current.isDateInToday(Shiurim.when(ep))
+    }
+
     private enum Resolved { case episode(Episode), playlist(Series) }
 
     private func resolve(_ target: DeepLink) -> Resolved? {
         let all = Shiurim.all(feed: feed, playlists: playlists)
         switch target {
-        case .todayDaf:
-            return playlists.playlists.first { $0.category == "daf" }?
-                .episodes.max { Shiurim.when($0) < Shiurim.when($1) }.map(Resolved.episode)
+        case .todayDaf(let id?):
+            // The exact daf the widget showed.
+            return (all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }).map(Resolved.episode)
+        case .todayDaf(nil):
+            return Shiurim.latestDaf(feed: feed, playlists: playlists).map(Resolved.episode)
         case .track(let id):
             return all.first { $0.id == "tag:soundcloud,2010:tracks/\(id)" }.map(Resolved.episode)
         case .playlist(let key):
