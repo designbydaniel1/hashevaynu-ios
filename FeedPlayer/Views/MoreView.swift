@@ -6,7 +6,6 @@ struct MoreView: View {
     @Environment(AppNavigation.self) private var nav
     @Environment(DownloadStore.self) private var downloads
     @Environment(FeedStore.self) private var feed
-    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("theme") private var theme = "system"
     @AppStorage("notify.enabled") private var notifyOn = true
     @AppStorage("notify.kind") private var notifyKind = NewShiurNotifier.Kind.all.rawValue
@@ -158,11 +157,23 @@ struct MoreView: View {
     }
 
     @ViewBuilder private var appearanceSection: some View {
-        Section(header: Text("Appearance").foregroundStyle(Color.appSecondary)) {
-            Toggle("Dark mode", isOn: Binding(
-                get: { theme == "dark" || (theme == "system" && colorScheme == .dark) },
-                set: { theme = $0 ? "dark" : "light" }))
-                .tint(.green)
+        Section {
+            // Automatic follows the iPhone's own Light/Dark setting (and its schedule).
+            Picker("Appearance", selection: $theme) {
+                Text("Automatic").tag("system")
+                Text("Light").tag("light")
+                Text("Dark").tag("dark")
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text("Appearance").foregroundStyle(Color.appSecondary)
+        } footer: {
+            Text(theme == "system" ? "Matches your \(UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")’s Light or Dark setting."
+                 : theme == "dark" ? "Always dark." : "Always light.")
+                .foregroundStyle(Color.appSecondary)
         }
     }
 
