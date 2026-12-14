@@ -18,7 +18,11 @@ struct RootView: View {
     private func applyTheme() {
         let style: UIUserInterfaceStyle = theme == "dark" ? .dark : theme == "light" ? .light : .unspecified
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+            for window in scene.windows {
+                window.overrideUserInterfaceStyle = style
+                // Behind everything: never the system's pure black or white.
+                window.backgroundColor = .appBackground
+            }
         }
     }
 

@@ -1,11 +1,16 @@
 import SwiftUI
 import UIKit
 
+extension UIColor {
+    /// Warm off-white in light mode, near-black in dark mode, instead of pure white.
+    static let appBackground = UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x0E / 255, green: 0x11 / 255, blue: 0x16 / 255, alpha: 1)
+        : UIColor(red: 0xF8 / 255, green: 0xF6 / 255, blue: 0xF1 / 255, alpha: 1) }
+}
+
 extension Color {
     /// Warm off-white in light mode, near-black in dark mode, instead of pure white.
-    static let appBackground = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x0E / 255, green: 0x11 / 255, blue: 0x16 / 255, alpha: 1)
-        : UIColor(red: 0xF8 / 255, green: 0xF6 / 255, blue: 0xF1 / 255, alpha: 1) })
+    static let appBackground = Color(UIColor.appBackground)
     /// Cards and grouped rows sit a touch lighter than the background.
     static let appSurface = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x1A / 255, green: 0x1E / 255, blue: 0x25 / 255, alpha: 1)
@@ -15,7 +20,12 @@ extension Color {
 extension View {
     /// The app's off-white page background, for scroll views and lists.
     func appBackground() -> some View {
-        scrollContentBackground(.hidden).background(Color.appBackground)
+        scrollContentBackground(.hidden)
+            // Out to the screen's edges: under the bars, the sides in landscape, and
+            // the bottom when a list is pulled past its end. Anywhere it didn't reach
+            // showed the system's pure black (or white) instead.
+            .background(Color.appBackground.ignoresSafeArea())
+            .modifier(NavigationBackground())
     }
 
     /// iOS 26 Liquid Glass in a shape, with a material fallback on earlier versions.
@@ -26,6 +36,18 @@ extension View {
             background(.regularMaterial, in: shape)
                 .overlay(shape.stroke(.white.opacity(0.35), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+        }
+    }
+}
+
+/// The page behind a navigation stack's screens (iOS 18 and later), so nothing
+/// around or behind a screen falls back to the system background.
+private struct NavigationBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.containerBackground(Color.appBackground, for: .navigation)
+        } else {
+            content
         }
     }
 }
