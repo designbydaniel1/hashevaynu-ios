@@ -11,11 +11,11 @@ struct EpisodeRow: View {
     private var isCurrent: Bool { player.current?.id == episode.id }
 
     var body: some View {
-        // Tap the row (or its play button) to play. Saving happens in the player.
+        // Tap the row (or its play button) to play; swipe or long-press to save or download.
         Button { player.play(episode, from: source) } label: { content }
             .buttonStyle(.plain)
             // VoiceOver reads the row as one stop: title, details and progress,
-            // with Pause and Mark as Played as actions (the inner play button is hidden).
+            // with Pause, Mark as Played, Save and Download as actions (the inner play button is hidden).
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(episode.title)
             .accessibilityValue(spokenDetails)
@@ -27,36 +27,64 @@ struct EpisodeRow: View {
             .accessibilityAction(named: library.progress(for: episode) == 1 ? "Mark as Unplayed" : "Mark as Played") {
                 library.markFinished(episode, library.progress(for: episode) != 1)
             }
-            .swipeActions(edge: .leading) {
-                if let link = episode.link {
-                    ShareLink(item: link, subject: Text(episode.title), message: Text(episode.title)) {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                    }
-                    .tint(Color.appBlue)
-                }
-            }
+            .accessibilityAction(named: library.isSaved(episode) ? "Unsave" : "Save") { toggleSaved() }
+            .accessibilityAction(named: downloadLabel) { toggleDownload() }
+            // Swipe right to save, left to download: let go past the mark and it's done
+            // (on every screen, as most of them are scroll views, not Lists).
+            .rowSwipe(
+                right: RowSwipe.Action(
+                    symbol: library.isSaved(episode) ? "bookmark.slash.fill" : "bookmark.fill",
+                    tint: library.isSaved(episode) ? .red : Color.appBlue, run: toggleSaved),
+                left: RowSwipe.Action(
+                    symbol: downloads.status(episode) == .downloaded ? "trash.fill"
+                        : downloads.status(episode).isDownloading ? "stop.fill" : "arrow.down.circle.fill",
+                    tint: downloads.status(episode) == .downloaded || downloads.status(episode).isDownloading ? .red : .green,
+                    run: toggleDownload))
             // Long press: Play, Save, Download (each turns into its undo once done).
             .contextMenu {
                 Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
                 let saved = library.isSaved(episode)
-                Button(role: saved ? .destructive : nil) {
-                    library.toggleSaved(episode)
-                    toasts.show(saved ? "Removed from Saved" : "Saved for later", symbol: saved ? "bookmark.slash" : "bookmark.fill")
-                } label: {
+                Button(role: saved ? .destructive : nil, action: toggleSaved) {
                     saved ? Label("Unsave", systemImage: "bookmark.slash") : Label("Save", systemImage: "bookmark")
                 }
                 switch downloads.status(episode) {
                 case .none, .failed:
-                    Button { downloads.start(episode) } label: { Label("Download", systemImage: "arrow.down.circle") }
+                    Button(action: toggleDownload) { Label("Download", systemImage: "arrow.down.circle") }
                 case .downloading:
-                    Button { downloads.cancel(episode) } label: { Label("Cancel Download", systemImage: "stop.circle") }
+                    Button(action: toggleDownload) { Label("Cancel Download", systemImage: "stop.circle") }
                 case .downloaded:
-                    Button(role: .destructive) {
-                        downloads.remove(episode)
-                        toasts.show("Download removed", symbol: "trash")
-                    } label: { Label("Remove Download", systemImage: "trash") }
+                    Button(role: .destructive, action: toggleDownload) { Label("Remove Download", systemImage: "trash") }
                 }
             }
+    }
+
+    private func toggleSaved() {
+        let wasSaved = library.isSaved(episode)
+        library.toggleSaved(episode)
+        toasts.show(wasSaved ? "Removed from Saved" : "Saved for later", symbol: wasSaved ? "bookmark.slash" : "bookmark.fill")
+    }
+
+    /// Download it; if it's downloading, stop; if it's downloaded, remove it.
+    private func toggleDownload() {
+        switch downloads.status(episode) {
+        case .none, .failed:
+            downloads.start(episode)
+            toasts.show("Downloading…", symbol: "arrow.down.circle")
+        case .downloading:
+            downloads.cancel(episode)
+            toasts.show("Download stopped", symbol: "stop.circle")
+        case .downloaded:
+            downloads.remove(episode)
+            toasts.show("Download removed", symbol: "trash")
+        }
+    }
+
+    private var downloadLabel: String {
+        switch downloads.status(episode) {
+        case .none, .failed: "Download"
+        case .downloading: "Cancel Download"
+        case .downloaded: "Remove Download"
+        }
     }
 
     private var spokenDetails: String {
@@ -182,5 +210,78 @@ struct ProgressRing: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+private extension DownloadStore.Status {
+    var isDownloading: Bool {
+        if case .downloading = self { return true }
+        return false
+    }
+}
+
+/// A row that slides sideways: past the mark, letting go runs that side's action,
+/// with a tap of haptic feedback when the mark is crossed.
+struct RowSwipe: ViewModifier {
+    struct Action {
+        let symbol: String
+        let tint: Color
+        let run: () -> Void
+    }
+
+    /// Shown when the row is dragged right, and left.
+    let right: Action
+    let left: Action
+
+    @State private var offset: CGFloat = 0
+    /// Decided at the start of each drag, so vertical scrolling is left alone.
+    @State private var horizontal: Bool?
+    private let mark: CGFloat = 90
+
+    private var armed: Bool { abs(offset) >= mark }
+
+    func body(content: Content) -> some View {
+        content
+            .offset(x: offset)
+            .background { reveal.accessibilityHidden(true) }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 20)
+                    .onChanged { v in
+                        if horizontal == nil {
+                            horizontal = abs(v.translation.width) > abs(v.translation.height) * 1.5
+                        }
+                        guard horizontal == true else { return }
+                        // Follows the finger, then slows down past the mark.
+                        let x = v.translation.width
+                        offset = abs(x) <= mark ? x : (x > 0 ? 1 : -1) * (mark + (abs(x) - mark) * 0.35)
+                    }
+                    .onEnded { _ in
+                        if horizontal == true, armed { (offset > 0 ? right : left).run() }
+                        horizontal = nil
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { offset = 0 }
+                    }
+            )
+            .sensoryFeedback(.impact(weight: .medium), trigger: armed) { _, now in now }
+    }
+
+    @ViewBuilder private var reveal: some View {
+        if offset != 0 {
+            let action = offset > 0 ? right : left
+            let progress = min(abs(offset) / mark, 1)
+            RoundedRectangle(cornerRadius: 14)
+                .fill(action.tint.opacity(armed ? 1 : 0.35 + 0.45 * progress))
+                .overlay(alignment: offset > 0 ? .leading : .trailing) {
+                    Image(systemName: action.symbol)
+                        .font(.title3.weight(.semibold)).foregroundStyle(.white)
+                        .scaleEffect(armed ? 1.15 : 0.8 + 0.2 * progress)
+                        .frame(width: max(abs(offset), 44))
+                }
+        }
+    }
+}
+
+extension View {
+    func rowSwipe(right: RowSwipe.Action, left: RowSwipe.Action) -> some View {
+        modifier(RowSwipe(right: right, left: left))
     }
 }

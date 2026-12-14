@@ -28,13 +28,6 @@ struct SavedView: View {
                     ForEach(items) { ep in
                         EpisodeRow(episode: ep)
                             .listRowBackground(Color.clear)
-                            .swipeActions(edge: .trailing) {
-                                if showing == .downloaded {
-                                    Button(role: .destructive) { downloads.remove(ep) } label: { Label("Remove", systemImage: "trash") }
-                                } else {
-                                    Button(role: .destructive) { library.toggleSaved(ep) } label: { Label("Unsave", systemImage: "bookmark.slash") }
-                                }
-                            }
                     }
                 }
                 .listStyle(.plain)
