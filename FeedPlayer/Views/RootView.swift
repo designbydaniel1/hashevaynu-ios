@@ -42,12 +42,13 @@ struct RootView: View {
                 .tag(AppNavigation.Tab.more)
         }
         .tint(Color.appBlue)
+        .ignoresSafeArea(.keyboard)
         .providesWidthClass()
         .modifier(GlassTabBar(showPlayer: $nav.showPlayer))
         // The player is a native bottom sheet: swipe down or tap the chevron to minimize.
         // You land back exactly where you were.
-        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()).preferredColorScheme(scheme) }
-        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0).preferredColorScheme(scheme) }
+        .sheet(isPresented: $nav.showPlayer) { PlayerView().ignoresSafeArea(.keyboard).modifier(LargePlayerSheet()).preferredColorScheme(scheme) }
+        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0).ignoresSafeArea(.keyboard).preferredColorScheme(scheme) }
         // Search fades in over everything (and out again), instead of sliding up as a sheet.
         .overlay {
             if nav.showSearch {
@@ -214,6 +215,10 @@ struct MiniPlayerHost: ViewModifier {
 
     func body(content: Content) -> some View {
         let base = content
+            // Only Search has a text field, so no page here makes room for the keyboard.
+            // If iOS keeps the keyboard's space after search closes, the page would
+            // otherwise stop where the keyboard was and leave the bottom blank.
+            .ignoresSafeArea(.keyboard)
             .appBackground()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

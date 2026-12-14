@@ -99,6 +99,15 @@ struct SearchView: View {
         }
     }
 
+    private func close() {
+        guard focused else { nav.showSearch = false; return }
+        focused = false
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(250))
+            nav.showSearch = false
+        }
+    }
+
     private struct ResetKey: Hashable { let scope: Scope; let filter: Filter?; let searching: Bool }
 
     private var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -121,7 +130,10 @@ struct SearchView: View {
             // Anywhere on the bar, not just the text, opens the keyboard again.
             .onTapGesture { focused = true }
             .glass(in: Capsule())
-            Button { focused = false; nav.showSearch = false } label: {
+            // Keyboard away first, then search fades out, so iOS sees the keyboard
+            // close while the field is still there (removing the field with the
+            // keyboard up can leave the keyboard's space reserved on every page).
+            Button { close() } label: {
                 Image(systemName: "xmark").font(.headline).frame(width: 52, height: 52)
             }
             .foregroundStyle(.primary)
