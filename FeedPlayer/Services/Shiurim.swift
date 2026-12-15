@@ -56,10 +56,34 @@ enum Shiurim {
             ? "R’ Dov Elias" : "Rabbi Avi Zakutinsky"
     }
 
-    /// "Nov 27 · 28 min"
+    /// A masechta's playlist plus its dafim already in the podcast feed but not yet in
+    /// the playlist (the playlist sync runs every couple of hours, the feed sooner), so
+    /// the Daf tab and the map show today's daf as soon as the Shiurim tab does.
+    @MainActor
+    static func withFeed(_ masechta: Series, feed: FeedStore) -> Series {
+        let name = (masechta.shortName.isEmpty ? masechta.name : masechta.shortName).lowercased()
+        let have = Set(masechta.episodes.map(\.id))
+        let haveDafim = Set(masechta.episodes.compactMap { DafYomi.daf(in: $0.title) })
+        let extra = (feed.podcast?.episodes ?? []).filter { ep in
+            let t = ep.title.lowercased()
+            guard t.hasPrefix(name), t.contains("daf yomi"), !have.contains(ep.id) else { return false }
+            // The same daf under another id (feed vs SoundCloud): keep the playlist's.
+            return DafYomi.daf(in: ep.title).map { !haveDafim.contains($0) } ?? false
+        }
+        guard !extra.isEmpty else { return masechta }
+        var merged = masechta
+        merged.episodes = (extra + masechta.episodes).sorted { when($0) > when($1) }
+        return merged
+    }
+
+    /// "Nov 27 · 28 min", with the year for shiurim from before this year ("Dec 25, 2025").
     static func meta(_ ep: Episode) -> String {
         var parts: [String] = []
-        if let d = ep.uploaded ?? ep.pubDate { parts.append(d.formatted(.dateTime.month(.abbreviated).day())) }
+        if let d = ep.uploaded ?? ep.pubDate {
+            let thisYear = Calendar.current.isDate(d, equalTo: .now, toGranularity: .year)
+            parts.append(thisYear ? d.formatted(.dateTime.month(.abbreviated).day())
+                                  : d.formatted(.dateTime.month(.abbreviated).day().year()))
+        }
         if let dur = ep.duration { parts.append("\(max(1, Int((dur / 60).rounded()))) min") }
         return parts.joined(separator: " · ")
     }

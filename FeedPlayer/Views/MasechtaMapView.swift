@@ -3,7 +3,12 @@ import SwiftUI
 /// A masechta's daf map: every daf from 2 to the last, showing what you've
 /// learned, started, not yet listened to, and what hasn't been uploaded yet.
 struct MasechtaMapView: View {
-    let series: Series
+    private let playlist: Series
+    @Environment(FeedStore.self) private var feed
+    /// The playlist plus newer dafim from the feed.
+    private var series: Series { Shiurim.withFeed(playlist, feed: feed) }
+
+    init(series: Series) { playlist = series }
     @Environment(Library.self) private var library
     @Environment(AudioPlayer.self) private var player
     @State private var selected: Int?
@@ -101,12 +106,15 @@ struct MasechtaMapView: View {
                 Circle().trim(from: 0, to: pct).stroke(Color.appBlue, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(Int((pct * 100).rounded()))%").font(.title3.bold())
+                    .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 10)
+                    // Inside a fixed ring: grows with text size up to the size that fits.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .padding(5)
             .frame(width: ring, height: ring)
             VStack(alignment: .leading, spacing: 4) {
                 Text(name).font(heightClass == .compact ? .title.bold() : .largeTitle.bold())
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1).minimumScaleFactor(0.5)
                 Text("\(learned) of \(total) dafim learned").font(.headline)
                 if let first = started.first {
                     Text("\(started.count) started · resume daf \(first)").font(.subheadline).foregroundStyle(Color.appSecondary)
@@ -116,17 +124,29 @@ struct MasechtaMapView: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 14) {
-            legendItem("Learned") { Circle().fill(Color.appBlueFill) }
-            legendItem("Started") { Circle().trim(from: 0, to: 0.5).fill(Color.appBlueFill).background(Circle().fill(Color.secondary.opacity(0.2))) }
-            legendItem("Not yet") { Circle().fill(Color.secondary.opacity(0.2)) }
-            legendItem("Coming") { Circle().strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2])) }
+        // One row when it fits; with big text, two rows of two (never a word split).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendItems }
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                GridRow { learnedItem; startedItem }
+                GridRow { notYetItem; comingItem }
+            }
         }
         .font(.caption).foregroundStyle(Color.appSecondary)
     }
 
+    @ViewBuilder private var legendItems: some View { learnedItem; startedItem; notYetItem; comingItem }
+    private var learnedItem: some View { legendItem("Learned") { Circle().fill(Color.appBlueFill) } }
+    private var startedItem: some View {
+        legendItem("Started") { Circle().trim(from: 0, to: 0.5).fill(Color.appBlueFill).background(Circle().fill(Color.secondary.opacity(0.2))) }
+    }
+    private var notYetItem: some View { legendItem("Not yet") { Circle().fill(Color.secondary.opacity(0.2)) } }
+    private var comingItem: some View {
+        legendItem("Coming") { Circle().strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2])) }
+    }
+
     private func legendItem<S: View>(_ text: String, @ViewBuilder _ swatch: () -> S) -> some View {
-        HStack(spacing: 5) { swatch().frame(width: 12, height: 12); Text(text) }
+        HStack(spacing: 5) { swatch().frame(width: 12, height: 12); Text(text).lineLimit(1).fixedSize() }
     }
 
     @ViewBuilder private func cell(_ d: Int) -> some View {
@@ -145,6 +165,10 @@ struct MasechtaMapView: View {
                 Circle().strokeBorder(Color.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
             }
             Text("\(d)").font(.subheadline.weight(.bold))
+                // Numbers sit in fixed circles (7 across): they grow with text size only
+                // as far as "142" still fits, then shrink a little rather than turn to "…".
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .foregroundStyle(isLearned(st) ? .white : (isComing(st) ? Color.appSecondary : .primary))
         }
         .aspectRatio(1, contentMode: .fit)

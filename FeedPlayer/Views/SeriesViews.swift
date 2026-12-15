@@ -54,7 +54,7 @@ struct SeriesListView: View {
                             Text("\(s.episodes.count) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").foregroundStyle(Color.appSecondary)
                     }
                     .padding(.horizontal).padding(.vertical, 8)
                 }
@@ -127,7 +127,7 @@ private struct SpeakersRow: View {
                             Text(topics(sp)).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
                     }
                     .padding(.horizontal).padding(.vertical, 10)
                     .contentShape(Rectangle())
@@ -145,7 +145,9 @@ struct SeriesSectionView: View {
     var body: some View {
         OpensAtTop {
             // Top-aligned, so a two-line title never shifts its neighbour's cover down.
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 16) {
+            // Covers about 150-200 pt wide: two across on iPhone, more on wider screens
+            // (a fixed two made each cover half the iPad's width).
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 220), spacing: 12, alignment: .top)], spacing: 16) {
                 ForEach(section.items) { s in
                     NavigationLink(value: s) { PlaylistCard(series: s, width: nil) }.buttonStyle(.plain)
                 }
@@ -153,7 +155,8 @@ struct SeriesSectionView: View {
             .padding()
         }
         .navigationTitle(section.title)
-        .appBackground()
+        // Search button and (before iOS 26) the mini player, like every other page.
+        .withMiniPlayer()
     }
 }
 
@@ -194,7 +197,7 @@ struct PlaylistTile: View {
     }
 
     private var designed: some View {
-        let tint = Color(hex: series.tint) ?? Color.appBlue
+        let tint = Color(hex: series.tint) ?? Color.appBlueFill
         return ZStack(alignment: .bottomLeading) {
             tint
             VStack(alignment: .leading, spacing: 2) {
@@ -215,16 +218,22 @@ struct SeriesDetailView: View {
     let series: Series
     @Environment(AudioPlayer.self) private var player
     @State private var oldestFirst = false
-    @State private var opened = false
     @Environment(\.isWide) private var wide
     /// The open iPhone Duo held upright: a smaller cover and one column of shiurim,
     /// so rows keep a usable width beside the cover.
     @Environment(\.isTightWide) private var tight
+    /// iPhone in landscape is wide but short: the cover column doesn't fit its height
+    /// and two columns of rows beside it are too narrow to show titles. It keeps the
+    /// one-list layout, which suits a short, wide screen.
+    @Environment(\.verticalSizeClass) private var heightClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let eps = oldestFirst ? Array(series.episodes.reversed()) : series.episodes
+        // By date, as the menu says (the playlist's own order is not always newest first).
+        let newest = series.episodes.sorted { Shiurim.when($0) > Shiurim.when($1) }
+        let eps = oldestFirst ? Array(newest.reversed()) : newest
         Group {
-            if wide {
+            if wide && heightClass != .compact {
                 // Wide windows: cover and Play stay on the left, shiurim on the right
                 // (one column on the open Duo held upright).
                 HStack(alignment: .top, spacing: tight ? 24 : 32) {
@@ -237,8 +246,12 @@ struct SeriesDetailView: View {
                     }
                     .frame(width: tight ? 200 : 260, alignment: .leading)
                     .padding(.top, 20)
+                    ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 28), count: tight ? 1 : 2), spacing: 0) {
+                        Color.clear.frame(height: 0).id("top")
+                        // Columns at least 320 pt wide, so titles get room: one on iPad portrait
+                        // and the open Duo, two on iPad landscape (a fixed two cut titles short).
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 28)], spacing: 0) {
                             ForEach(eps) { ep in
                                 VStack(spacing: 0) {
                                     EpisodeRow(episode: ep)
@@ -248,17 +261,23 @@ struct SeriesDetailView: View {
                         }
                         .padding(.vertical, 12)
                     }
+                    .startsAtTop(proxy)
+                    }
                 }
                 .padding(.horizontal)
                 .appBackground()
             } else {
             ScrollViewReader { proxy in
             List {
-                HStack(alignment: .top, spacing: 16) {
+                // The largest text sizes put the cover above the name, so the name and
+                // Play button get the full width.
+                (typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 16))) {
                     PlaylistTile(series: series, size: 120)
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(series.name).font(.title3.bold()).lineLimit(3)
+                        Text(series.name).font(.title3.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 3)
                         Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
                         playButton(eps).padding(.top, 4)
                     }
@@ -272,12 +291,7 @@ struct SeriesDetailView: View {
             }
             .listStyle(.plain)
             // Always open at the cover, wherever the page was opened from.
-            .onAppear {
-                guard !opened else { return }
-                opened = true
-                proxy.scrollTo("top", anchor: .top)
-                Task { @MainActor in proxy.scrollTo("top", anchor: .top) }
-            }
+            .startsAtTop(proxy)
             }
             }
         }
@@ -305,8 +319,8 @@ struct SeriesDetailView: View {
                 Label(playing ? "Pause" : oldestFirst ? "Play from the start" : "Play latest",
                       systemImage: playing ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
-                    .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(Color.appBlueFill, in: Capsule())
+                    .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 44)
+                    .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 22))
                     .foregroundStyle(.white)
             }
             .buttonStyle(.plain)

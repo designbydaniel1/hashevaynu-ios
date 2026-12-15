@@ -78,7 +78,7 @@ struct SpeakerView: View {
         let theirs = playlists.playlists.filter(speaker.owns)
         let daf = theirs.filter { $0.category == "daf" }
         let other = theirs.filter { $0.category != "daf" }
-        ScrollView {
+        OpensAtTop {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(spacing: 8) {
                     CachedImage(url: speaker.photo) { $0.resizable().scaledToFill() } placeholder: { Color.secondary.opacity(0.2) }

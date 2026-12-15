@@ -18,7 +18,11 @@ struct RootView: View {
     private func applyTheme() {
         let style: UIUserInterfaceStyle = theme == "dark" ? .dark : theme == "light" ? .light : .unspecified
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+            for window in scene.windows {
+                window.overrideUserInterfaceStyle = style
+                // Behind everything: never the system's pure black or white.
+                window.backgroundColor = .appBackground
+            }
         }
     }
 
@@ -100,6 +104,28 @@ struct RootView: View {
             if d.bool(forKey: "demoMap") { try? await Task.sleep(for: .seconds(3)); nav.demoMap = true }
             if d.bool(forKey: "demoSpeaker") { try? await Task.sleep(for: .seconds(3)); nav.seriesPath.append(Speaker.avi) }
             if d.bool(forKey: "demoTopic") { try? await Task.sleep(for: .seconds(3)); nav.seriesPath.append(Topic.all[1]) }
+            // `-demoSeries "Parsha And Machshava"` opens that playlist's page (`YES`: the first featured one).
+            if let name = d.string(forKey: "demoSeries") {
+                try? await Task.sleep(for: .seconds(3))
+                let lists = playlists.playlists.filter { $0.category != "daf" }
+                if let s = lists.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })
+                    ?? lists.pinnedThenNewest().first {
+                    nav.seriesPath.append(s)
+                }
+            }
+            // `-demoSection YES` opens the first section's See all page.
+            if d.bool(forKey: "demoSection") {
+                try? await Task.sleep(for: .seconds(3))
+                if let sec = playlists.sections.first(where: { $0.id != "daf" }) {
+                    nav.seriesPath.append(SeriesSection(title: sec.title, items: sec.playlists))
+                }
+            }
+            // `-demoMore donate` or `-demoMore notifications` opens that page on the More tab.
+            switch d.string(forKey: "demoMore") {
+            case "donate": nav.morePath = [.donate]
+            case "notifications": nav.morePath = [.notifications]
+            default: break
+            }
             if d.bool(forKey: "demoPlayer") {
                 try? await Task.sleep(for: .seconds(4))
                 // `-demoPlaylist Purim` plays the newest shiur in that playlist instead of the newest overall.

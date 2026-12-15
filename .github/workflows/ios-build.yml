@@ -92,24 +92,80 @@ jobs:
           DEV=$(pick "iPhone 17")
           [ -z "$DEV" ] && DEV=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
           setup
+          # Before anything is saved: the empty Saved page, both ways round.
+          shot saved-empty light -startTab saved
+          ROT=1
+          shot iphone-land-saved-empty dark -landscape YES -startTab saved
+          ROT=
           shot seeded light -demoSeed YES
-          shot home light
-          shot home dark
-          shot daf light -startTab daf
-          shot series light -startTab series
-          shot more light -startTab more
-          shot saved light -startTab saved
-          shot map light -startTab daf -demoMap YES
-          shot speaker light -startTab series -demoSpeaker YES
-          shot topic light -startTab series -demoTopic YES
-          shot player light -demoPlayer YES
-          shot search light -demoSearch YES
-          # iPhone, landscape (the app turns itself sideways in screenshot mode)
+          # Every page, light and dark.
+          for mode in light dark; do
+            shot home $mode
+            shot daf $mode -startTab daf
+            shot series $mode -startTab series
+            shot more $mode -startTab more
+            shot saved $mode -startTab saved
+            shot map $mode -startTab daf -demoMap YES
+            shot speaker $mode -startTab series -demoSpeaker YES
+            shot topic $mode -startTab series -demoTopic YES
+            shot playlist $mode -startTab series -demoSeries "Parsha And Machshava"
+            shot section $mode -startTab series -demoSection YES
+            shot donate $mode -startTab more -demoMore donate
+            shot notifications $mode -startTab more -demoMore notifications
+            shot player $mode -demoPlayer YES
+            shot search $mode -demoSearch YES
+            shot search-results $mode -demoSearch YES -demoQuery daf
+          done
+          # The largest text size (Settings > Accessibility > Larger Text).
+          xcrun simctl ui "$DEV" content_size accessibility-extra-extra-extra-large || true
+          shot bigtext-home light
+          shot bigtext-daf light -startTab daf
+          shot bigtext-playlist light -startTab series -demoSeries "Parsha And Machshava"
+          shot bigtext-map light -startTab daf -demoMap YES
+          shot bigtext-player light -demoPlayer YES
+          shot bigtext-more light -startTab more
+          xcrun simctl ui "$DEV" content_size large || true
+          # iPhone, landscape (the app turns itself sideways in screenshot mode): every page.
           ROT=1
           shot iphone-land-home light -landscape YES
+          shot iphone-land-daf light -landscape YES -startTab daf
+          shot iphone-land-series light -landscape YES -startTab series
+          shot iphone-land-saved dark -landscape YES -startTab saved
+          shot iphone-land-more light -landscape YES -startTab more
           shot iphone-land-map light -landscape YES -startTab daf -demoMap YES
+          shot iphone-land-speaker light -landscape YES -startTab series -demoSpeaker YES
+          shot iphone-land-topic light -landscape YES -startTab series -demoTopic YES
+          shot iphone-land-playlist dark -landscape YES -startTab series -demoSeries "Parsha And Machshava"
+          shot iphone-land-section light -landscape YES -startTab series -demoSection YES
+          shot iphone-land-donate light -landscape YES -startTab more -demoMore donate
           shot iphone-land-player light -landscape YES -demoPlayer YES
+          shot iphone-land-search light -landscape YES -demoSearch YES
+          shot iphone-land-search-results light -landscape YES -demoSearch YES -demoQuery parsha
+          ROT=
           xcrun simctl shutdown "$DEV" || true
+
+          # Small iPhone (16e or SE), portrait and landscape: the tightest widths and heights.
+          DEV=$(pick "iPhone 16e"); [ -z "$DEV" ] && DEV=$(pick "iPhone SE")
+          if [ -n "$DEV" ]; then
+            setup
+            shot small-seeded light -demoSeed YES
+            shot small-home light
+            shot small-daf light -startTab daf
+            shot small-playlist light -startTab series -demoSeries "Parsha And Machshava"
+            shot small-map light -startTab daf -demoMap YES
+            shot small-player light -demoPlayer YES
+            shot small-search light -demoSearch YES
+            ROT=1
+            shot small-land-home light -landscape YES
+            shot small-land-daf light -landscape YES -startTab daf
+            shot small-land-saved light -landscape YES -startTab saved
+            shot small-land-playlist light -landscape YES -startTab series -demoSeries "Parsha And Machshava"
+            shot small-land-player light -landscape YES -demoPlayer YES
+            ROT=
+            xcrun simctl shutdown "$DEV" || true
+          else
+            echo "No small iPhone simulator; skipping"
+          fi
 
           # iPad, portrait and landscape
           DEV=$(pick "iPad Air"); [ -z "$DEV" ] && DEV=$(pick "iPad")
@@ -119,6 +175,8 @@ jobs:
             shot ipad-home light
             shot ipad-daf light -startTab daf
             shot ipad-saved light -startTab saved
+            shot ipad-playlist light -startTab series -demoSeries "Parsha And Machshava"
+            shot ipad-section light -startTab series -demoSection YES
             shot ipad-player light -demoPlayer YES
             # iPadOS ignores an app's request to rotate, so rotate the simulator itself
             # (Device > Rotate Left in the Simulator app). If that isn't allowed on this
@@ -134,6 +192,11 @@ jobs:
             shot ipad-land-daf light -startTab daf
             shot ipad-land-map light -startTab daf -demoMap YES
             shot ipad-land-series light -startTab series
+            shot ipad-land-playlist dark -startTab series -demoSeries "Parsha And Machshava"
+            shot ipad-land-section light -startTab series -demoSection YES
+            shot ipad-land-speaker light -startTab series -demoSpeaker YES
+            shot ipad-land-topic light -startTab series -demoTopic YES
+            shot ipad-land-donate light -startTab more -demoMore donate
             shot ipad-land-saved light -startTab saved
             shot ipad-land-more light -startTab more
             shot ipad-land-player light -demoPlayer YES
@@ -152,6 +215,7 @@ jobs:
             shot duo-series light -startTab series
             shot duo-topic light -startTab series -demoTopic YES
             shot duo-saved light -startTab saved
+            shot duo-playlist light -startTab series -demoSeries "Parsha And Machshava"
             shot duo-player light -demoPlayer YES
             shot duo-land-home light -landscape YES
             shot duo-land-map light -landscape YES -startTab daf -demoMap YES

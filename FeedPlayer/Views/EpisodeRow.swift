@@ -174,7 +174,7 @@ struct Artwork: View {
         } placeholder: {
             if let badge, url == nil {
                 ZStack {
-                    Color(hex: tint) ?? Color.appBlue
+                    Color(hex: tint) ?? Color.appBlueFill
                     Text(badge).font(.system(size: size * 0.32, weight: .heavy)).foregroundStyle(.white)
                 }
             } else {

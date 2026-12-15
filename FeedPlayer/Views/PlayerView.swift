@@ -53,6 +53,8 @@ struct PlayerView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
             .appBackground()
+            // Like Apple's own players: past this size the controls ran off the screen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
         }
     }
@@ -97,8 +99,10 @@ struct PlayerView: View {
     private var transport: some View {
         HStack(spacing: 44) {
             Button { player.skip(by: -15); backTaps += 1 } label: {
-                SkipIcon(name: "gobackward.15", turn: -1, taps: backTaps).font(.system(size: min(controlIcon, 44)))
+                Image(systemName: "gobackward.15").font(.system(size: min(controlIcon, 44)))
             }
+                .buttonStyle(ShrinkOnPress())
+                .sensoryFeedback(.impact(weight: .light), trigger: backTaps)
                 .accessibilityLabel("Skip back 15 seconds")
             Button { player.togglePlayPause() } label: {
                 SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
@@ -110,8 +114,10 @@ struct PlayerView: View {
             }
             .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
             Button { player.skip(by: 30); forwardTaps += 1 } label: {
-                SkipIcon(name: "goforward.30", turn: 1, taps: forwardTaps).font(.system(size: min(controlIcon, 44)))
+                Image(systemName: "goforward.30").font(.system(size: min(controlIcon, 44)))
             }
+                .buttonStyle(ShrinkOnPress())
+                .sensoryFeedback(.impact(weight: .light), trigger: forwardTaps)
                 .accessibilityLabel("Skip forward 30 seconds")
         }
         .foregroundStyle(.primary)
@@ -186,25 +192,19 @@ struct PlayerView: View {
     private func rateLabel(_ r: Float) -> String { r == r.rounded() ? "\(Int(r))×" : "\(r.formatted())×" }
 }
 
-/// Skip back / forward: each tap spins the arrow once around in its direction
-/// (back turns counterclockwise), like Apple Podcasts. Still with Reduce Motion.
-private struct SkipIcon: View {
-    let name: String
-    /// -1 counterclockwise, 1 clockwise.
-    let turn: Double
-    let taps: Int
+/// Skip back / forward: the icon shrinks while pressed and springs back on release,
+/// like Apple Podcasts. A fixed-size frame, so the row never shifts. Reduce Motion
+/// keeps the size and dims it instead.
+struct ShrinkOnPress: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        Image(systemName: name)
-            .keyframeAnimator(initialValue: 0.0, trigger: taps) { icon, angle in
-                icon.rotationEffect(.degrees(reduceMotion ? 0 : angle))
-            } keyframes: { _ in
-                CubicKeyframe(360 * turn, duration: 0.45)
-                // A full turn looks the same as none: settle back at 0 for the next tap.
-                MoveKeyframe(0)
-            }
-            .sensoryFeedback(.impact(weight: .light), trigger: taps)
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.8 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.5 : 1)
+            .animation(.spring(duration: 0.25, bounce: 0.4), value: configuration.isPressed)
     }
 }
 
@@ -249,7 +249,7 @@ private struct DownloadButton: View {
                 case .downloaded:
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.appBlue)
                 case .failed:
-                    Image(systemName: "exclamationmark.arrow.circlepath").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.arrow.circlepath").foregroundStyle(Color.appWarning)
                 case .none:
                     Image(systemName: "arrow.down.to.line")
                 }

@@ -33,6 +33,10 @@ struct DonateView: View {
             .frame(maxWidth: 1000)
             .frame(maxWidth: .infinity)
         }
+        // Links (PayPal, Call, Email) look and press exactly like the buttons
+        // (Copy address, Copy Zelle email): the same plain style, text not blue.
+        .buttonStyle(.plain)
+        .tint(.primary)
         .navigationTitle("Donate")
         .withMiniPlayer()
     }
@@ -106,6 +110,8 @@ struct DonateView: View {
     private func secondaryLabel(_ title: String) -> some View {
         Text(title).font(.headline).frame(maxWidth: .infinity).frame(height: 46)
             .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
-            .foregroundStyle(.primary)
+            // Color.primary, not .primary: inside a Link, .primary takes the link's blue,
+            // which on this grey fails contrast in dark mode.
+            .foregroundStyle(Color.primary)
     }
 }

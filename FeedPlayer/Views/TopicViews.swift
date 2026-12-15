@@ -103,6 +103,7 @@ struct TopicView: View {
         let kinds = filters(for: hits)
         let shown = filter == "all" ? hits : hits.filter { $0.playlist.category == filter }
         let lists = grouped(shown)
+        ScrollViewReader { proxy in
         List {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(hits.count.formatted()) shiurim · \(grouped(hits).count) playlists")
@@ -124,6 +125,7 @@ struct TopicView: View {
                 }
             }
             .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            .id("top")
 
             if lists.count > 1 {
                 Text("Playlists").font(.title3.bold())
@@ -162,6 +164,10 @@ struct TopicView: View {
             ForEach(shown, id: \.episode.id) { EpisodeRow(episode: $0.episode).listRowBackground(Color.clear) }
         }
         .listStyle(.plain)
+        .startsAtTop(proxy)
+        // A new filter starts its list from the top too.
+        .onChange(of: filter) { withAnimation { proxy.scrollTo("top", anchor: .top) } }
+        }
         .navigationTitle(topic.name)
         .withMiniPlayer()
     }
