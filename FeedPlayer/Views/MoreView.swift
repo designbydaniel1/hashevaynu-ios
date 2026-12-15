@@ -93,6 +93,7 @@ struct MoreView: View {
             row("Email", Links.zelleEmail, url: Links.email)
             row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
             row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
+            row("Website", "hashevaynu.org", url: Links.website)
             Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
                 .confirmationDialog("Directions to Hashevaynu", isPresented: $directionsChoice) {
                     Button("Apple Maps") { UIApplication.shared.open(appleMaps) }
