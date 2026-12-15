@@ -195,7 +195,7 @@ struct PlayerView: View {
 /// Skip back / forward: the icon shrinks while pressed and springs back on release,
 /// like Apple Podcasts. A fixed-size frame, so the row never shifts. Reduce Motion
 /// keeps the size and dims it instead.
-private struct ShrinkOnPress: ButtonStyle {
+struct ShrinkOnPress: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {

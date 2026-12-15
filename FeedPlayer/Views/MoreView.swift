@@ -218,7 +218,7 @@ struct MoreView: View {
                 Text(detail).font(.caption).foregroundStyle(Color.appSecondary)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
         }
         .contentShape(Rectangle())
     }
@@ -254,7 +254,7 @@ struct MoreView: View {
                 if let detail { Text(detail).font(.caption).foregroundStyle(Color.appSecondary) }
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
         }
     }
 }

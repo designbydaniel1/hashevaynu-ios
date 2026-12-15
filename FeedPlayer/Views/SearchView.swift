@@ -272,7 +272,7 @@ struct SearchView: View {
                             Text(s.subtitle).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
                     }
                     .padding(.horizontal).padding(.vertical, 8)
                 }

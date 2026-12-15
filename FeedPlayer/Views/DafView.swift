@@ -157,7 +157,7 @@ struct DafView: View {
                 }
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
         }
         .padding(.horizontal).padding(.vertical, 10)
         .contentShape(Rectangle())

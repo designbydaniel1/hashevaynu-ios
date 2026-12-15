@@ -40,6 +40,7 @@ struct MiniPlayerView: View {
                 Button { player.skip(by: 30) } label: {
                     Image(systemName: "goforward.30").font(.body.weight(.semibold)).frame(width: 44, height: 44)
                 }
+                .buttonStyle(ShrinkOnPress())
                 .accessibilityLabel("Skip forward 30 seconds")
             }
             .foregroundStyle(.primary)

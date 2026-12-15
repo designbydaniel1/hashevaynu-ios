@@ -54,7 +54,7 @@ struct SeriesListView: View {
                             Text("\(s.episodes.count) shiurim").font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").foregroundStyle(Color.appSecondary)
                     }
                     .padding(.horizontal).padding(.vertical, 8)
                 }
@@ -127,7 +127,7 @@ private struct SpeakersRow: View {
                             Text(topics(sp)).font(.caption).foregroundStyle(Color.appSecondary)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.appSecondary)
                     }
                     .padding(.horizontal).padding(.vertical, 10)
                     .contentShape(Rectangle())
