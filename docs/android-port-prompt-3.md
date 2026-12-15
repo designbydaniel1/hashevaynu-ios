@@ -246,7 +246,8 @@ word "Downloaded".
 
 **Player**
 - The Saved bookmark is brand blue when saved.
-- Back 15 and forward 30: the arrow icon spins once on each tap (`rotate` animation, about 0.35 s).
+- Back 15 and forward 30 (and the mini player's 30): the button shrinks slightly while pressed and springs
+  back on release, like Apple Podcasts. No spin.
 
 **Images**
 - Covers in lazy lists must not stay on the placeholder. Use Coil with memory and disk cache, and retry a
