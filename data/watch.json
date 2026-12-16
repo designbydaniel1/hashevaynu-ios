@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T03:49:40Z",
+ "updated": "2026-12-16T15:29:58Z",
  "today": {
   "id": "2457412983",
   "title": "Eirachin 28a-28b (Daf Yomi)",
@@ -259,6 +259,15 @@
   ]
  },
  "latest": [
+  {
+   "id": "2457857214",
+   "title": "Vayigash 5787 - moonLight of Emuna - R' Dov Elias",
+   "playlist": "moonLight of Emuna - R' Dov Elias 5787",
+   "uploaded": "2026-12-16T05:58:27Z",
+   "duration": 960,
+   "audio": "https://feeds.soundcloud.com/stream/2457857214-user-964674366-190790323-vayigash-5787-moonlight-of.mp3",
+   "artwork": "https://i1.sndcdn.com/artworks-elPTz1wnCay9SS6L-ppo6HQ-t500x500.jpg"
+  },
   {
    "id": "2457424335",
    "title": "Mishnah Berurah Yomi: Siman 76 Seif 7-8 and Siman 77 Sief 1",
@@ -609,15 +618,6 @@
    "duration": 407,
    "audio": "https://feeds.soundcloud.com/stream/2444045106-user-964674366-190790323-mishnah-berurah-yomi-siman-70.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-ekw6snyFFIy4l2Nx-hV69sg-t500x500.jpg"
-  },
-  {
-   "id": "2443937760",
-   "title": "Eirachin 7a-7b (Daf Yomi)",
-   "playlist": "Eirachin",
-   "uploaded": "2026-11-24T14:42:28Z",
-   "duration": 2511,
-   "audio": "https://feeds.soundcloud.com/stream/2443937760-user-964674366-190790323-eirachin-7a-7b-daf-yomi.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
   }
  ]
 }
