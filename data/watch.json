@@ -1,18 +1,27 @@
 {
- "updated": "2026-12-16T23:09:13Z",
+ "updated": "2026-12-17T19:08:57Z",
  "today": {
-  "id": "2458067820",
-  "title": "Eirachin 29a-29b (Daf Yomi)",
+  "id": "2458745607",
+  "title": "Eirachin 30a-30b (Daf Yomi)",
   "playlist": "Eirachin",
-  "uploaded": "2026-12-16T15:37:03Z",
-  "duration": 2522,
-  "audio": "https://feeds.soundcloud.com/stream/2458067820-user-964674366-190790323-eirachin-29a-29b-daf-yomi.mp3",
+  "uploaded": "2026-12-17T13:37:35Z",
+  "duration": 2179,
+  "audio": "https://feeds.soundcloud.com/stream/2458745607-user-964674366-190790323-eirachin-30a-30b-daf-yomi.mp3",
   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
  },
  "masechta": {
   "title": "Eirachin",
   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg",
   "shiurim": [
+   {
+    "id": "2458745607",
+    "title": "Eirachin 30a-30b (Daf Yomi)",
+    "playlist": "Eirachin",
+    "uploaded": "2026-12-17T13:37:35Z",
+    "duration": 2179,
+    "audio": "https://feeds.soundcloud.com/stream/2458745607-user-964674366-190790323-eirachin-30a-30b-daf-yomi.mp3",
+    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+   },
    {
     "id": "2458067820",
     "title": "Eirachin 29a-29b (Daf Yomi)",
@@ -268,6 +277,15 @@
   ]
  },
  "latest": [
+  {
+   "id": "2458745607",
+   "title": "Eirachin 30a-30b (Daf Yomi)",
+   "playlist": "Eirachin",
+   "uploaded": "2026-12-17T13:37:35Z",
+   "duration": 2179,
+   "audio": "https://feeds.soundcloud.com/stream/2458745607-user-964674366-190790323-eirachin-30a-30b-daf-yomi.mp3",
+   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+  },
   {
    "id": "2458068531",
    "title": "Semicha Shiurim: Basar B'Chalav 30- Siman 94:5",
@@ -617,15 +635,6 @@
    "uploaded": "2026-11-24T17:39:18Z",
    "duration": 379,
    "audio": "https://feeds.soundcloud.com/stream/2444060409-user-964674366-190790323-mishnah-berurah-yomi-582502914.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-ekw6snyFFIy4l2Nx-hV69sg-t500x500.jpg"
-  },
-  {
-   "id": "2444050164",
-   "title": "Mishnah Berurah Yomi: Siman 71 Seif 1",
-   "playlist": "Halacha- Mishnah Berurah Volume 1",
-   "uploaded": "2026-11-24T17:33:56Z",
-   "duration": 315,
-   "audio": "https://feeds.soundcloud.com/stream/2444050164-user-964674366-190790323-mishnah-berurah-yomi-siman-71.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-ekw6snyFFIy4l2Nx-hV69sg-t500x500.jpg"
   }
  ]
