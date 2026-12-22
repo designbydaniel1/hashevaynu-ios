@@ -17,6 +17,8 @@ extension Series {
 /// The spotlight card above the Halacha section on the Series tab.
 struct AssortedHalachosCard: View {
     let series: Series
+    /// Stretch to the height of the card beside it (the wide layout).
+    var fill = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -62,6 +64,7 @@ struct AssortedHalachosCard: View {
         }
         .foregroundStyle(.white)
         .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .topLeading)
         .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 18))
     }
 

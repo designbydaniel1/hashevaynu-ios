@@ -4,6 +4,8 @@ struct SeriesListView: View {
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
     @Environment(AppNavigation.self) private var nav
+    @Environment(\.isWide) private var wide
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         @Bindable var nav = nav
@@ -18,9 +20,21 @@ struct SeriesListView: View {
                         // Daf Yomi masechtos live on the Daf tab.
                         ForEach(playlists.sections.filter { $0.id != "daf" }) { section in
                             if section.id == "halacha", let halachos = playlists.playlists.first(where: \.isAssortedHalachos) {
-                                AssortedHalachosCard(series: halachos).padding(.horizontal)
+                                spotlight(halachos)
                             }
-                            SectionRow(title: section.title, items: section.playlists)
+                            if let gemara = besideYomTov, section.id == "gemara" {
+                                // Drawn on Yomim Tovim's line, below.
+                                if gemara.id != section.id { SectionRow(title: section.title, items: section.playlists) }
+                            } else if let gemara = besideYomTov, section.id == "yomtov" {
+                                HStack(alignment: .top, spacing: 0) {
+                                    SectionRow(title: section.title, items: section.playlists)
+                                    // Only as wide as its covers, so Yomim Tovim gets the rest.
+                                    SectionRow(title: gemara.title, items: gemara.playlists)
+                                        .frame(width: CGFloat(min(gemara.playlists.count, 2)) * 152 + 20)
+                                }
+                            } else {
+                                SectionRow(title: section.title, items: section.playlists)
+                            }
                         }
                         SpeakersRow(playlists: playlists.playlists)
                         TopicsSection()
@@ -38,6 +52,26 @@ struct SeriesListView: View {
             .withMiniPlayer()
         }
         .refreshHeader()
+    }
+
+    /// Wide windows (iPad): Gemara shares Yomim Tovim's line, when both are there.
+    private var besideYomTov: PlaylistSection? {
+        guard wide, !typeSize.isAccessibilitySize, playlists.sections.contains(where: { $0.id == "yomtov" }) else { return nil }
+        return playlists.sections.first { $0.id == "gemara" }
+    }
+
+    /// The Halacha Q&A card. On wide windows (iPad) today's daf sits beside it, the same size.
+    @ViewBuilder private func spotlight(_ halachos: Series) -> some View {
+        if wide, !typeSize.isAccessibilitySize, let daf = Shiurim.latestDaf(feed: feed, playlists: playlists) {
+            HStack(spacing: 16) {
+                AssortedHalachosCard(series: halachos, fill: true)
+                LatestShiurCard(episode: daf, fill: true, eyebrow: "LATEST DAF", source: .playlist)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal)
+        } else {
+            AssortedHalachosCard(series: halachos).padding(.horizontal)
+        }
     }
 
     /// The 5 most recently published playlists, not counting Daf Yomi.

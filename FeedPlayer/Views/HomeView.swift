@@ -186,6 +186,9 @@ struct LatestShiurCard: View {
     let episode: Episode
     /// Stretch to the height of the card beside it (the wide home layout).
     var fill = false
+    var eyebrow = "LATEST SHIUR"
+    /// Where Play carries on from (a daf goes on through its masechta).
+    var source: PlaySource = .feed
     @Environment(AudioPlayer.self) private var player
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -196,7 +199,7 @@ struct LatestShiurCard: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 12) {
             row {
-                Text("LATEST SHIUR").font(.caption.weight(.bold)).tracking(1)
+                Text(eyebrow).font(.caption.weight(.bold)).tracking(1)
                 if !typeSize.isAccessibilitySize { Spacer() }
                 Text(Shiurim.meta(episode)).font(.caption)
             }
@@ -212,7 +215,7 @@ struct LatestShiurCard: View {
                 Text(Shiurim.speaker(of: episode)).font(.subheadline)
                 if !typeSize.isAccessibilitySize { Spacer() }
                 Button {
-                    playing ? player.pause() : player.play(episode)
+                    playing ? player.pause() : player.play(episode, from: source)
                 } label: {
                     Label(playing ? "Pause" : "Play", systemImage: playing ? "pause.fill" : "play.fill")
                         .font(.headline)
