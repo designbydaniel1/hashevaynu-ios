@@ -78,7 +78,7 @@ jobs:
           shot() { name=$1; mode=$2; shift 2
             xcrun simctl ui "$DEV" appearance $mode
             xcrun simctl terminate "$DEV" org.hashevaynu.app || true
-            xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
+            xcrun simctl launch "$DEV" org.hashevaynu.app "$@" -restore NO
             sleep ${SHOT_WAIT:-14}
             xcrun simctl io "$DEV" screenshot "shots/$name-$mode.png"
             # Landscape shots come out portrait-shaped; turn them so they read the right way up.
@@ -244,7 +244,7 @@ jobs:
             mkdir -p "appstore/$dir"
             xcrun simctl terminate "$DEV" "$BUNDLE" || true
             # No announcement tile in the store shots.
-            xcrun simctl launch "$DEV" "$BUNDLE" -hideAnnouncement YES "$@"
+            xcrun simctl launch "$DEV" "$BUNDLE" -hideAnnouncement YES "$@" -restore NO
             sleep ${SHOT_WAIT:-16}
             xcrun simctl io "$DEV" screenshot "appstore/$dir/$name.png"; }
 

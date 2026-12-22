@@ -66,11 +66,20 @@ struct RootView: View {
         // The Dark mode switch also sets the window itself. preferredColorScheme alone
         // can leave the player sheet half in the old mode (white text on the light page
         // after switching back and forth), because the sheet's own colours follow the window.
-        .onAppear { applyTheme() }
+        .onAppear {
+            applyTheme()
+            nav.restore(hasShiur: player.current != nil)
+        }
         .onChange(of: theme) { applyTheme() }
         // Fresh data on launch, and each time the app comes back to the front.
         .task { await RefreshCenter.shared.refreshAll() }
+        .task { player.preload() }
         .onChange(of: scenePhase) { old, phase in
+            // Leaving the screen (or being swiped away): keep the place in the shiur and the app.
+            if phase != .active {
+                player.savePosition()
+                nav.save()
+            }
             if phase == .active && old == .background { Task { await RefreshCenter.shared.refreshAll() } }
         }
         // Screenshot mode for the build job: `-startTab daf`, `-demoPlayer YES`, `-demoSearch YES`.

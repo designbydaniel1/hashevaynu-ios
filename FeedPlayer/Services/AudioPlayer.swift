@@ -44,7 +44,7 @@ final class AudioPlayer {
             forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main
         ) { [weak self] time in
             MainActor.assumeIsolated {
-                guard let self, !self.isScrubbing else { return }
+                guard let self, !self.isScrubbing, self.player.currentItem != nil else { return }
                 self.currentTime = time.seconds.isFinite ? time.seconds : 0
                 if let d = self.player.currentItem?.duration.seconds, d.isFinite, d > 0 {
                     self.duration = d
@@ -67,6 +67,36 @@ final class AudioPlayer {
             stopped: { [weak self] in self?.stoppedOnItsOwn() },
             resume: { [weak self] in self?.play() },
             restoreSession: { Self.setUpSession() })
+        restoreLast()
+    }
+
+    // MARK: The shiur you were on
+
+    private struct Last: Codable { let episode: Episode; let source: PlaySource }
+    private static let lastKey = "resume.shiur"
+
+    /// Puts the last shiur back in the player, paused where it stopped.
+    private func restoreLast() {
+        guard Resume.isOn, let data = UserDefaults.standard.data(forKey: Self.lastKey),
+              let last = try? JSONDecoder().decode(Last.self, from: data) else { return }
+        current = last.episode
+        source = last.source
+        duration = last.episode.duration ?? 0
+        currentTime = library.position(for: last.episode)
+        lastSaved = currentTime
+    }
+
+    private func rememberLast(_ episode: Episode) {
+        library.listened(to: episode)
+        if let data = try? JSONEncoder().encode(Last(episode: episode, source: source)) {
+            UserDefaults.standard.set(data, forKey: Self.lastKey)
+        }
+    }
+
+    /// Loads the restored shiur's audio without playing it, so Play starts at once.
+    /// Call when the app is on screen.
+    func preload() {
+        if let current, player.currentItem == nil { load(current, at: currentTime) }
     }
 
     /// Long spoken audio: plays with the screen locked and in the background,
@@ -82,11 +112,17 @@ final class AudioPlayer {
         if current?.id == episode.id { play(); return }
         savePosition()
         current = episode
+        rememberLast(episode)
         if library.finished.contains(episode.id) { library.markFinished(episode, false) }
         let resumeAt = library.position(for: episode)
         currentTime = resumeAt
         lastSaved = resumeAt
         duration = episode.duration ?? 0
+        load(episode, at: resumeAt > 5 ? resumeAt - 3 : 0)
+        play()
+    }
+
+    private func load(_ episode: Episode, at time: TimeInterval) {
         artwork = nil
         warmedNext = false
         retried = false
@@ -95,10 +131,9 @@ final class AudioPlayer {
         player.replaceCurrentItem(with: item)
         watchForFailure(of: item)
         observeEnd(of: item)
-        if resumeAt > 5 {
-            player.seek(to: CMTime(seconds: resumeAt - 3, preferredTimescale: 600))
+        if time > 0 {
+            player.seek(to: CMTime(seconds: time, preferredTimescale: 600))
         }
-        play()
         loadArtwork(for: episode)
     }
 
@@ -188,7 +223,12 @@ final class AudioPlayer {
     }
 
     func play() {
-        guard current != nil else { return }
+        guard let current else { return }
+        // Restored from last time and not loaded yet, or loading it failed (offline).
+        if player.currentItem == nil || player.currentItem?.status == .failed {
+            load(current, at: currentTime)
+        }
+        library.listened(to: current)
         interruptions?.listenerPlayed()
         try? AVAudioSession.sharedInstance().setActive(true)
         player.playImmediately(atRate: rate)
@@ -230,7 +270,7 @@ final class AudioPlayer {
         if !scrubbing { seek(to: currentTime) }
     }
 
-    private func savePosition() {
+    func savePosition() {
         guard let ep = current, currentTime > 0 else { return }
         // Within the last 30 seconds counts as finished.
         if duration > 0, currentTime > duration - 30 { library.markFinished(ep) }

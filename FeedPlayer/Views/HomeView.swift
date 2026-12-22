@@ -58,9 +58,12 @@ struct HomeView: View {
             .padding(.horizontal)
     }
 
+    /// Started and not finished, the one listened to last first.
     private var startedEpisodes: [Episode] {
-        Array(Shiurim.all(feed: feed, playlists: playlists)
+        let order = Dictionary(library.recent.enumerated().map { ($1, $0) }, uniquingKeysWith: min)
+        return Array(Shiurim.all(feed: feed, playlists: playlists)
             .filter { (library.progress(for: $0) ?? 0) > 0 && (library.progress(for: $0) ?? 0) < 1 }
+            .sorted { (order[$0.id] ?? .max) < (order[$1.id] ?? .max) }
             .prefix(10))
     }
 
