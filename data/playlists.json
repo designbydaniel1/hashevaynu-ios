@@ -30100,7 +30100,7 @@
    "badge": "34",
    "color": "#1D4E89",
    "link": "https://soundcloud.com/user-964674366-190790323/sets/34-daf-yomi-temurah",
-   "artwork": null,
+   "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg",
    "trackCount": 1,
    "created": "2026-12-22",
    "lastModified": "2026-12-22",
@@ -30114,7 +30114,7 @@
      "uploaded": "2026-12-22T13:22:56Z",
      "duration": 1398,
      "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
-     "artwork": null
+     "artwork": "https://i1.sndcdn.com/artworks-bpDUNUf7hEzaVQD9-YIDXxA-t500x500.jpg"
     }
    ]
   },
@@ -56070,5 +56070,5 @@
    ]
   }
  ],
- "updated": "2026-12-22T13:57:50Z"
+ "updated": "2026-12-22T15:59:17Z"
 }

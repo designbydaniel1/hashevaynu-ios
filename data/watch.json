@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T13:57:50Z",
+ "updated": "2026-12-22T15:59:17Z",
  "today": {
   "id": "2462024526",
   "title": "Temurah 2a-2b (Daf Yomi)",
@@ -7,11 +7,11 @@
   "uploaded": "2026-12-22T13:22:56Z",
   "duration": 1398,
   "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
-  "artwork": null
+  "artwork": "https://i1.sndcdn.com/artworks-bpDUNUf7hEzaVQD9-YIDXxA-t500x500.jpg"
  },
  "masechta": {
   "title": "Temurah",
-  "artwork": null,
+  "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg",
   "shiurim": [
    {
     "id": "2462024526",
@@ -20,7 +20,7 @@
     "uploaded": "2026-12-22T13:22:56Z",
     "duration": 1398,
     "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
-    "artwork": null
+    "artwork": "https://i1.sndcdn.com/artworks-bpDUNUf7hEzaVQD9-YIDXxA-t500x500.jpg"
    }
   ]
  },
@@ -32,7 +32,7 @@
    "uploaded": "2026-12-22T13:22:56Z",
    "duration": 1398,
    "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
-   "artwork": null
+   "artwork": "https://i1.sndcdn.com/artworks-bpDUNUf7hEzaVQD9-YIDXxA-t500x500.jpg"
   },
   {
    "id": "2460870432",
