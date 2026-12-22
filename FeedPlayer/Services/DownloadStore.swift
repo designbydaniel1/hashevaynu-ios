@@ -155,7 +155,8 @@ final class DownloadStore {
         let keep = Set(newest.map(\.id))
         let playing = AppServices.player.current?.id
         for ep in downloaded where autoIDs.contains(ep.id) && ep.id != playing {
-            let done = library.finished.contains(ep.id)
+            // A played shiur being listened to again (it has a position) stays.
+            let done = library.finished.contains(ep.id) && library.position(for: ep) == 0
             let untouched = library.position(for: ep) == 0
             if done || (!keep.contains(ep.id) && untouched) { deleteFile(ep) }
         }

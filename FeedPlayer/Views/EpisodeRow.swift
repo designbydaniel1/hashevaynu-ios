@@ -90,6 +90,7 @@ struct EpisodeRow: View {
     private var spokenDetails: String {
         var parts = [Shiurim.meta(episode)]
         if downloads.status(episode) == .downloaded { parts.append("Downloaded") }
+        if library.isSaved(episode) { parts.append("Saved") }
         if let p = library.progress(for: episode) {
             parts.append(p >= 1 ? "Played" : "\(Int(p * 100)) percent played")
         }
@@ -98,7 +99,7 @@ struct EpisodeRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            Artwork(url: episode.imageURL, size: 56, badge: episode.badge, tint: episode.tint)
+            Artwork(url: episode.imageURL, size: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(episode.title)
                     .font(.headline)
@@ -108,12 +109,7 @@ struct EpisodeRow: View {
                 HStack(spacing: 8) {
                     Text(Shiurim.meta(episode))
                         .font(.caption).foregroundStyle(Color.appSecondary)
-                    // Downloaded: a small bookmark, the same size as the Played check.
-                    if downloads.status(episode) == .downloaded {
-                        Image(systemName: "bookmark.fill")
-                            .font(.caption2).foregroundStyle(Color.appBlue)
-                    }
-                    progressBar
+                    badges
                         .motion(Motion.check, value: library.progress(for: episode) == 1)
                 }
             }
@@ -151,41 +147,44 @@ struct EpisodeRow: View {
         return p < 1 ? p : 0
     }
 
-    /// Finished: the Played check on the date line. (Progress is the ring around play.)
-    @ViewBuilder private var progressBar: some View {
-        if let p = library.progress(for: episode), p >= 1 {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption2).foregroundStyle(Color.appBlue)
-                .transition(.successCheck)
+    /// Downloaded, Saved and Played marks on the date line. (Progress is the ring around play.)
+    private var badges: some View {
+        HStack(spacing: 5) {
+            if downloads.status(episode) == .downloaded {
+                Image(systemName: "arrow.down.circle.fill")
+            }
+            if library.isSaved(episode) {
+                Image(systemName: "bookmark.fill")
+            }
+            if let p = library.progress(for: episode), p >= 1 {
+                Image(systemName: "checkmark.circle.fill")
+                    .transition(.successCheck)
+            }
         }
+        .font(.caption2).foregroundStyle(Color.appBlue)
     }
 }
 
 struct Artwork: View {
     let url: URL?
     let size: CGFloat
-    /// Designed tile shown when there is no artwork.
-    var badge: String? = nil
-    var tint: String? = nil
 
     var body: some View {
         CachedImage(url: url) { image in
             image.resizable().scaledToFill()
         } placeholder: {
-            if let badge, url == nil {
-                ZStack {
-                    Color(hex: tint) ?? Color.appBlueFill
-                    Text(badge).font(.system(size: size * 0.32, weight: .heavy)).foregroundStyle(.white)
-                }
-            } else {
-                ZStack {
-                    Color.secondary.opacity(0.2)
-                    Image(systemName: "music.note").foregroundStyle(Color.appSecondary)
-                }
-            }
+            DefaultThumbnail()
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.12))
+    }
+}
+
+/// The Hashevaynu mark on brand blue: any shiur or series with no cover, and while one loads.
+struct DefaultThumbnail: View {
+    var body: some View {
+        Image("DefaultThumb").resizable().scaledToFill()
+            .accessibilityHidden(true)
     }
 }
 

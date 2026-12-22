@@ -60,7 +60,7 @@ struct PlayerView: View {
     }
 
     private func artwork(_ ep: Episode, size: CGFloat) -> some View {
-        Artwork(url: ep.imageURL, size: size, badge: ep.badge, tint: ep.tint)
+        Artwork(url: ep.imageURL, size: size)
             .shadow(color: .black.opacity(0.2), radius: 20, y: 12)
             .scaleEffect(player.isPlaying ? 1 : 0.9)
             .animation(.spring(duration: 0.35, bounce: 0.3), value: player.isPlaying)

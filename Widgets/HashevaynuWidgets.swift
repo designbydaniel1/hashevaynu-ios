@@ -111,22 +111,20 @@ enum CoverCache {
     }
 }
 
-/// Cover art. On a tinted or clear Home Screen it stays in full color
-/// instead of turning into a flat tinted square.
+/// Cover art, or the default Hashevaynu thumbnail. On a tinted or clear Home Screen
+/// it stays in full color instead of turning into a flat tinted square.
 private struct Cover: View {
     let image: UIImage?
     /// nil: as tall as the space it is given, and square.
     var size: CGFloat?
     var body: some View {
-        Color.white.opacity(0.2)
+        Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let image {
-                    if #available(iOS 18.0, *) {
-                        Image(uiImage: image).resizable().widgetAccentedRenderingMode(.fullColor).scaledToFill()
-                    } else {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    }
+                if #available(iOS 18.0, *) {
+                    art.resizable().widgetAccentedRenderingMode(.fullColor).scaledToFill()
+                } else {
+                    art.resizable().scaledToFill()
                 }
             }
             .frame(width: size, height: size)
@@ -134,6 +132,8 @@ private struct Cover: View {
             // Without a set size, take the full height before the text beside it.
             .layoutPriority(size == nil ? 1 : 0)
     }
+
+    private var art: Image { image.map { Image(uiImage: $0) } ?? Image("DefaultThumb") }
 }
 
 /// A white pill or circle with brand-blue content. On a tinted or clear Home Screen
@@ -165,7 +165,13 @@ struct TodayDafView: View {
         content
             .widgetURL(dafURL(entry.today))
             .containerBackground(for: .widget) {
-                if family.isAccessory { Color.clear } else { brandBlue }
+                if family.isAccessory {
+                    Color.clear
+                } else {
+                    LinearGradient(colors: [Color(red: 0x0E / 255, green: 0x72 / 255, blue: 1),
+                                            Color(red: 0, green: 0x44 / 255, blue: 0xAD / 255)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
             }
     }
 
@@ -191,27 +197,45 @@ struct TodayDafView: View {
                 Text(entry.today?.meta ?? "Hashevaynu").font(.caption2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        case .systemMedium:
-            HStack(spacing: 14) {
-                Cover(image: entry.today?.artwork.flatMap { entry.covers[$0] })
-                dafText
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, alignment: .leading)
         default:
-            dafText.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            daily.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 
-    private var dafText: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("TODAY’S DAF").font(.caption2.weight(.bold)).opacity(0.85)
-            Text(title).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.8)
+    /// "Temurah 2a-2b" as the masechta over the daf.
+    private var titleParts: (masechta: String?, daf: String) {
+        let words = title.split(separator: " ")
+        guard words.count > 1, let last = words.last else { return (nil, title) }
+        return (words.dropLast().joined(separator: " "), String(last))
+    }
+
+    private var daily: some View {
+        let parts = titleParts
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "book.fill").font(.system(size: 10, weight: .bold))
+                    .frame(width: 22, height: 22)
+                    .background(.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 7))
+                Text("DAF YOMI").font(.system(size: 10, weight: .bold)).tracking(0.8)
+            }
             Spacer(minLength: 2)
-            Label(entry.today?.meta ?? "Play", systemImage: "play.fill")
-                .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .pill(Capsule())
+            if let masechta = parts.masechta {
+                Text(masechta).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Text(parts.daf).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(entry.today?.meta ?? "Hashevaynu").font(.caption2).opacity(0.85).lineLimit(1)
+            Spacer(minLength: 4)
+            if let today = entry.today {
+                Button(intent: PlayShiurIntent(trackID: today.id)) {
+                    Label("Play", systemImage: "play.fill")
+                        .font(.caption.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .pill(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play \(today.shortTitle)")
+            }
         }
     }
 }
@@ -228,41 +252,68 @@ struct TodayDafWidget: Widget {
 // MARK: Latest shiurim
 
 struct LatestView: View {
-    @Environment(\.widgetFamily) private var family
     let entry: ShiurimEntry
 
     var body: some View {
-        let rows = Array(entry.latest.prefix(family == .systemLarge ? 4 : 2))
-        VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 8) {
-            Text("Latest shiurim").font(.caption.weight(.bold)).foregroundStyle(brandBlue)
+        let rows = Array(entry.latest.prefix(4))
+        VStack(alignment: .leading, spacing: 0) {
+            header.padding(.bottom, 8)
             if rows.isEmpty {
                 Text("Open Hashevaynu to load shiurim.").font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(rows) { s in
-                Link(destination: URL(string: "hashevaynu://play/\(s.id)")!) {
-                    HStack(spacing: 10) {
-                        Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: family == .systemLarge ? 52 : 40)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.shortTitle).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text("\(s.playlist) · \(s.meta)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "play.circle.fill").font(.title3).foregroundStyle(brandBlue)
-                    }
-                }
+                Divider()
+                row(s).frame(maxHeight: .infinity)
             }
-            Spacer(minLength: 0)
+            if rows.isEmpty { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.colorScheme, .light)
         .containerBackground(for: .widget) { Color(red: 0xF8 / 255, green: 0xF6 / 255, blue: 0xF1 / 255) }
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            Cover(image: nil, size: 26)
+            Text("Latest Shiurim").font(.subheadline.weight(.bold)).foregroundStyle(.black)
+            Spacer(minLength: 0)
+            Link(destination: dafURL(entry.today)) {
+                Text("Today’s Daf").font(.caption.weight(.bold)).foregroundStyle(brandBlue)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(brandBlue.opacity(0.12), in: Capsule())
+            }
+        }
+    }
+
+    private func row(_ s: WatchShiur) -> some View {
+        HStack(spacing: 10) {
+            // The row opens the app on this shiur; its button plays it without opening.
+            Link(destination: URL(string: "hashevaynu://play/\(s.id)")!) {
+                HStack(spacing: 10) {
+                    Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.shortTitle).font(.subheadline.weight(.semibold)).foregroundStyle(.black).lineLimit(1)
+                        Text("\(s.playlist) · \(s.meta)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            Button(intent: PlayShiurIntent(trackID: s.id)) {
+                Image(systemName: "play.fill").font(.caption.weight(.bold))
+                    .foregroundStyle(brandBlue)
+                    .frame(width: 32, height: 32)
+                    .background(brandBlue.opacity(0.12), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play \(s.shortTitle)")
+        }
     }
 }
 
 struct LatestWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "Latest", provider: ShiurimProvider()) { LatestView(entry: $0) }
-            .configurationDisplayName("Latest shiurim")
+            .configurationDisplayName("Latest Shiurim")
             .description("The newest shiurim from Hashevaynu.")
             .supportedFamilies([.systemLarge])
     }
@@ -311,37 +362,49 @@ struct PlayerView: View {
                 playButton(s, size: 34)
             }
             Spacer(minLength: 2)
-            Text("LATEST").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
+            Text("LATEST SHIUR").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
             Text(s.shortTitle).font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85)
             Text(s.meta).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
         }
     }
 
+    /// The small widget's layout, plus Play and Today's Daf side by side.
     private func medium(_ s: WatchShiur) -> some View {
-        HStack(spacing: 14) {
-            // As tall as the widget allows, so it fits every iPhone and iPad.
-            Cover(image: s.artwork.flatMap { entry.covers[$0] })
-            VStack(alignment: .leading, spacing: 3) {
-                Text("LATEST SHIUR").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
-                Text(s.shortTitle).font(.headline).lineLimit(2)
-                Text("\(s.playlist) · \(s.meta)").font(.caption).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
-                Spacer(minLength: 4)
-                HStack(spacing: 8) {
-                    Button(intent: PlayShiurIntent(trackID: s.id)) {
-                        Label("Play", systemImage: "play.fill").font(.caption.weight(.bold))
-                            .padding(.horizontal, 14).padding(.vertical, 7)
-                            .pill(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    if let today = entry.today, today.id != s.id {
-                        Link(destination: dafURL(today)) {
-                            Text("Daf: \(today.daf)").font(.caption.weight(.semibold))
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(.white.opacity(0.18), in: Capsule())
-                        }
-                    }
+        // A two-line title where it fits; one line on the shortest widgets.
+        ViewThatFits(in: .vertical) {
+            mediumStack(s, titleLines: 2)
+            mediumStack(s, titleLines: 1)
+        }
+    }
+
+    private func mediumStack(_ s: WatchShiur, titleLines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .top) {
+                Cover(image: s.artwork.flatMap { entry.covers[$0] }, size: 36)
+                Spacer(minLength: 0)
+                playButton(s, size: 32)
+            }
+            Spacer(minLength: 2)
+            Text("LATEST SHIUR").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0x5F / 255, green: 0xA3 / 255, blue: 1))
+            Text(s.shortTitle).font(.footnote.weight(.semibold)).lineLimit(titleLines)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("\(s.playlist) · \(s.meta)").font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+            HStack(spacing: 8) {
+                Button(intent: PlayShiurIntent(trackID: s.id)) {
+                    Label("Play", systemImage: "play.fill").font(.caption.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .pill(Capsule())
+                }
+                .buttonStyle(.plain)
+                Link(destination: dafURL(entry.today)) {
+                    Label("Today’s Daf", systemImage: "book.fill").font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(.white.opacity(0.18), in: Capsule())
                 }
             }
+            .padding(.top, 4)
         }
     }
 }

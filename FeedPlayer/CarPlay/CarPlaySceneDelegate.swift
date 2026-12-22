@@ -236,10 +236,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     // MARK: Artwork
 
-    private static let placeholder: UIImage = {
-        let config = UIImage.SymbolConfiguration(pointSize: 28, weight: .regular)
-        return UIImage(systemName: "music.note", withConfiguration: config) ?? UIImage()
-    }()
+    private static let placeholder = UIImage(named: "DefaultThumb") ?? UIImage()
 
     /// Loads a cover once, sized for CarPlay, and hands it to everyone waiting for it.
     private func image(for url: URL?, apply: @escaping (UIImage) -> Void) {
