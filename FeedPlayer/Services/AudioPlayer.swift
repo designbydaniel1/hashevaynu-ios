@@ -113,7 +113,6 @@ final class AudioPlayer {
         savePosition()
         current = episode
         rememberLast(episode)
-        if library.finished.contains(episode.id) { library.markFinished(episode, false) }
         let resumeAt = library.position(for: episode)
         currentTime = resumeAt
         lastSaved = resumeAt
@@ -123,7 +122,7 @@ final class AudioPlayer {
     }
 
     private func load(_ episode: Episode, at time: TimeInterval) {
-        artwork = nil
+        artwork = Self.defaultArtwork
         warmedNext = false
         retried = false
 
@@ -229,6 +228,8 @@ final class AudioPlayer {
             load(current, at: currentTime)
         }
         library.listened(to: current)
+        // Played to the end with nothing after it: playing again starts over.
+        if duration > 0, currentTime >= duration - 1 { seek(to: 0) }
         interruptions?.listenerPlayed()
         // Off the main thread: activating can take a moment and would freeze the screen.
         DispatchQueue.global(qos: .userInitiated).async { try? AVAudioSession.sharedInstance().setActive(true) }
@@ -312,6 +313,10 @@ final class AudioPlayer {
         ]
         if let artwork { info[MPMediaItemPropertyArtwork] = artwork }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    private static let defaultArtwork: MPMediaItemArtwork? = UIImage(named: "DefaultThumb").map { image in
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 
     private func loadArtwork(for episode: Episode) {

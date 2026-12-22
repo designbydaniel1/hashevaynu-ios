@@ -11,6 +11,8 @@ struct MoreView: View {
     @AppStorage("notify.kind") private var notifyKind = NewShiurNotifier.Kind.all.rawValue
     @AppStorage("notify.everyUpload") private var notifyEvery = false
     @State private var directionsChoice = false
+    /// The number waiting for "Are you sure?".
+    @State private var call: PhoneCall?
     @Environment(\.isWide) private var wide
 
     var body: some View {
@@ -45,6 +47,13 @@ struct MoreView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .alert("Call \(call?.name ?? "")?", isPresented: Binding(get: { call != nil }, set: { if !$0 { call = nil } }),
+                   presenting: call) { call in
+                Button("Cancel", role: .cancel) {}
+                Button("Call") { UIApplication.shared.open(call.url) }
+            } message: { call in
+                Text("Are you sure you want to call \(call.number)?")
+            }
             // Rows read as plain text, not blue links.
             .tint(.primary)
             .navigationTitle("More")
@@ -88,10 +97,10 @@ struct MoreView: View {
 
     @ViewBuilder private var contactSection: some View {
         Section(header: Text("Contact").foregroundStyle(Color.appSecondary)) {
-            row("Call", Links.phoneDisplay, url: Links.phone)
+            callRow("Call", PhoneCall(name: "Hashevaynu", number: Links.phoneDisplay, url: Links.phone))
             row("Email", Links.zelleEmail, url: Links.email)
             row("Ask Rabbi Avi", "avizakutinsky@gmail.com", url: URL(string: "mailto:avizakutinsky@gmail.com")!)
-            row("Simcha Hall Rentals", Links.hallPhoneDisplay, url: Links.hallPhone)
+            callRow("Simcha Hall Rentals", PhoneCall(name: "Simcha Hall Rentals", number: Links.hallPhoneDisplay, url: Links.hallPhone))
             row("Website", "hashevaynu.org", url: Links.website)
             Button { directionsChoice = true } label: { rowLabel("Directions", "144-49 72nd Drive, Flushing, NY 11367") }
                 .confirmationDialog("Directions to Hashevaynu", isPresented: $directionsChoice) {
@@ -240,6 +249,14 @@ struct MoreView: View {
         .foregroundStyle(.white)
         .padding(16)
         .contentShape(Rectangle())
+    }
+
+    private struct PhoneCall {
+        let name: String, number: String, url: URL
+    }
+
+    private func callRow(_ title: String, _ phone: PhoneCall) -> some View {
+        Button { call = phone } label: { rowLabel(title, phone.number) }
     }
 
     private func row(_ title: String, _ detail: String? = nil, url: URL) -> some View {

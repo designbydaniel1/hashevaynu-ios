@@ -17,6 +17,9 @@ struct SeriesListView: View {
                         SectionRow(title: "Featured", items: featured, large: true)
                         // Daf Yomi masechtos live on the Daf tab.
                         ForEach(playlists.sections.filter { $0.id != "daf" }) { section in
+                            if section.id == "halacha", let halachos = playlists.playlists.first(where: \.isAssortedHalachos) {
+                                AssortedHalachosCard(series: halachos).padding(.horizontal)
+                            }
                             SectionRow(title: section.title, items: section.playlists)
                         }
                         SpeakersRow(playlists: playlists.playlists)
@@ -176,7 +179,7 @@ private struct PlaylistCard: View {
     }
 }
 
-/// Playlist artwork, or a designed tile with the masechta number or initials.
+/// Playlist artwork, or the default Hashevaynu thumbnail.
 struct PlaylistTile: View {
     let series: Series
     var size: CGFloat?
@@ -191,25 +194,9 @@ struct PlaylistTile: View {
             .frame(width: size, height: size)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { designed }
+                CachedImage(url: series.artworkURL) { $0.resizable().scaledToFill() } placeholder: { DefaultThumbnail() }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? size.map { min($0 * 0.12, 16) } ?? 16))
-    }
-
-    private var designed: some View {
-        let tint = Color(hex: series.tint) ?? Color.appBlueFill
-        return ZStack(alignment: .bottomLeading) {
-            tint
-            VStack(alignment: .leading, spacing: 2) {
-                Text(series.badge.isEmpty ? "HS" : series.badge)
-                    .font(.system(size: series.category == "daf" ? 34 : 22, weight: .heavy))
-                if series.category == "daf" {
-                    Text(series.shortName).font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .foregroundStyle(.white)
-            .padding(12)
-        }
     }
 }
 
@@ -241,8 +228,13 @@ struct SeriesDetailView: View {
                         PlaylistTile(series: series, size: tight ? 200 : 260)
                             .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                         Text(series.name).font(.title2.bold())
-                        Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
-                        playButton(eps).padding(.top, 4)
+                        if series.isAssortedHalachos {
+                            halachosDetails
+                            halachosButtons(eps).padding(.top, 4)
+                        } else {
+                            Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
+                            playButton(eps).padding(.top, 4)
+                        }
                     }
                     .frame(width: tight ? 200 : 260, alignment: .leading)
                     .padding(.top, 20)
@@ -271,6 +263,7 @@ struct SeriesDetailView: View {
             List {
                 // The largest text sizes put the cover above the name, so the name and
                 // Play button get the full width.
+                VStack(alignment: .leading, spacing: 14) {
                 (typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                     : AnyLayout(HStackLayout(alignment: .top, spacing: 16))) {
@@ -278,9 +271,16 @@ struct SeriesDetailView: View {
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 6)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(series.name).font(.title3.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 3)
-                        Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
-                        playButton(eps).padding(.top, 4)
+                        if series.isAssortedHalachos {
+                            halachosDetails
+                        } else {
+                            Text(series.subtitle).font(.subheadline).foregroundStyle(Color.appSecondary)
+                            playButton(eps).padding(.top, 4)
+                        }
                     }
+                }
+                // Full width, under the cover and name, so both pills fit on any iPhone.
+                if series.isAssortedHalachos { halachosButtons(eps) }
                 }
                 .padding(.vertical, 8)
                 .listRowBackground(Color.clear)
@@ -309,6 +309,47 @@ struct SeriesDetailView: View {
         // Shiurim started on this page play on through the series.
         .environment(\.playSource, .series(series.id))
         .withMiniPlayer()
+    }
+
+    @ViewBuilder private var halachosDetails: some View {
+        Text("Rabbi Avi Zakutinsky · \(series.shiurCount)").font(.subheadline).foregroundStyle(Color.appSecondary)
+        Text("Have a halacha question? Email Rav Avi directly.")
+            .font(.footnote).foregroundStyle(Color.appSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Play and Ask, the same width side by side (stacked at the largest text sizes).
+    private func halachosButtons(_ eps: [Episode]) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            if let first = eps.first {
+                let playing = player.current?.id == first.id && player.isPlaying
+                Button { playing ? player.pause() : player.play(first, from: .series(series.id)) } label: {
+                    Label(playing ? "Pause" : "Play", systemImage: playing ? "pause.fill" : "play.fill")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Color.appBlueFill, in: Capsule())
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+            }
+            Link(destination: Links.askHalacha) {
+                Label {
+                    Text("Ask").foregroundStyle(.primary)
+                } icon: {
+                    Image(systemName: "envelope.fill").foregroundStyle(Color.appBlue)
+                }
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.appSurface, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1))
+                .contentShape(Capsule())
+            }
+            // In a List row, a plain style keeps each button's tap its own.
+            .buttonStyle(.plain)
+            .accessibilityHint("Writes an email to Rabbi Avi")
+        }
     }
 
     @ViewBuilder private func playButton(_ eps: [Episode]) -> some View {

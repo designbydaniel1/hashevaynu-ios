@@ -109,6 +109,7 @@ jobs:
             shot speaker $mode -startTab series -demoSpeaker YES
             shot topic $mode -startTab series -demoTopic YES
             shot playlist $mode -startTab series -demoSeries "Parsha And Machshava"
+            shot halachos $mode -startTab series -demoSeries "Assorted Halachos"
             shot section $mode -startTab series -demoSection YES
             shot donate $mode -startTab more -demoMore donate
             shot notifications $mode -startTab more -demoMore notifications
@@ -174,6 +175,8 @@ jobs:
             shot ipad-seeded light -demoSeed YES
             shot ipad-home light
             shot ipad-daf light -startTab daf
+            shot ipad-series light -startTab series
+            shot ipad-halachos light -startTab series -demoSeries "Assorted Halachos"
             shot ipad-saved light -startTab saved
             shot ipad-playlist light -startTab series -demoSeries "Parsha And Machshava"
             shot ipad-section light -startTab series -demoSection YES
@@ -192,6 +195,7 @@ jobs:
             shot ipad-land-daf light -startTab daf
             shot ipad-land-map light -startTab daf -demoMap YES
             shot ipad-land-series light -startTab series
+            shot ipad-land-halachos light -startTab series -demoSeries "Assorted Halachos"
             shot ipad-land-playlist dark -startTab series -demoSeries "Parsha And Machshava"
             shot ipad-land-section light -startTab series -demoSection YES
             shot ipad-land-speaker light -startTab series -demoSpeaker YES

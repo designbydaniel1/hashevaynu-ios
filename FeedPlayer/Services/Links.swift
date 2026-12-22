@@ -19,6 +19,8 @@ enum Links {
     static let hallPhoneDisplay = "917-415-3536"
     static let hallPhone = URL(string: "tel:9174153536")!
     static let email = URL(string: "mailto:hashevaynu4u@gmail.com")!
+    /// Assorted Halachos: a question for Rabbi Avi, subject filled in.
+    static let askHalacha = URL(string: "mailto:avizakutinsky@gmail.com?subject=Assorted%20Halachos%20Question")!
     static let address = "144-49 72nd Dr, Flushing, NY 11367"
     static let maps = URL(string: "https://maps.apple.com/?q=Hashevaynu&address=144-49+72nd+Dr,+Flushing,+NY+11367")!
 

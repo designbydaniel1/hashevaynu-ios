@@ -64,6 +64,11 @@ extension Color {
 }
 
 extension Color {
+    /// Small card labels ("PINNED SERIES"): the brand blue, lighter (#5FA3FF) in dark mode.
+    static let appEyebrow = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x5F / 255, green: 0xA3 / 255, blue: 0xFF / 255, alpha: 1)
+        : UIColor(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255, alpha: 1) })
+
     /// Brand blue for filled backgrounds (cards, Play buttons), the same in light and dark.
     /// White text on it is 5.4:1.
     static let appBlueFill = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xE4 / 255)
