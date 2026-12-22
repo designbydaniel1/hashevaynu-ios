@@ -230,7 +230,8 @@ final class AudioPlayer {
         }
         library.listened(to: current)
         interruptions?.listenerPlayed()
-        try? AVAudioSession.sharedInstance().setActive(true)
+        // Off the main thread: activating can take a moment and would freeze the screen.
+        DispatchQueue.global(qos: .userInitiated).async { try? AVAudioSession.sharedInstance().setActive(true) }
         player.playImmediately(atRate: rate)
         isPlaying = true
         updateNowPlaying()

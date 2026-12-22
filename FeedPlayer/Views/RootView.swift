@@ -13,8 +13,8 @@ struct RootView: View {
     @AppStorage("theme") private var theme = "system"
     @Environment(\.scenePhase) private var scenePhase
 
-    private var scheme: ColorScheme? { theme == "dark" ? .dark : theme == "light" ? .light : nil }
-
+    /// Light or dark is set on the window only, which the sheets follow too. Don't add
+    /// preferredColorScheme as well: the two together could leave the app blank white.
     private func applyTheme() {
         let style: UIUserInterfaceStyle = theme == "dark" ? .dark : theme == "light" ? .light : .unspecified
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
@@ -50,8 +50,8 @@ struct RootView: View {
         .modifier(GlassTabBar(showPlayer: $nav.showPlayer))
         // The player is a native bottom sheet: swipe down or tap the chevron to minimize.
         // You land back exactly where you were.
-        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()).preferredColorScheme(scheme) }
-        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0).preferredColorScheme(scheme) }
+        .sheet(isPresented: $nav.showPlayer) { PlayerView().modifier(LargePlayerSheet()) }
+        .sheet(item: $nav.openAnnouncement) { AnnouncementDetailView(announcement: $0) }
         // Search fades in over everything (and out again), instead of sliding up as a sheet.
         .overlay {
             if nav.showSearch {
@@ -62,10 +62,6 @@ struct RootView: View {
         .animation(.easeOut(duration: 0.2), value: nav.showSearch)
         .environment(nav)
         .overlay { ToastOverlay() }
-        .preferredColorScheme(scheme)
-        // The Dark mode switch also sets the window itself. preferredColorScheme alone
-        // can leave the player sheet half in the old mode (white text on the light page
-        // after switching back and forth), because the sheet's own colours follow the window.
         .onAppear {
             applyTheme()
             nav.restore(hasShiur: player.current != nil)

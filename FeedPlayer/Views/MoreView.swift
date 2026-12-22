@@ -167,8 +167,6 @@ struct MoreView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
         } header: {
             Text("Appearance").foregroundStyle(Color.appSecondary)
         } footer: {
