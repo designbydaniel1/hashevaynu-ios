@@ -9,10 +9,12 @@ struct EpisodeRow: View {
     @Environment(\.playSource) private var source
 
     private var isCurrent: Bool { player.current?.id == episode.id }
+    /// Set while the row is being swiped, so the swipe isn't also taken as a tap.
+    @State private var swiping = false
 
     var body: some View {
         // Tap the row (or its play button) to play; swipe or long-press to save or download.
-        Button { player.play(episode, from: source) } label: { content }
+        Button { if !swiping { player.play(episode, from: source) } } label: { content }
             .buttonStyle(.plain)
             // VoiceOver reads the row as one stop: title, details and progress,
             // with Pause, Mark as Played, Save and Download as actions (the inner play button is hidden).
@@ -32,6 +34,7 @@ struct EpisodeRow: View {
             // Swipe right to save, left to download: let go past the mark and it's done
             // (on every screen, as most of them are scroll views, not Lists).
             .rowSwipe(
+                swiping: $swiping,
                 right: RowSwipe.Action(
                     symbol: library.isSaved(episode) ? "bookmark.slash.fill" : "bookmark.fill",
                     tint: library.isSaved(episode) ? .red : Color.appBlue, run: toggleSaved),
@@ -119,6 +122,7 @@ struct EpisodeRow: View {
             }
             Spacer()
             Button {
+                guard !swiping else { return }
                 isCurrent ? player.togglePlayPause() : player.play(episode, from: source)
             } label: {
                 Group {
@@ -229,6 +233,7 @@ struct RowSwipe: ViewModifier {
         let run: () -> Void
     }
 
+    @Binding var swiping: Bool
     /// Shown when the row is dragged right, and left.
     let right: Action
     let left: Action
@@ -236,7 +241,11 @@ struct RowSwipe: ViewModifier {
     @State private var offset: CGFloat = 0
     /// Decided at the start of each drag, so vertical scrolling is left alone.
     @State private var horizontal: Bool?
+    /// Goes back to false when the finger lifts, or iOS cancels the drag.
+    @GestureState private var dragging = false
     private let mark: CGFloat = 90
+    /// The row moves this far for each point the finger moves.
+    private let drag: CGFloat = 0.6
 
     private var armed: Bool { abs(offset) >= mark }
 
@@ -246,21 +255,32 @@ struct RowSwipe: ViewModifier {
             .background { reveal.accessibilityHidden(true) }
             .simultaneousGesture(
                 DragGesture(minimumDistance: 20)
+                    .updating($dragging) { _, state, _ in state = true }
                     .onChanged { v in
+                        swiping = true
                         if horizontal == nil {
                             horizontal = abs(v.translation.width) > abs(v.translation.height) * 1.5
                         }
                         guard horizontal == true else { return }
-                        // Follows the finger, then slows down past the mark.
-                        let x = v.translation.width
+                        // Trails the finger, and slows down more past the mark.
+                        let x = v.translation.width * drag
                         offset = abs(x) <= mark ? x : (x > 0 ? 1 : -1) * (mark + (abs(x) - mark) * 0.35)
                     }
                     .onEnded { _ in
                         if horizontal == true, armed { (offset > 0 ? right : left).run() }
-                        horizontal = nil
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { offset = 0 }
                     }
             )
+            .onChange(of: dragging) { _, now in
+                guard !now else { return }
+                horizontal = nil
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.9)) { offset = 0 }
+            }
+            // Taps count again shortly after the finger lifts, once the swipe's own has passed.
+            .task(id: dragging) {
+                guard !dragging, swiping else { return }
+                try? await Task.sleep(for: .milliseconds(250))
+                if !Task.isCancelled { swiping = false }
+            }
             .sensoryFeedback(.impact(weight: .medium), trigger: armed) { _, now in now }
     }
 
@@ -281,7 +301,7 @@ struct RowSwipe: ViewModifier {
 }
 
 extension View {
-    func rowSwipe(right: RowSwipe.Action, left: RowSwipe.Action) -> some View {
-        modifier(RowSwipe(right: right, left: left))
+    func rowSwipe(swiping: Binding<Bool>, right: RowSwipe.Action, left: RowSwipe.Action) -> some View {
+        modifier(RowSwipe(swiping: swiping, right: right, left: left))
     }
 }
