@@ -1,318 +1,39 @@
 {
- "updated": "2026-12-21T05:55:40Z",
+ "updated": "2026-12-22T13:57:50Z",
  "today": {
-  "id": "2460870432",
-  "title": "Eirachin 34a",
-  "playlist": "Eirachin",
-  "uploaded": "2026-12-21T00:57:27Z",
-  "duration": 951,
-  "audio": "https://feeds.soundcloud.com/stream/2460870432-user-964674366-190790323-eirachin-34a.mp3",
-  "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+  "id": "2462024526",
+  "title": "Temurah 2a-2b (Daf Yomi)",
+  "playlist": "Temurah",
+  "uploaded": "2026-12-22T13:22:56Z",
+  "duration": 1398,
+  "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
+  "artwork": null
  },
  "masechta": {
-  "title": "Eirachin",
-  "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg",
+  "title": "Temurah",
+  "artwork": null,
   "shiurim": [
    {
-    "id": "2460870432",
-    "title": "Eirachin 34a",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-21T00:57:27Z",
-    "duration": 951,
-    "audio": "https://feeds.soundcloud.com/stream/2460870432-user-964674366-190790323-eirachin-34a.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2460625449",
-    "title": "Eirachin 33a-33b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-20T15:17:00Z",
-    "duration": 1534,
-    "audio": "https://feeds.soundcloud.com/stream/2460625449-user-964674366-190790323-eirachin-33a-33b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2459671761",
-    "title": "Eirachin 32a-32b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-18T16:25:52Z",
-    "duration": 1668,
-    "audio": "https://feeds.soundcloud.com/stream/2459671761-user-964674366-190790323-eirachin-32a-32b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2459570439",
-    "title": "Eirachin 31a-31b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-18T13:26:00Z",
-    "duration": 1678,
-    "audio": "https://feeds.soundcloud.com/stream/2459570439-user-964674366-190790323-eirachin-31a-31b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2458745607",
-    "title": "Eirachin 30a-30b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-17T13:37:35Z",
-    "duration": 2179,
-    "audio": "https://feeds.soundcloud.com/stream/2458745607-user-964674366-190790323-eirachin-30a-30b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2458067820",
-    "title": "Eirachin 29a-29b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-16T15:37:03Z",
-    "duration": 2522,
-    "audio": "https://feeds.soundcloud.com/stream/2458067820-user-964674366-190790323-eirachin-29a-29b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2457412983",
-    "title": "Eirachin 28a-28b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-15T13:41:48Z",
-    "duration": 1654,
-    "audio": "https://feeds.soundcloud.com/stream/2457412983-user-964674366-190790323-eirachin-28a-28b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2456866581",
-    "title": "Eirachin 27a-27b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-14T16:11:05Z",
-    "duration": 2027,
-    "audio": "https://feeds.soundcloud.com/stream/2456866581-user-964674366-190790323-eirachin-27a-27b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2455994565",
-    "title": "Eirachin 26a-26b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-13T15:03:31Z",
-    "duration": 1440,
-    "audio": "https://feeds.soundcloud.com/stream/2455994565-user-964674366-190790323-eirachin-26a-26b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2455031352",
-    "title": "Eirachin 25a-25b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-11T16:47:45Z",
-    "duration": 1056,
-    "audio": "https://feeds.soundcloud.com/stream/2455031352-user-964674366-190790323-eirachin-25a-25b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2454960129",
-    "title": "Eirachin 24a-24b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-11T14:02:26Z",
-    "duration": 1961,
-    "audio": "https://feeds.soundcloud.com/stream/2454960129-user-964674366-190790323-eirachin-24a-24b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2454064755",
-    "title": "Eirachin 23a-23b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-10T13:40:37Z",
-    "duration": 2026,
-    "audio": "https://feeds.soundcloud.com/stream/2454064755-user-964674366-190790323-eirachin-23a-23b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2453411736",
-    "title": "Eirachin 22a-22b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-09T15:22:44Z",
-    "duration": 2168,
-    "audio": "https://feeds.soundcloud.com/stream/2453411736-user-964674366-190790323-eirachin-22a-22b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2452408689",
-    "title": "Eirachin 21a-21b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-08T13:27:25Z",
-    "duration": 1632,
-    "audio": "https://feeds.soundcloud.com/stream/2452408689-user-964674366-190790323-eirachin-21a-21b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2451544197",
-    "title": "Eirachin 20a-20b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-07T13:39:42Z",
-    "duration": 2128,
-    "audio": "https://feeds.soundcloud.com/stream/2451544197-user-964674366-190790323-eirachin-20a-20b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2451085251",
-    "title": "Eirachin 19a-19b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-06T15:21:36Z",
-    "duration": 2266,
-    "audio": "https://feeds.soundcloud.com/stream/2451085251-user-964674366-190790323-eirachin-19a-19b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2450262009",
-    "title": "Eirachin 18a-18b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-04T20:39:06Z",
-    "duration": 1386,
-    "audio": "https://feeds.soundcloud.com/stream/2450262009-user-964674366-190790323-eirachin-18a-18b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2450041119",
-    "title": "Eirachin 17a-17b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-04T13:29:04Z",
-    "duration": 2111,
-    "audio": "https://feeds.soundcloud.com/stream/2450041119-user-964674366-190790323-eirachin-17a-17b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2449381194",
-    "title": "Eirachin 16a-16b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-03T16:02:57Z",
-    "duration": 2194,
-    "audio": "https://feeds.soundcloud.com/stream/2449381194-user-964674366-190790323-eirachin-16a-16b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2448717618",
-    "title": "Eirachin 15a-15b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-02T13:33:36Z",
-    "duration": 2091,
-    "audio": "https://feeds.soundcloud.com/stream/2448717618-user-964674366-190790323-eirachin-15a-15b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2448129765",
-    "title": "Eirachin 14a-14b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-12-01T14:30:14Z",
-    "duration": 2123,
-    "audio": "https://feeds.soundcloud.com/stream/2448129765-user-964674366-190790323-eirachin-14a-14b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2447404554",
-    "title": "Eirachin 13a-13b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-30T15:22:01Z",
-    "duration": 1844,
-    "audio": "https://feeds.soundcloud.com/stream/2447404554-user-964674366-190790323-eirachin-13a-13b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2446854036",
-    "title": "Eirachin 12a-12b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-29T15:03:05Z",
-    "duration": 2326,
-    "audio": "https://feeds.soundcloud.com/stream/2446854036-user-964674366-190790323-eirachin-12a-12b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2446015227",
-    "title": "Eirachin 11a-11b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-27T18:36:14Z",
-    "duration": 1581,
-    "audio": "https://feeds.soundcloud.com/stream/2446015227-user-964674366-190790323-eirachin-11a-11b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2445865887",
-    "title": "Eirachain 10a-10b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-27T13:37:58Z",
-    "duration": 1667,
-    "audio": "https://feeds.soundcloud.com/stream/2445865887-user-964674366-190790323-eirachain-10a-10b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2445226158",
-    "title": "Eirachin 9a-9b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-26T16:22:37Z",
-    "duration": 1446,
-    "audio": "https://feeds.soundcloud.com/stream/2445226158-user-964674366-190790323-eirachin-9a-9b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2444513940",
-    "title": "Eirachin 8a-8b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-25T13:31:03Z",
-    "duration": 1894,
-    "audio": "https://feeds.soundcloud.com/stream/2444513940-user-964674366-190790323-eirachin-8a-8b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2443937760",
-    "title": "Eirachin 7a-7b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-24T14:42:28Z",
-    "duration": 2511,
-    "audio": "https://feeds.soundcloud.com/stream/2443937760-user-964674366-190790323-eirachin-7a-7b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2443191717",
-    "title": "Eirachin 6a-6b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-23T13:35:20Z",
-    "duration": 2387,
-    "audio": "https://feeds.soundcloud.com/stream/2443191717-user-964674366-190790323-eirachin-6a-6b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2442686469",
-    "title": "Eirachin 5a-5b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-22T14:38:27Z",
-    "duration": 2584,
-    "audio": "https://feeds.soundcloud.com/stream/2442686469-user-964674366-190790323-eirachin-5a-5b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2441861193",
-    "title": "Eirachin 4a-4b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-20T17:52:49Z",
-    "duration": 1587,
-    "audio": "https://feeds.soundcloud.com/stream/2441861193-user-964674366-190790323-eirachin-4a-4b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2441732700",
-    "title": "Eirachin 3a-3b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-20T13:29:58Z",
-    "duration": 1893,
-    "audio": "https://feeds.soundcloud.com/stream/2441732700-user-964674366-190790323-eirachin-3a-3b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-   },
-   {
-    "id": "2441053407",
-    "title": "Eirachin 2a-2b (Daf Yomi)",
-    "playlist": "Eirachin",
-    "uploaded": "2026-11-19T13:26:09Z",
-    "duration": 1613,
-    "audio": "https://feeds.soundcloud.com/stream/2441053407-user-964674366-190790323-eirachin-2a-2b-daf-yomi.mp3",
-    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
+    "id": "2462024526",
+    "title": "Temurah 2a-2b (Daf Yomi)",
+    "playlist": "Temurah",
+    "uploaded": "2026-12-22T13:22:56Z",
+    "duration": 1398,
+    "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
+    "artwork": null
    }
   ]
  },
  "latest": [
+  {
+   "id": "2462024526",
+   "title": "Temurah 2a-2b (Daf Yomi)",
+   "playlist": "Temurah",
+   "uploaded": "2026-12-22T13:22:56Z",
+   "duration": 1398,
+   "audio": "https://feeds.soundcloud.com/stream/2462024526-user-964674366-190790323-temurah-2a-2b-daf-yomi.mp3",
+   "artwork": null
+  },
   {
    "id": "2460870432",
    "title": "Eirachin 34a",
@@ -663,15 +384,6 @@
    "duration": 1446,
    "audio": "https://feeds.soundcloud.com/stream/2445226158-user-964674366-190790323-eirachin-9a-9b-daf-yomi.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-  },
-  {
-   "id": "2444805987",
-   "title": "Mishnah Berurah Yomi: Siman 73",
-   "playlist": "Halacha- Mishnah Berurah Volume 1",
-   "uploaded": "2026-11-25T22:20:06Z",
-   "duration": 260,
-   "audio": "https://feeds.soundcloud.com/stream/2444805987-user-964674366-190790323-mishnah-berurah-yomi-siman-73.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-ekw6snyFFIy4l2Nx-hV69sg-t500x500.jpg"
   }
  ]
 }
