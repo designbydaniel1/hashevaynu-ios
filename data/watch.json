@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T15:59:17Z",
+ "updated": "2026-12-22T21:35:15Z",
  "today": {
   "id": "2462024526",
   "title": "Temurah 2a-2b (Daf Yomi)",
@@ -25,6 +25,15 @@
   ]
  },
  "latest": [
+  {
+   "id": "2462513067",
+   "title": "Vayechi 5787 - moonLight of Emuna - R' Dov Elias",
+   "playlist": "moonLight of Emuna - R' Dov Elias 5787",
+   "uploaded": "2026-12-22T20:15:06Z",
+   "duration": 996,
+   "audio": "https://feeds.soundcloud.com/stream/2462513067-user-964674366-190790323-vayechi-5787-moonlight-of.mp3",
+   "artwork": "https://i1.sndcdn.com/artworks-elPTz1wnCay9SS6L-ppo6HQ-t500x500.jpg"
+  },
   {
    "id": "2462024526",
    "title": "Temurah 2a-2b (Daf Yomi)",
@@ -374,15 +383,6 @@
    "uploaded": "2026-11-27T13:37:58Z",
    "duration": 1667,
    "audio": "https://feeds.soundcloud.com/stream/2445865887-user-964674366-190790323-eirachain-10a-10b-daf-yomi.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-  },
-  {
-   "id": "2445226158",
-   "title": "Eirachin 9a-9b (Daf Yomi)",
-   "playlist": "Eirachin",
-   "uploaded": "2026-11-26T16:22:37Z",
-   "duration": 1446,
-   "audio": "https://feeds.soundcloud.com/stream/2445226158-user-964674366-190790323-eirachin-9a-9b-daf-yomi.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
   }
  ]
