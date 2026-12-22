@@ -24,6 +24,8 @@ enum RefreshStyle {
 final class PullState {
     var pull: CGFloat = 0
     var refreshing = false
+    /// A finger is on the screen, scrolling (iOS 18 and later).
+    @ObservationIgnored var touching = false
 }
 
 private struct PullStateKey: EnvironmentKey {
@@ -44,18 +46,25 @@ private struct AppRefreshable: ViewModifier {
         content
             .modifier(PullReader(state: state))
             .refreshable {
-                // The download carries on in the background and the screen closes right
-                // away: waiting for it here kept the page pulled open on a slow connection
-                // (or after a long pull). The mark spins briefly so the pull registered.
+                // The download carries on in the background and the screen closes soon after:
+                // waiting for it here kept the page pulled open on a slow connection.
+                // The mark spins briefly so the pull registered.
                 state?.refreshing = true
                 defer { state?.refreshing = false }
                 Task { await RefreshCenter.shared.refreshAll() }
                 try? await Task.sleep(for: .milliseconds(450))
+                // Closing while the finger still holds the page down (a long pull) leaves it
+                // stuck open, so wait for the finger to lift. Gives up after 10 seconds in
+                // case the lift is never reported.
+                for _ in 0..<200 where state?.touching == true && !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
             }
     }
 }
 
-/// Reads the pull distance (iOS 18 and later). On iOS 17 the mark shows once the refresh starts.
+/// Reads the pull distance and whether a finger is down (iOS 18 and later).
+/// On iOS 17 the mark shows once the refresh starts.
 private struct PullReader: ViewModifier {
     let state: PullState?
 
@@ -66,6 +75,9 @@ private struct PullReader: ViewModifier {
             } action: { _, pull in
                 let value = max(0, pull)
                 if state?.pull != value { state?.pull = value }
+            }
+            .onScrollPhaseChange { _, phase in
+                state?.touching = phase == .tracking || phase == .interacting
             }
         } else {
             content
