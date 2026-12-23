@@ -23,12 +23,10 @@ struct HomeView: View {
                     }
                     if wide {
                         wideHero(recent)
-                    } else {
-                        if let latest = recent.first {
-                            LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
-                        }
-                        continueListening(recent)
+                    } else if let latest = recent.first {
+                        LatestShiurCard(episode: latest).padding(.horizontal).padding(.top, 14)
                     }
+                    continueListening(recent)
                     playlistRow
                     latestList(recent)
                 }
@@ -64,22 +62,24 @@ struct HomeView: View {
             .prefix(10))
     }
 
-    /// Wide windows: the newest shiur and Continue listening share one row.
-    @ViewBuilder private func wideHero(_ recent: [Episode]) -> some View {
-        let started = startedEpisodes
-        HStack(alignment: .top, spacing: 20) {
+    /// The series beside Latest Shiur on wide windows: the first pinned one, else the
+    /// newest, never Daf Yomi (it has its own tab).
+    private var spotlight: Series? {
+        let lists = playlists.playlists.filter { $0.category != "daf" }
+        return lists.first(where: \.pinned) ?? lists.pinnedThenNewest().first
+    }
+
+    /// Wide windows: the newest shiur and a pinned or featured series, the same size.
+    private func wideHero(_ recent: [Episode]) -> some View {
+        HStack(spacing: 20) {
             if let latest = recent.first {
-                LatestShiurCard(episode: latest).frame(maxWidth: .infinity)
+                LatestShiurCard(episode: latest, fill: true)
             }
-            if !started.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Continue listening").font(.title3.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(started.prefix(3)) { ContinueCard(episode: $0, fill: true) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if let series = spotlight {
+                SpotlightSeriesCard(series: series)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal)
         .padding(.top, 14)
     }
@@ -181,6 +181,8 @@ struct SectionHeader: View {
 /// The newest upload from any playlist, Daf or otherwise.
 struct LatestShiurCard: View {
     let episode: Episode
+    /// Stretch to the height of the card beside it (the wide home layout).
+    var fill = false
     @Environment(AudioPlayer.self) private var player
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -197,7 +199,7 @@ struct LatestShiurCard: View {
             }
             HStack(spacing: 14) {
                 if !typeSize.isAccessibilitySize {
-                    Artwork(url: episode.imageURL, size: 64, badge: episode.badge, tint: episode.tint)
+                    Artwork(url: episode.imageURL, size: 64)
                         .padding(2)
                         .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
                 }
@@ -220,15 +222,61 @@ struct LatestShiurCard: View {
         }
         .foregroundStyle(.white)
         .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .topLeading)
         .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+/// A pinned or featured series beside Latest Shiur on wide windows, with its newest shiur.
+private struct SpotlightSeriesCard: View {
+    let series: Series
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+        let latest = series.episodes.max { Shiurim.when($0) < Shiurim.when($1) }
+        VStack(alignment: .leading, spacing: 12) {
+            row {
+                Text(series.pinned ? "PINNED SERIES" : "FEATURED SERIES")
+                    .font(.caption.weight(.bold)).tracking(1).foregroundStyle(Color.appEyebrow)
+                if !big { Spacer() }
+                Text(series.shiurCount).font(.caption).foregroundStyle(Color.appSecondary)
+            }
+            HStack(spacing: 14) {
+                if !big { PlaylistTile(series: series, size: 64, cornerRadius: 64 * 0.12).padding(2) }
+                Text(series.shortName.isEmpty ? series.name : series.shortName)
+                    .font(.title3.bold()).lineLimit(big ? nil : 3)
+            }
+            Spacer(minLength: 0)
+            row {
+                if let latest {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(latest.title).font(.subheadline).lineLimit(1)
+                        Text(Shiurim.meta(latest)).font(.caption).foregroundStyle(Color.appSecondary)
+                    }
+                }
+                if !big { Spacer() }
+                NavigationLink(value: series) {
+                    Label("View", systemImage: "arrow.right")
+                        .font(.headline)
+                        .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 40)
+                        .background(Color.appBlueFill, in: Capsule())
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("View \(series.name)")
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
 /// A half-finished shiur on the home screen: cover, title, progress, play.
 struct ContinueCard: View {
     let episode: Episode
-    /// Stretch to the available width (the wide home layout) instead of a fixed card width.
-    var fill = false
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Widens with the user's text size so titles aren't cut short.
     @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 270
@@ -253,7 +301,7 @@ struct ContinueCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Artwork(url: episode.imageURL, size: 52, badge: episode.badge, tint: episode.tint)
+            Artwork(url: episode.imageURL, size: 52)
             VStack(alignment: .leading, spacing: 4) {
                 Text(episode.title).font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -279,8 +327,7 @@ struct ContinueCard: View {
             .accessibilityLabel(isCurrent && player.isPlaying ? "Pause \(episode.title)" : "Resume \(episode.title)")
         }
         .padding(12)
-        .frame(width: fill ? nil : min(width, 360))
-        .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
+        .frame(width: min(width, 360))
         .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
     }
 }

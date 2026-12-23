@@ -10,52 +10,76 @@ struct EpisodeRow: View {
 
     private var isCurrent: Bool { player.current?.id == episode.id }
 
+    // In small typed pieces: as one chain, newer Xcodes gave up type-checking it.
     var body: some View {
         // Tap the row (or its play button) to play; swipe or long-press to save or download.
-        Button { player.play(episode, from: source) } label: { content }
+        spokenRow
+            // Swipe right to save, left to download: let go past the mark and it's done
+            // (on every screen, as most of them are scroll views, not Lists).
+            .rowSwipe(right: saveSwipe, left: downloadSwipe)
+            // Long press: Play, Save, Download (each turns into its undo once done).
+            .contextMenu { menuItems }
+    }
+
+    /// VoiceOver reads the row as one stop: title, details and progress,
+    /// with Pause, Mark as Played, Save and Download as actions (the inner play button is hidden).
+    private var spokenRow: some View {
+        let playing: Bool = isCurrent && player.isPlaying
+        let played: Bool = library.progress(for: episode) == 1
+        let hint: String = playing ? "Now playing" : "Plays this shiur"
+        let playName: String = playing ? "Pause" : "Play"
+        let playedName: String = played ? "Mark as Unplayed" : "Mark as Played"
+        let saveName: String = library.isSaved(episode) ? "Unsave" : "Save"
+        let row = Button { player.play(episode, from: source) } label: { content }
             .buttonStyle(.plain)
-            // VoiceOver reads the row as one stop: title, details and progress,
-            // with Pause, Mark as Played, Save and Download as actions (the inner play button is hidden).
+        let labelled = row
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(episode.title)
             .accessibilityValue(spokenDetails)
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint(isCurrent && player.isPlaying ? "Now playing" : "Plays this shiur")
-            .accessibilityAction(named: isCurrent && player.isPlaying ? "Pause" : "Play") {
-                isCurrent ? player.togglePlayPause() : player.play(episode, from: source)
+            .accessibilityHint(hint)
+        return labelled
+            .accessibilityAction(named: playName) {
+                if isCurrent { player.togglePlayPause() } else { player.play(episode, from: source) }
             }
-            .accessibilityAction(named: library.progress(for: episode) == 1 ? "Mark as Unplayed" : "Mark as Played") {
-                library.markFinished(episode, library.progress(for: episode) != 1)
-            }
-            .accessibilityAction(named: library.isSaved(episode) ? "Unsave" : "Save") { toggleSaved() }
+            .accessibilityAction(named: playedName) { library.markFinished(episode, !played) }
+            .accessibilityAction(named: saveName) { toggleSaved() }
             .accessibilityAction(named: downloadLabel) { toggleDownload() }
-            // Swipe right to save, left to download: let go past the mark and it's done
-            // (on every screen, as most of them are scroll views, not Lists).
-            .rowSwipe(
-                right: RowSwipe.Action(
-                    symbol: library.isSaved(episode) ? "bookmark.slash.fill" : "bookmark.fill",
-                    tint: library.isSaved(episode) ? .red : Color.appBlue, run: toggleSaved),
-                left: RowSwipe.Action(
-                    symbol: downloads.status(episode) == .downloaded ? "trash.fill"
-                        : downloads.status(episode).isDownloading ? "stop.fill" : "arrow.down.circle.fill",
-                    tint: downloads.status(episode) == .downloaded || downloads.status(episode).isDownloading ? .red : .green,
-                    run: toggleDownload))
-            // Long press: Play, Save, Download (each turns into its undo once done).
-            .contextMenu {
-                Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
-                let saved = library.isSaved(episode)
-                Button(role: saved ? .destructive : nil, action: toggleSaved) {
-                    saved ? Label("Unsave", systemImage: "bookmark.slash") : Label("Save", systemImage: "bookmark")
-                }
-                switch downloads.status(episode) {
-                case .none, .failed:
-                    Button(action: toggleDownload) { Label("Download", systemImage: "arrow.down.circle") }
-                case .downloading:
-                    Button(action: toggleDownload) { Label("Cancel Download", systemImage: "stop.circle") }
-                case .downloaded:
-                    Button(role: .destructive, action: toggleDownload) { Label("Remove Download", systemImage: "trash") }
-                }
-            }
+    }
+
+    private var saveSwipe: RowSwipe.Action {
+        let saved = library.isSaved(episode)
+        let symbol: String = saved ? "bookmark.slash.fill" : "bookmark.fill"
+        let tint: Color = saved ? Color.red : Color.appBlue
+        return RowSwipe.Action(symbol: symbol, tint: tint, run: toggleSaved)
+    }
+
+    private var downloadSwipe: RowSwipe.Action {
+        let symbol: String
+        let tint: Color
+        switch downloads.status(episode) {
+        case .downloaded: (symbol, tint) = ("trash.fill", Color.red)
+        case .downloading: (symbol, tint) = ("stop.fill", Color.red)
+        case .none, .failed: (symbol, tint) = ("arrow.down.circle.fill", Color.green)
+        }
+        return RowSwipe.Action(symbol: symbol, tint: tint, run: toggleDownload)
+    }
+
+    @ViewBuilder private var menuItems: some View {
+        Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
+        if library.isSaved(episode) {
+            Button(role: .destructive, action: toggleSaved) { Label("Unsave", systemImage: "bookmark.slash") }
+        } else {
+            Button(action: toggleSaved) { Label("Save", systemImage: "bookmark") }
+        }
+        switch downloads.status(episode) {
+        case .none, .failed:
+            Button(action: toggleDownload) { Label("Download", systemImage: "arrow.down.circle") }
+        case .downloading:
+            Button(action: toggleDownload) { Label("Cancel Download", systemImage: "stop.circle") }
+        case .downloaded:
+            Button(role: .destructive, action: toggleDownload) { Label("Remove Download", systemImage: "trash") }
+        }
     }
 
     private func toggleSaved() {
@@ -90,6 +114,7 @@ struct EpisodeRow: View {
     private var spokenDetails: String {
         var parts = [Shiurim.meta(episode)]
         if downloads.status(episode) == .downloaded { parts.append("Downloaded") }
+        if library.isSaved(episode) { parts.append("Saved") }
         if let p = library.progress(for: episode) {
             parts.append(p >= 1 ? "Played" : "\(Int(p * 100)) percent played")
         }
@@ -98,7 +123,7 @@ struct EpisodeRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            Artwork(url: episode.imageURL, size: 56, badge: episode.badge, tint: episode.tint)
+            Artwork(url: episode.imageURL, size: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(episode.title)
                     .font(.headline)
@@ -108,12 +133,7 @@ struct EpisodeRow: View {
                 HStack(spacing: 8) {
                     Text(Shiurim.meta(episode))
                         .font(.caption).foregroundStyle(Color.appSecondary)
-                    // Downloaded: a small bookmark, the same size as the Played check.
-                    if downloads.status(episode) == .downloaded {
-                        Image(systemName: "bookmark.fill")
-                            .font(.caption2).foregroundStyle(Color.appBlue)
-                    }
-                    progressBar
+                    badges
                         .motion(Motion.check, value: library.progress(for: episode) == 1)
                 }
             }
@@ -151,41 +171,44 @@ struct EpisodeRow: View {
         return p < 1 ? p : 0
     }
 
-    /// Finished: the Played check on the date line. (Progress is the ring around play.)
-    @ViewBuilder private var progressBar: some View {
-        if let p = library.progress(for: episode), p >= 1 {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption2).foregroundStyle(Color.appBlue)
-                .transition(.successCheck)
+    /// Downloaded, Saved and Played marks on the date line. (Progress is the ring around play.)
+    private var badges: some View {
+        HStack(spacing: 5) {
+            if downloads.status(episode) == .downloaded {
+                Image(systemName: "arrow.down.circle.fill")
+            }
+            if library.isSaved(episode) {
+                Image(systemName: "bookmark.fill")
+            }
+            if let p = library.progress(for: episode), p >= 1 {
+                Image(systemName: "checkmark.circle.fill")
+                    .transition(.successCheck)
+            }
         }
+        .font(.caption2).foregroundStyle(Color.appBlue)
     }
 }
 
 struct Artwork: View {
     let url: URL?
     let size: CGFloat
-    /// Designed tile shown when there is no artwork.
-    var badge: String? = nil
-    var tint: String? = nil
 
     var body: some View {
         CachedImage(url: url) { image in
             image.resizable().scaledToFill()
         } placeholder: {
-            if let badge, url == nil {
-                ZStack {
-                    Color(hex: tint) ?? Color.appBlueFill
-                    Text(badge).font(.system(size: size * 0.32, weight: .heavy)).foregroundStyle(.white)
-                }
-            } else {
-                ZStack {
-                    Color.secondary.opacity(0.2)
-                    Image(systemName: "music.note").foregroundStyle(Color.appSecondary)
-                }
-            }
+            DefaultThumbnail()
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.12))
+    }
+}
+
+/// The Hashevaynu mark on brand blue: any shiur or series with no cover, and while one loads.
+struct DefaultThumbnail: View {
+    var body: some View {
+        Image("DefaultThumb").resizable().scaledToFill()
+            .accessibilityHidden(true)
     }
 }
 
@@ -210,13 +233,6 @@ struct ProgressRing: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-private extension DownloadStore.Status {
-    var isDownloading: Bool {
-        if case .downloading = self { return true }
-        return false
     }
 }
 

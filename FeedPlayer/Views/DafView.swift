@@ -9,6 +9,7 @@ struct DafView: View {
     @Environment(Library.self) private var library
     @Environment(AppNavigation.self) private var nav
     @Environment(\.isWide) private var wide
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Each masechta with any newer dafim from the feed (see Shiurim.withFeed).
@@ -28,7 +29,7 @@ struct DafView: View {
                         if wide, let current = masechtos.first {
                             // Wide windows: today's daf beside this masechta's progress.
                             HStack(alignment: .top, spacing: 20) {
-                                todayCard(today).frame(maxHeight: .infinity, alignment: .top)
+                                todayCard(today, fill: true)
                                 progressCard(current)
                             }
                             .fixedSize(horizontal: false, vertical: true)
@@ -73,7 +74,7 @@ struct DafView: View {
         .refreshHeader()
     }
 
-    private func todayCard(_ ep: Episode) -> some View {
+    private func todayCard(_ ep: Episode, fill: Bool = false) -> some View {
         let playing = player.current?.id == ep.id && player.isPlaying
         // The largest text sizes stack the header, so "TODAY'S DAF" isn't split.
         let header = typeSize.isAccessibilitySize
@@ -94,7 +95,7 @@ struct DafView: View {
         }
         .foregroundStyle(.white)
         .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .topLeading)
         .background(Color.appBlueFill, in: RoundedRectangle(cornerRadius: 22))
     }
 
@@ -120,7 +121,8 @@ struct DafView: View {
                 .frame(width: 92, height: 92)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("THIS MASECHTA").font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(Color.appSecondary)
+                    Text("CURRENT MASECHTA").font(.caption.weight(.bold)).tracking(0.8)
+                        .foregroundStyle(colorScheme == .dark ? Color.appEyebrow : Color.appSecondary)
                     Text(m.shortName.isEmpty ? m.name : m.shortName).font(.headline)
                     Text("\(learned) of \(total) dafim learned").font(.subheadline).foregroundStyle(Color.appSecondary)
                     Text("Open daf map").font(.subheadline.weight(.semibold)).foregroundStyle(Color.appBlue)
