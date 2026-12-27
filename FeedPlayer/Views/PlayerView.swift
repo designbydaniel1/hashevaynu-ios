@@ -25,6 +25,8 @@ struct PlayerView: View {
     @State private var videoTime: TimeInterval = 0
     /// The daf's text size, one of `DafTextView.sizes`.
     @AppStorage("daf.textSize") private var dafTextSize = 2
+    /// Which way the text size button is going: up to the largest, then back down.
+    @AppStorage("daf.textGrowing") private var dafTextGrowing = true
     @AppStorage("daf.layout") private var dafLayout = DafReader.Layout.text
 
     var body: some View {
@@ -37,16 +39,14 @@ struct PlayerView: View {
                 } else if showDaf, let daf {
                     // Reading the daf: the text gets the room, over a slim playback bar.
                     VStack(spacing: 12) {
-                        header(ep, daf: daf)
-                        if video != nil { modePicker }
+                        header(ep, daf: daf, video: video)
                         DafReader(reference: daf, textSize: dafTextSize)
                         readingBar
                     }
                 // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
                 } else if g.size.width > g.size.height && g.size.width >= 600 {
                     VStack(spacing: 0) {
-                        header(ep, daf: daf)
-                        if video != nil { modePicker.frame(maxWidth: 420) }
+                        header(ep, daf: daf, video: video)
                         HStack(spacing: 40) {
                             artwork(ep, size: max(120, min(g.size.height - 120, 340)))
                             VStack(spacing: 18) {
@@ -61,8 +61,7 @@ struct PlayerView: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        header(ep, daf: daf)
-                        if video != nil { modePicker.padding(.top, 8) }
+                        header(ep, daf: daf, video: video)
                         Spacer(minLength: 12)
                         artwork(ep, size: min(300, g.size.width - 48))
                         Spacer(minLength: 12)
@@ -99,15 +98,6 @@ struct PlayerView: View {
 
     // MARK: Video
 
-    /// Audio or Video, for the shiurim that have a video.
-    private var modePicker: some View {
-        Picker("Audio or video", selection: Binding(get: { watching }, set: { $0 ? watch() : listen() })) {
-            Text("Audio").tag(false)
-            Text("Video").tag(true)
-        }
-        .pickerStyle(.segmented)
-    }
-
     /// Stops the audio and opens the video at the same place.
     private func watch() {
         guard !watching else { return }
@@ -136,14 +126,15 @@ struct PlayerView: View {
         let videoWidth = wide ? min((size.width - 20) * 0.55, (size.height - 130) * 16 / 9)
                               : min(size.width + 48, size.height * 0.45 * 16 / 9)
         VStack(spacing: 12) {
-            header(ep, daf: daf)
+            header(ep, daf: daf, video: video)
             // One layout for both ways round, so turning the phone doesn't restart the video.
             let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 12))
-            modePicker.frame(maxWidth: wide ? 420 : .infinity)
             layout {
                 YouTubePlayer(id: video, start: videoTime,
                               onTime: { videoTime = $0 },
                               onError: {
+                                  // Screenshot mode: YouTube turns away the build machine, so keep the page up.
+                                  if UserDefaults.standard.bool(forKey: "demoVideo") { return }
                                   listen()
                                   videos.markBroken(video)
                                   toasts.show("This video isn’t available. Audio only.", symbol: "video.slash")
@@ -263,65 +254,70 @@ struct PlayerView: View {
         .foregroundStyle(.primary)
     }
 
-    private func header(_ ep: Episode, daf: DafText.Reference?) -> some View {
+    /// The daf and the video on the left, the text size and minimize on the right.
+    private func header(_ ep: Episode, daf: DafText.Reference?, video: String?) -> some View {
         // The text size button is only for the text, not the printed page.
-        let reading = (showDaf || watching) && daf != nil && dafLayout == .text
-        return HStack {
-            // The daf's text, or the description, for the shiurim that have one.
-            // Keeps the label centred either way.
-            if watching {
-                Color.clear.frame(width: 44, height: 44)
-            } else if daf != nil {
-                Button { withAnimation(.snappy) { showDaf.toggle() } } label: {
-                    Image(systemName: showDaf ? "book.fill" : "book").font(.headline)
-                        .frame(width: 36, height: 36)
-                        .background(Color.secondary.opacity(0.12), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .foregroundStyle(showDaf ? Color.appBlue : .primary)
-                .accessibilityLabel(showDaf ? "Hide the daf" : "Show the daf")
-            } else if !withNotes(ep).notes.isEmpty {
-                Button { showNotes = true } label: {
-                    Image(systemName: "text.alignleft").font(.headline)
-                        .frame(width: 36, height: 36)
-                        .background(Color.secondary.opacity(0.12), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .foregroundStyle(.primary)
-                .accessibilityLabel("About this shiur")
-            } else {
-                Color.clear.frame(width: 44, height: 44)
+        let sizing = (showDaf || watching) && daf != nil && dafLayout == .text
+        let hasNotes = daf == nil && !withNotes(ep).notes.isEmpty
+        let left = (daf != nil || hasNotes ? 1 : 0) + (video != nil ? 1 : 0)
+        let right = sizing ? 2 : 1
+        return HStack(spacing: 0) {
+            if daf != nil {
+                let on = showDaf && !watching
+                Button {
+                    if watching { listen(); showDaf = true } else { withAnimation(.snappy) { showDaf.toggle() } }
+                } label: { headerIcon(on ? "book.fill" : "book") }
+                    .foregroundStyle(on ? Color.appBlue : .primary)
+                    .accessibilityLabel(on ? "Hide the daf" : "Show the daf")
+            } else if hasNotes {
+                Button { showNotes = true } label: { headerIcon("text.alignleft") }
+                    .foregroundStyle(.primary)
+                    .accessibilityLabel("About this shiur")
             }
-            // Balances the text size button, so the label stays in the middle.
-            if reading { Color.clear.frame(width: 44, height: 44) }
-            Spacer()
+            if video != nil {
+                Button { if watching { listen() } else { watch() } } label: {
+                    headerIcon(watching ? "play.rectangle.fill" : "play.rectangle")
+                }
+                .foregroundStyle(watching ? Color.appBlue : .primary)
+                .accessibilityLabel(watching ? "Back to audio" : "Watch the video")
+            }
+            // Empty places on the shorter side keep the label in the middle.
+            Color.clear.frame(width: 44 * CGFloat(max(0, right - left)), height: 44)
             Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
-            Spacer()
-            if reading {
-                Button { dafTextSize = (dafTextSize + 1) % DafTextView.sizes.count } label: {
-                    Text("אA").font(.subheadline.weight(.bold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .frame(width: 36, height: 36)
-                        .background(Color.secondary.opacity(0.12), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+            Color.clear.frame(width: 44 * CGFloat(max(0, left - right)), height: 44)
+            if sizing { textSizeButton }
+            Button { dismiss() } label: { headerIcon("chevron.down") }
                 .foregroundStyle(.primary)
-                .accessibilityLabel("Text size")
-                .accessibilityValue("\(dafTextSize + 1) of \(DafTextView.sizes.count)")
-            }
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.down").font(.headline)
-                    .frame(width: 36, height: 36)
-                    .background(Color.secondary.opacity(0.12), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .foregroundStyle(.primary)
-            .accessibilityLabel("Minimize player")
+                .accessibilityLabel("Minimize player")
         }
         .padding(.top, 16)
+    }
+
+    private func headerIcon(_ name: String) -> some View {
+        Image(systemName: name).font(.headline).modifier(HeaderCircle())
+    }
+
+    /// An alef with a plus while the text is getting larger, or a minus once it's on the way back down.
+    private var textSizeButton: some View {
+        let last = DafTextView.sizes.count - 1
+        let size = min(max(dafTextSize, 0), last)
+        let grows = size == 0 || (size < last && dafTextGrowing)
+        return Button {
+            dafTextGrowing = grows
+            dafTextSize = size + (grows ? 1 : -1)
+        } label: {
+            HStack(spacing: 1) {
+                Text("א").font(.headline)
+                Image(systemName: grows ? "plus" : "minus").font(.caption2.weight(.bold))
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .modifier(HeaderCircle())
+        }
+        .foregroundStyle(.primary)
+        .accessibilityLabel(grows ? "Larger text" : "Smaller text")
+        .accessibilityValue("Size \(size + 1) of \(last + 1)")
     }
 
     /// Share, Download, Save, then Speed on the right.
@@ -372,6 +368,17 @@ struct PlayerView: View {
     }
 
     private func rateLabel(_ r: Float) -> String { r == r.rounded() ? "\(Int(r))×" : "\(r.formatted())×" }
+}
+
+/// The round grey button at the top of the player, with a full-size tap area.
+private struct HeaderCircle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(width: 36, height: 36)
+            .background(Color.secondary.opacity(0.12), in: Circle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
 }
 
 /// What the shiur covers: its SoundCloud description.
