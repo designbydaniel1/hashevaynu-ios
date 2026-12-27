@@ -8,6 +8,7 @@ struct PlayerView: View {
     @Environment(ToastCenter.self) private var toasts
     @Environment(FeedStore.self) private var feed
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(VideoStore.self) private var videos
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
     /// Transport icons grow with the user's text size, up to a limit that still fits.
@@ -18,24 +19,34 @@ struct PlayerView: View {
     @State private var showNotes = false
     /// The daf's text is showing in place of the artwork. Stays on from one daf to the next.
     @State private var showDaf = false
+    /// Watching the video instead of listening. Never both: the audio stops while this is on.
+    @State private var watching = false
+    /// Where the video has got to, so the audio can carry on from there.
+    @State private var videoTime: TimeInterval = 0
     /// The daf's text size, one of `DafTextView.sizes`.
     @AppStorage("daf.textSize") private var dafTextSize = 2
+    @AppStorage("daf.layout") private var dafLayout = DafReader.Layout.text
 
     var body: some View {
         if let ep = player.current {
             let daf = Shiurim.isDaf(ep, playlists: playlists) ? DafText.reference(in: ep.title) : nil
+            let video = videos.videoID(for: ep)
             GeometryReader { g in
-                // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
-                if showDaf, let daf {
+                if watching, let video {
+                    watchingView(ep, video: video, daf: daf, size: g.size)
+                } else if showDaf, let daf {
                     // Reading the daf: the text gets the room, over a slim playback bar.
                     VStack(spacing: 12) {
                         header(ep, daf: daf)
-                        DafTextView(reference: daf, size: dafTextSize)
+                        if video != nil { modePicker }
+                        DafReader(reference: daf, textSize: dafTextSize)
                         readingBar
                     }
+                // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
                 } else if g.size.width > g.size.height && g.size.width >= 600 {
                     VStack(spacing: 0) {
                         header(ep, daf: daf)
+                        if video != nil { modePicker.frame(maxWidth: 420) }
                         HStack(spacing: 40) {
                             artwork(ep, size: max(120, min(g.size.height - 120, 340)))
                             VStack(spacing: 18) {
@@ -51,6 +62,7 @@ struct PlayerView: View {
                 } else {
                     VStack(spacing: 0) {
                         header(ep, daf: daf)
+                        if video != nil { modePicker.padding(.top, 8) }
                         Spacer(minLength: 12)
                         artwork(ep, size: min(300, g.size.width - 48))
                         Spacer(minLength: 12)
@@ -73,7 +85,83 @@ struct PlayerView: View {
             .presentationDragIndicator(.visible)
             .sheet(isPresented: $showNotes) { NotesView(episode: withNotes(ep)) }
             // Screenshot mode: `-demoDaf YES` opens the player on the daf's text.
-            .onAppear { if UserDefaults.standard.bool(forKey: "demoDaf") { showDaf = true } }
+            // `-demoVideo YES` opens it on the video.
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "demoDaf") { showDaf = true }
+                if UserDefaults.standard.bool(forKey: "demoVideo"), video != nil { watch() }
+            }
+            // The audio was started some other way (lock screen, headphones, another shiur).
+            .onChange(of: player.isPlaying) { _, playing in if playing { watching = false } }
+            .onChange(of: ep.id) { watching = false }
+            .onDisappear { if watching { listen() } }
+        }
+    }
+
+    // MARK: Video
+
+    /// Audio or Video, for the shiurim that have a video.
+    private var modePicker: some View {
+        Picker("Audio or video", selection: Binding(get: { watching }, set: { $0 ? watch() : listen() })) {
+            Text("Audio").tag(false)
+            Text("Video").tag(true)
+        }
+        .pickerStyle(.segmented)
+    }
+
+    /// Stops the audio and opens the video at the same place.
+    private func watch() {
+        guard !watching else { return }
+        player.pause()
+        // Finished: from the beginning, as the audio does.
+        let atEnd = player.duration > 0 && player.currentTime >= player.duration - 30
+        videoTime = atEnd ? 0 : player.currentTime
+        watching = true
+    }
+
+    /// Back to the audio, paused where the video got to.
+    private func listen() {
+        guard watching else { return }
+        watching = false
+        if videoTime > 0 {
+            player.seek(to: videoTime)
+            player.pause()   // saves the place
+        }
+    }
+
+    /// The video on top and the daf under it. No audio controls: the video has its own.
+    @ViewBuilder
+    private func watchingView(_ ep: Episode, video: String, daf: DafText.Reference?, size: CGSize) -> some View {
+        let wide = size.width > size.height && size.width >= 600
+        VStack(spacing: 12) {
+            header(ep, daf: daf)
+            // One layout for both ways round, so turning the phone doesn't restart the video.
+            let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 12))
+            modePicker.frame(maxWidth: wide ? 420 : .infinity)
+            layout {
+                YouTubePlayer(id: video, start: videoTime,
+                              onTime: { videoTime = $0 },
+                              onError: {
+                                  listen()
+                                  videos.markBroken(video)
+                                  toasts.show("This video isn’t available. Audio only.", symbol: "video.slash")
+                              })
+                    .id(video)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .frame(maxHeight: wide ? .infinity : size.height * 0.45)
+                    // Edge to edge in portrait: YouTube asks for a player at least 200 points tall.
+                    .padding(.horizontal, wide ? 0 : -24)
+                if let daf {
+                    DafReader(reference: daf, textSize: dafTextSize)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            titles(ep, align: .leading)
+                            ForEach(Array(withNotes(ep).noteLines.enumerated()), id: \.offset) { _, line in Text(line) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
         }
     }
 
@@ -174,11 +262,14 @@ struct PlayerView: View {
     }
 
     private func header(_ ep: Episode, daf: DafText.Reference?) -> some View {
-        let reading = showDaf && daf != nil
+        // The text size button is only for the text, not the printed page.
+        let reading = (showDaf || watching) && daf != nil && dafLayout == .text
         return HStack {
             // The daf's text, or the description, for the shiurim that have one.
             // Keeps the label centred either way.
-            if daf != nil {
+            if watching {
+                Color.clear.frame(width: 44, height: 44)
+            } else if daf != nil {
                 Button { withAnimation(.snappy) { showDaf.toggle() } } label: {
                     Image(systemName: showDaf ? "book.fill" : "book").font(.headline)
                         .frame(width: 36, height: 36)

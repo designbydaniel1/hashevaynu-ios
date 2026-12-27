@@ -15,6 +15,7 @@ enum AppServices {
     }()
     static let feed = FeedStore()
     static let playlists = PlaylistStore()
+    static let videos = VideoStore()
     static let downloads = DownloadStore()
     static let announcements = AnnouncementStore()
 }

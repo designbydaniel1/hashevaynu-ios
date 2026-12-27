@@ -28,11 +28,13 @@ jobs:
         run: python scripts/sync_playlists.py
       - name: Make the small file for the Apple Watch
         run: python scripts/make_watch_feed.py
+      - name: Look for new videos on YouTube
+        run: python scripts/sync_videos.py
       - name: Save changes
         run: |
           git config user.name "hashevaynu-sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/playlists.json data/watch.json
+          git add data/playlists.json data/watch.json data/videos.json
           if git diff --cached --quiet; then
             echo "Nothing new."
           else
@@ -42,4 +44,4 @@ jobs:
       - name: Publish for the app
         env:
           DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-        run: bash scripts/publish_data.sh data/playlists.json data/watch.json
+        run: bash scripts/publish_data.sh data/playlists.json data/watch.json data/videos.json

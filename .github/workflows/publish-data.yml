@@ -25,4 +25,4 @@ jobs:
       - name: Publish for the app
         env:
           DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-        run: bash scripts/publish_data.sh data/playlists.json data/watch.json data/announcement.json
+        run: bash scripts/publish_data.sh data/playlists.json data/watch.json data/videos.json data/announcement.json

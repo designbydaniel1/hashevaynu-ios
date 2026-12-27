@@ -58,9 +58,6 @@ struct DafTextView: View {
         }
         // A new daf starts at the top.
         .id(reference)
-        // The screen stays on while someone is reading along.
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     /// The licence asks for credit.

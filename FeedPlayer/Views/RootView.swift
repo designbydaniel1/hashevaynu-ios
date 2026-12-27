@@ -134,7 +134,7 @@ struct RootView: View {
                         .episodes.max { Shiurim.when($0) < Shiurim.when($1) }
                 } ?? Shiurim.recent(feed: feed, playlists: playlists).first
                 // `-demoDaf YES` plays today's daf, whose text the player then shows.
-                let daf = d.bool(forKey: "demoDaf") ? Shiurim.latestDaf(feed: feed, playlists: playlists) : nil
+                let daf = d.bool(forKey: "demoDaf") || d.bool(forKey: "demoVideo") ? Shiurim.latestDaf(feed: feed, playlists: playlists) : nil
                 if let ep = daf ?? pick { player.play(ep); nav.showPlayer = true }
             }
         }

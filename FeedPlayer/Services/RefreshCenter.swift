@@ -38,7 +38,8 @@ final class RefreshCenter {
         async let feedOK = AppServices.feed.refresh()
         async let lists: Void = AppServices.playlists.refresh()
         async let news: Void = AppServices.announcements.refresh()
-        let (ok, _, _) = await (feedOK, lists, news)
+        async let videos: Void = AppServices.videos.refresh()
+        let (ok, _, _, _) = await (feedOK, lists, news, videos)
         if ok { lastUpdated = .now }
         // Something new: bring the Home Screen and Lock Screen widgets up to date too.
         if newestID != before { WidgetCenter.shared.reloadAllTimelines() }
