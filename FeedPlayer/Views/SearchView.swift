@@ -213,6 +213,12 @@ struct SearchView: View {
             .replacingOccurrences(of: "’", with: "'")
     }
 
+    /// Every typed word is in the text, in any order.
+    private func matches(_ text: String, _ q: String) -> Bool {
+        let text = fold(text)
+        return fold(q).split(separator: " ").allSatisfy { text.contains($0) }
+    }
+
     /// Shiurim whose description has every typed word in one line or numbered point, with
     /// that line. Leaves out those already found by title.
     private func mentioned(_ q: String, in all: [Episode], besides found: [Episode]) -> [(episode: Episode, line: String)] {
@@ -237,8 +243,8 @@ struct SearchView: View {
     @ViewBuilder private var results: some View {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         let base = scoped(filter == nil ? Shiurim.all(feed: feed, playlists: playlists) : [])
-        let lists = q.isEmpty ? base.lists : base.lists.filter { $0.name.lowercased().contains(q) }
-        let shiurim = q.isEmpty ? base.shiurim : base.shiurim.filter { fold($0.title).contains(fold(q)) }
+        let lists = q.isEmpty ? base.lists : base.lists.filter { matches($0.name, q) }
+        let shiurim = q.isEmpty ? base.shiurim : base.shiurim.filter { matches($0.title, q) }
         let mentions = scope == .playlists ? [] : mentioned(q, in: base.shiurim, besides: shiurim)
         // Topics only when searching everything; a filter already picked the subject.
         let topics = filter != nil ? [] : TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
