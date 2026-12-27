@@ -124,6 +124,7 @@ struct RootView: View {
             switch d.string(forKey: "demoMore") {
             case "donate": nav.morePath = [.donate]
             case "notifications": nav.morePath = [.notifications]
+            case "disclosures": nav.morePath = [.disclosures]
             default: break
             }
             if d.bool(forKey: "demoPlayer") {

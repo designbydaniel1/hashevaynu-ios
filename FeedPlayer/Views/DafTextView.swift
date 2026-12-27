@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Gemara in the player, in place of the artwork.
+/// The Gemara in the player, in place of the artwork. Credited in `DisclosuresView`.
 struct DafTextView: View {
     /// Text styles, so they also follow the phone's text size.
     static let sizes: [Font] = [.body, .title3, .title2, .title]
@@ -52,20 +52,10 @@ struct DafTextView: View {
                             .environment(\.layoutDirection, .rightToLeft)
                     }
                 }
-                credit
             }
             .padding(.vertical, 8)
         }
         // A new daf starts at the top.
         .id(reference)
-    }
-
-    /// The licence asks for credit.
-    private var credit: some View {
-        VStack(spacing: 4) {
-            Link("Text: William Davidson Edition, via Sefaria", destination: URL(string: "https://www.sefaria.org/texts/Talmud")!)
-            Link("Licence: CC BY-NC", destination: URL(string: "https://creativecommons.org/licenses/by-nc/4.0/")!)
-        }
-        .font(.caption).padding(.top, 8)
     }
 }

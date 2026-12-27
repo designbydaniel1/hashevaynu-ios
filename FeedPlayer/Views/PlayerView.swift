@@ -36,6 +36,21 @@ struct PlayerView: View {
             GeometryReader { g in
                 if watching, let video {
                     watchingView(ep, video: video, daf: daf, size: g.size)
+                } else if showDaf, let daf, g.size.width > g.size.height, g.size.width >= 600 {
+                    // Reading in landscape: the controls beside the daf, which gets the full height.
+                    VStack(spacing: 8) {
+                        header(ep, daf: daf, video: video)
+                        HStack(spacing: 24) {
+                            VStack(spacing: 14) {
+                                titles(ep, align: .center)
+                                scrubber
+                                transport
+                            }
+                            .frame(width: min(320, g.size.width * 0.4))
+                            .frame(maxHeight: .infinity)
+                            DafReader(reference: daf, textSize: dafTextSize)
+                        }
+                    }
                 } else if showDaf, let daf {
                     // Reading the daf: the text gets the room, over a slim playback bar.
                     VStack(spacing: 12) {

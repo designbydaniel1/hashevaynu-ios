@@ -28,7 +28,7 @@ struct DafReader: View {
     }
 }
 
-/// The printed page. Pinch to zoom.
+/// The printed page. Pinch to zoom. Credited in `DisclosuresView`.
 private struct DafPagesView: View {
     let reference: DafText.Reference
     @State private var document: PDFDocument?
@@ -41,7 +41,6 @@ private struct DafPagesView: View {
                 PDFPages(document: document)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel("The printed page. For VoiceOver, use Text.")
-                credit
             } else if failed {
                 VStack(spacing: 12) {
                     Text("Couldn’t load the page. Check your connection.")
@@ -67,15 +66,6 @@ private struct DafPagesView: View {
     }
 
     private struct Request: Hashable { let reference: DafText.Reference; let attempt: Int }
-
-    /// The licence asks for these names and its terms.
-    private var credit: some View {
-        VStack(spacing: 2) {
-            Text("Scans courtesy of [Shas.org](https://shas.org/dafviewer), [HebrewBooks.org](https://www.hebrewbooks.org/shas) and Moznaim (הוצאת ח. וגשל)")
-            Text("Free, non-commercial use: [HebrewBooks licence](https://web.archive.org/web/20101028043253/http://hebrewbooks.org/media/terms.html)")
-        }
-        .font(.caption2).foregroundStyle(Color.appSecondary).multilineTextAlignment(.center)
-    }
 }
 
 private struct PDFPages: UIViewRepresentable {

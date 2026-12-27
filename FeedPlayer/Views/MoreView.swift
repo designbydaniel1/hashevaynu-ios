@@ -61,6 +61,7 @@ struct MoreView: View {
                 switch route {
                 case .donate: DonateView()
                 case .notifications: NotificationSettingsView()
+                case .disclosures: DisclosuresView()
                 }
             }
             .withMiniPlayer()
@@ -204,6 +205,9 @@ struct MoreView: View {
             }
             ShareLink(item: Links.shareApp, message: Text("Shiurim and Daf Yomi from Hashevaynu")) {
                 actionTile("square.and.arrow.up", "Share the app", "Send Hashevaynu to a friend")
+            }
+            Button { nav.morePath.append(.disclosures) } label: {
+                actionTile("info.circle", "Disclosures", "Sources, licences and thanks")
             }
         } footer: {
             VStack(spacing: 8) {

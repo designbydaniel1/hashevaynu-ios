@@ -3,7 +3,7 @@ import PDFKit
 
 /// The printed page (tzuras hadaf) for a daf yomi shiur: scans from HebrewBooks.org,
 /// served by Shas.org one side at a time. Free, non-commercial use with credit
-/// (see `DafPagesView`). Kept on the phone once fetched.
+/// (see `DisclosuresView`). Kept on the phone once fetched.
 enum DafPages {
     /// Sefaria's masechta names (what `DafText.Reference` uses) to Shas.org's.
     private static let names: [String: String] = [
