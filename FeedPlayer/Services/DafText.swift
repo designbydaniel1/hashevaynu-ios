@@ -1,9 +1,10 @@
 import Foundation
 
-/// The Gemara for a daf yomi shiur: the Hebrew Wikisource Talmud (CC BY-SA), from Sefaria.
+/// The Gemara for a daf yomi shiur: the William Davidson Edition's vowelled
+/// Aramaic (CC BY-NC: non-commercial use, with credit), from Sefaria.
 /// A daf that has been fetched once is kept on the phone, so it reads without a connection.
 enum DafText {
-    static let edition = "Wikisource Talmud Bavli"
+    static let edition = "William Davidson Edition - Vocalized Aramaic"
 
     struct Reference: Hashable {
         /// Sefaria's name, e.g. "Arakhin".

@@ -59,8 +59,8 @@ struct DafTextView: View {
     /// The licence asks for credit.
     private var credit: some View {
         VStack(spacing: 4) {
-            Link("Text: Wikisource Talmud Bavli, via Sefaria", destination: URL(string: "https://www.sefaria.org/texts/Talmud")!)
-            Link("Licence: CC BY-SA", destination: URL(string: "https://creativecommons.org/licenses/by-sa/3.0/")!)
+            Link("Text: William Davidson Edition, via Sefaria", destination: URL(string: "https://www.sefaria.org/texts/Talmud")!)
+            Link("Licence: CC BY-NC", destination: URL(string: "https://creativecommons.org/licenses/by-nc/4.0/")!)
         }
         .font(.caption).padding(.top, 8)
     }
