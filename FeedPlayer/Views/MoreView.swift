@@ -207,7 +207,7 @@ struct MoreView: View {
                 actionTile("square.and.arrow.up", "Share the app", "Send Hashevaynu to a friend")
             }
             Button { nav.morePath.append(.disclosures) } label: {
-                actionTile("info.circle", "Disclosures", "Sources, licences and thanks")
+                actionTile("info.circle", "Disclosures", "Sources, licenses and thanks")
             }
         } footer: {
             VStack(spacing: 8) {

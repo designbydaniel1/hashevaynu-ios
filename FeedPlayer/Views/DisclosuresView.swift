@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// More > Disclosures: whose work the daf in the player is, with thanks, and the terms it comes with.
-/// The licences ask for these credits, so keep them here if the player's text or pages stay.
+/// The licenses ask for these credits, so keep them here if the player's text or pages stay.
 struct DisclosuresView: View {
     var body: some View {
         List {
@@ -15,7 +15,7 @@ struct DisclosuresView: View {
             }
             Section {
                 row("Sefaria", "Thank you for opening the Talmud to everyone, online and free.", "https://www.sefaria.org/texts/Talmud")
-                row("Licence: CC BY-NC 4.0", "William Davidson Edition: Koren Publishers and Rabbi Adin Even-Israel Steinsaltz, vowels by Dicta", "https://creativecommons.org/licenses/by-nc/4.0/")
+                row("License: CC BY-NC 4.0", "William Davidson Edition: Koren Publishers and Rabbi Adin Even-Israel Steinsaltz, vowels by Dicta", "https://creativecommons.org/licenses/by-nc/4.0/")
             } header: { title("Text") }
             Section {
                 row("HebrewBooks.org", "Thank you for preserving and sharing the scanned pages.", "https://www.hebrewbooks.org/shas")
@@ -24,7 +24,7 @@ struct DisclosuresView: View {
                     Text("Moznaim (הוצאת ח. וגשל)")
                     Text("Thank you for the edition these pages come from.").font(.caption).foregroundStyle(Color.appSecondary)
                 }
-                row("Licence: HebrewBooks", "Scanned Shas, redistributed free for non-commercial, educational use", "https://web.archive.org/web/20101028043253/http://hebrewbooks.org/media/terms.html")
+                row("License: HebrewBooks", "Scanned Shas, redistributed free for non-commercial, educational use", "https://web.archive.org/web/20101028043253/http://hebrewbooks.org/media/terms.html")
             } header: { title("Tzuras HaDaf") } footer: {
                 Text("The text and pages are free here, for learning only. They may not be sold or used commercially.")
                     .foregroundStyle(Color.appSecondary)
