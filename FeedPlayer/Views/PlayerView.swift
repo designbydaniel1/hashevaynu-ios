@@ -6,6 +6,7 @@ struct PlayerView: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(ToastCenter.self) private var toasts
+    @Environment(FeedStore.self) private var feed
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
     /// Transport icons grow with the user's text size, up to a limit that still fits.
@@ -13,6 +14,7 @@ struct PlayerView: View {
     @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
     @State private var backTaps = 0
     @State private var forwardTaps = 0
+    @State private var showNotes = false
 
     var body: some View {
         if let ep = player.current {
@@ -56,7 +58,16 @@ struct PlayerView: View {
             // Like Apple's own players: past this size the controls ran off the screen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
+            .sheet(isPresented: $showNotes) { NotesView(episode: withNotes(ep)) }
         }
+    }
+
+    /// A shiur played from a playlist or Saved may not carry its description; the feed may.
+    private func withNotes(_ ep: Episode) -> Episode {
+        guard ep.notes.isEmpty, let live = feed.podcast?.episodes.first(where: { $0.id == ep.id }) else { return ep }
+        var copy = ep
+        copy.summary = live.summary
+        return copy
     }
 
     private func artwork(_ ep: Episode, size: CGFloat) -> some View {
@@ -125,7 +136,20 @@ struct PlayerView: View {
 
     private func header(_ ep: Episode) -> some View {
         HStack {
-            Color.clear.frame(width: 44, height: 44)
+            // The description, for the shiurim that have one. Keeps the label centred either way.
+            if !withNotes(ep).notes.isEmpty {
+                Button { showNotes = true } label: {
+                    Image(systemName: "text.alignleft").font(.headline)
+                        .frame(width: 36, height: 36)
+                        .background(Color.secondary.opacity(0.12), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(.primary)
+                .accessibilityLabel("About this shiur")
+            } else {
+                Color.clear.frame(width: 44, height: 44)
+            }
             Spacer()
             Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
             Spacer()
@@ -190,6 +214,44 @@ struct PlayerView: View {
     }
 
     private func rateLabel(_ r: Float) -> String { r == r.rounded() ? "\(Int(r))×" : "\(r.formatted())×" }
+}
+
+/// What the shiur covers: its SoundCloud description.
+private struct NotesView: View {
+    let episode: Episode
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(episode.title).font(.headline)
+                    ForEach(Array(episode.noteLines.enumerated()), id: \.offset) { _, line in
+                        Text(linked(line)).textSelection(.enabled)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .navigationTitle("About this shiur")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .appBackground()
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    /// Makes secure web addresses in the text tappable.
+    private func linked(_ line: String) -> AttributedString {
+        var out = AttributedString(line)
+        let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        for match in detector?.matches(in: line, range: NSRange(line.startIndex..., in: line)) ?? [] {
+            guard let url = match.url, url.isSecureWebLink,
+                  let range = Range(match.range, in: line), let target = Range(range, in: out) else { continue }
+            out[target].link = url
+        }
+        return out
+    }
 }
 
 /// Skip back / forward: the icon shrinks while pressed and springs back on release,
