@@ -1,0 +1,67 @@
+import SwiftUI
+
+/// The Gemara in the player, in place of the artwork.
+struct DafTextView: View {
+    let reference: DafText.Reference
+    @State private var amudim: [DafText.Amud] = []
+    @State private var failed = false
+    @State private var attempt = 0
+
+    var body: some View {
+        Group {
+            if failed {
+                VStack(spacing: 12) {
+                    Text("Couldn’t load the daf. Check your connection.")
+                        .font(.subheadline).foregroundStyle(Color.appSecondary).multilineTextAlignment(.center)
+                    Button("Try again") { attempt += 1 }.buttonStyle(.bordered)
+                }
+            } else if amudim.isEmpty {
+                ProgressView()
+            } else {
+                text
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task(id: Request(reference: reference, attempt: attempt)) {
+            failed = false
+            amudim = []
+            do {
+                let loaded = try await DafText.load(reference)
+                if !Task.isCancelled { amudim = loaded }
+            } catch {
+                if !Task.isCancelled { failed = true }
+            }
+        }
+    }
+
+    private struct Request: Hashable { let reference: DafText.Reference; let attempt: Int }
+
+    private var text: some View {
+        ScrollView {
+            LazyVStack(spacing: 14) {
+                ForEach(amudim, id: \.name) { amud in
+                    Text("Daf \(amud.name)").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary)
+                    ForEach(Array(amud.lines.enumerated()), id: \.offset) { _, line in
+                        Text(line).font(.title3).lineSpacing(6)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.layoutDirection, .rightToLeft)
+                    }
+                }
+                credit
+            }
+            .padding(.vertical, 8)
+        }
+        // A new daf starts at the top.
+        .id(reference)
+    }
+
+    /// The licence asks for credit.
+    private var credit: some View {
+        VStack(spacing: 4) {
+            Link("Text: Wikisource Talmud Bavli, via Sefaria", destination: URL(string: "https://www.sefaria.org/texts/Talmud")!)
+            Link("Licence: CC BY-SA", destination: URL(string: "https://creativecommons.org/licenses/by-sa/3.0/")!)
+        }
+        .font(.caption).padding(.top, 8)
+    }
+}

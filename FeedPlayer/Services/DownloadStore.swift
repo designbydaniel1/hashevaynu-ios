@@ -195,6 +195,7 @@ final class DownloadStore {
         downloaded.insert(ep, at: 0)
         autoIDs.insert(ep.id)
         save()
+        DafText.keep(for: ep)
     }
 
     /// Turning Auto-download off stops the ones still waiting; finished ones stay.
@@ -213,6 +214,7 @@ final class DownloadStore {
             downloaded.insert(ep, at: 0)
             autoIDs.remove(ep.id)   // the listener's own download: never removed on its own
             save()
+            DafText.keep(for: ep)
         } else {
             failed.insert(ep.id)
         }

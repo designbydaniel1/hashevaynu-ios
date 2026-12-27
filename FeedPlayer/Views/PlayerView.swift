@@ -7,6 +7,7 @@ struct PlayerView: View {
     @Environment(Library.self) private var library
     @Environment(ToastCenter.self) private var toasts
     @Environment(FeedStore.self) private var feed
+    @Environment(PlaylistStore.self) private var playlists
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
     /// Transport icons grow with the user's text size, up to a limit that still fits.
@@ -15,16 +16,23 @@ struct PlayerView: View {
     @State private var backTaps = 0
     @State private var forwardTaps = 0
     @State private var showNotes = false
+    /// The daf's text is showing in place of the artwork. Stays on from one daf to the next.
+    @State private var showDaf = false
 
     var body: some View {
         if let ep = player.current {
+            let daf = Shiurim.isDaf(ep, playlists: playlists) ? DafText.reference(in: ep.title) : nil
             GeometryReader { g in
                 // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
                 if g.size.width > g.size.height && g.size.width >= 600 {
                     VStack(spacing: 0) {
-                        header(ep)
+                        header(ep, daf: daf)
                         HStack(spacing: 40) {
-                            artwork(ep, size: max(120, min(g.size.height - 120, 340)))
+                            if showDaf, let daf {
+                                DafTextView(reference: daf)
+                            } else {
+                                artwork(ep, size: max(120, min(g.size.height - 120, 340)))
+                            }
                             VStack(spacing: 18) {
                                 titles(ep, align: .leading)
                                 scrubber
@@ -37,11 +45,16 @@ struct PlayerView: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        header(ep)
+                        header(ep, daf: daf)
                         Spacer(minLength: 12)
-                        artwork(ep, size: min(300, g.size.width - 48))
-                        Spacer(minLength: 12)
-                        titles(ep, align: .center)
+                        if showDaf, let daf {
+                            // The text takes the room of the artwork and title.
+                            DafTextView(reference: daf)
+                        } else {
+                            artwork(ep, size: min(300, g.size.width - 48))
+                            Spacer(minLength: 12)
+                            titles(ep, align: .center)
+                        }
                         Spacer(minLength: 12)
                         scrubber
                         Spacer(minLength: 12)
@@ -134,10 +147,21 @@ struct PlayerView: View {
         .foregroundStyle(.primary)
     }
 
-    private func header(_ ep: Episode) -> some View {
+    private func header(_ ep: Episode, daf: DafText.Reference?) -> some View {
         HStack {
-            // The description, for the shiurim that have one. Keeps the label centred either way.
-            if !withNotes(ep).notes.isEmpty {
+            // The daf's text, or the description, for the shiurim that have one.
+            // Keeps the label centred either way.
+            if daf != nil {
+                Button { withAnimation(.snappy) { showDaf.toggle() } } label: {
+                    Image(systemName: showDaf ? "book.fill" : "book").font(.headline)
+                        .frame(width: 36, height: 36)
+                        .background(Color.secondary.opacity(0.12), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(showDaf ? Color.appBlue : .primary)
+                .accessibilityLabel(showDaf ? "Hide the daf" : "Show the daf")
+            } else if !withNotes(ep).notes.isEmpty {
                 Button { showNotes = true } label: {
                     Image(systemName: "text.alignleft").font(.headline)
                         .frame(width: 36, height: 36)
