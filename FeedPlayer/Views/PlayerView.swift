@@ -132,6 +132,9 @@ struct PlayerView: View {
     @ViewBuilder
     private func watchingView(_ ep: Episode, video: String, daf: DafText.Reference?, size: CGSize) -> some View {
         let wide = size.width > size.height && size.width >= 600
+        // Beside the daf, or across the whole screen above it (the page has 24 points each side).
+        let videoWidth = wide ? min((size.width - 20) * 0.55, (size.height - 130) * 16 / 9)
+                              : min(size.width + 48, size.height * 0.45 * 16 / 9)
         VStack(spacing: 12) {
             header(ep, daf: daf)
             // One layout for both ways round, so turning the phone doesn't restart the video.
@@ -146,8 +149,7 @@ struct PlayerView: View {
                                   toasts.show("This video isn’t available. Audio only.", symbol: "video.slash")
                               })
                     .id(video)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .frame(maxHeight: wide ? .infinity : size.height * 0.45)
+                    .frame(width: videoWidth, height: videoWidth * 9 / 16)
                     // Edge to edge in portrait: YouTube asks for a player at least 200 points tall.
                     .padding(.horizontal, wide ? 0 : -24)
                 if let daf {
