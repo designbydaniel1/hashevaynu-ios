@@ -121,6 +121,7 @@ jobs:
             shot disclosures $mode -startTab more -demoMore disclosures
             shot player $mode -demoPlayer YES
             shot player-daf $mode -demoPlayer YES -demoDaf YES
+            shot player-notes $mode -demoPlayer YES -demoPlaylist "Assorted Halachos" -demoNotes YES
             shot player-page $mode -demoPlayer YES -demoDaf YES -daf.layout page
             shot player-video $mode -demoPlayer YES -demoVideo YES -daf.layout text
             shot player-video-page $mode -demoPlayer YES -demoVideo YES -daf.layout page
@@ -152,6 +153,7 @@ jobs:
           shot iphone-land-disclosures light -landscape YES -startTab more -demoMore disclosures
           shot iphone-land-player light -landscape YES -demoPlayer YES
           shot iphone-land-player-daf light -landscape YES -demoPlayer YES -demoDaf YES -daf.layout text
+          shot iphone-land-player-notes light -landscape YES -demoPlayer YES -demoPlaylist "Assorted Halachos" -demoNotes YES
           shot iphone-land-player-page light -landscape YES -demoPlayer YES -demoDaf YES -daf.layout page
           shot iphone-land-player-video light -landscape YES -demoPlayer YES -demoVideo YES -daf.layout text
           shot iphone-land-search light -landscape YES -demoSearch YES

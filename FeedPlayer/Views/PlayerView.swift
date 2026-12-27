@@ -16,6 +16,7 @@ struct PlayerView: View {
     @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
     @State private var backTaps = 0
     @State private var forwardTaps = 0
+    /// The description is showing in place of the artwork, for a shiur that isn't a daf.
     @State private var showNotes = false
     /// The daf's text is showing in place of the artwork. Stays on from one daf to the next.
     @State private var showDaf = false
@@ -33,11 +34,12 @@ struct PlayerView: View {
         if let ep = player.current {
             let daf = Shiurim.isDaf(ep, playlists: playlists) ? DafText.reference(in: ep.title) : nil
             let video = videos.videoID(for: ep)
+            let reading = daf != nil ? showDaf : showNotes && !withNotes(ep).notes.isEmpty
             GeometryReader { g in
                 if watching, let video {
                     watchingView(ep, video: video, daf: daf, size: g.size)
-                } else if showDaf, let daf, g.size.width > g.size.height, g.size.width >= 600 {
-                    // Reading in landscape: the controls beside the daf, which gets the full height.
+                } else if reading, g.size.width > g.size.height, g.size.width >= 600 {
+                    // Reading in landscape: the controls beside the text, which gets the full height.
                     VStack(spacing: 8) {
                         header(ep, daf: daf, video: video)
                         HStack(spacing: 24) {
@@ -48,14 +50,14 @@ struct PlayerView: View {
                             }
                             .frame(width: min(320, g.size.width * 0.4))
                             .frame(maxHeight: .infinity)
-                            DafReader(reference: daf, textSize: dafTextSize)
+                            readingPane(ep, daf: daf)
                         }
                     }
-                } else if showDaf, let daf {
-                    // Reading the daf: the text gets the room, over a slim playback bar.
+                } else if reading {
+                    // Reading the daf or the description: the text gets the room, over a slim playback bar.
                     VStack(spacing: 12) {
                         header(ep, daf: daf, video: video)
-                        DafReader(reference: daf, textSize: dafTextSize)
+                        readingPane(ep, daf: daf)
                         readingBar
                     }
                 // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
@@ -97,10 +99,10 @@ struct PlayerView: View {
             // Like Apple's own players: past this size the controls ran off the screen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
-            .sheet(isPresented: $showNotes) { NotesView(episode: withNotes(ep)) }
             // Screenshot mode: `-demoDaf YES` opens the player on the daf's text.
-            // `-demoVideo YES` opens it on the video.
+            // `-demoVideo YES` opens it on the video, `-demoNotes YES` on the description.
             .onAppear {
+                if UserDefaults.standard.bool(forKey: "demoNotes") { showNotes = true }
                 if UserDefaults.standard.bool(forKey: "demoDaf") { showDaf = true }
                 if UserDefaults.standard.bool(forKey: "demoVideo"), video != nil { watch() }
             }
@@ -158,18 +160,18 @@ struct PlayerView: View {
                     .frame(width: videoWidth, height: videoWidth * 9 / 16)
                     // Edge to edge in portrait: YouTube asks for a player at least 200 points tall.
                     .padding(.horizontal, wide ? 0 : -24)
-                if let daf {
-                    DafReader(reference: daf, textSize: dafTextSize)
-                } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            titles(ep, align: .leading)
-                            ForEach(Array(withNotes(ep).noteLines.enumerated()), id: \.offset) { _, line in Text(line) }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
+                readingPane(ep, daf: daf)
             }
+        }
+    }
+
+    /// The daf, or the shiur's description.
+    @ViewBuilder
+    private func readingPane(_ ep: Episode, daf: DafText.Reference?) -> some View {
+        if let daf {
+            DafReader(reference: daf, textSize: dafTextSize)
+        } else {
+            NotesPane(episode: withNotes(ep), size: dafTextSize)
         }
     }
 
@@ -198,7 +200,7 @@ struct PlayerView: View {
         .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .center)
     }
 
-    /// Play, the scrubber and skip back, in one row under the daf's text.
+    /// Play, the scrubber and skip back, in one row under the text.
     private var readingBar: some View {
         HStack(spacing: 12) {
             Button { player.togglePlayPause() } label: {
@@ -271,9 +273,9 @@ struct PlayerView: View {
 
     /// The daf and the video on the left, the text size and minimize on the right.
     private func header(_ ep: Episode, daf: DafText.Reference?, video: String?) -> some View {
-        // The text size button is only for the text, not the printed page.
-        let sizing = (showDaf || watching) && daf != nil && dafLayout == .text
         let hasNotes = daf == nil && !withNotes(ep).notes.isEmpty
+        // The text size button is only for text, not the printed page.
+        let sizing = daf != nil ? (showDaf || watching) && dafLayout == .text : hasNotes && (showNotes || watching)
         let left = (daf != nil || hasNotes ? 1 : 0) + (video != nil ? 1 : 0)
         let right = sizing ? 2 : 1
         return HStack(spacing: 0) {
@@ -285,9 +287,12 @@ struct PlayerView: View {
                     .foregroundStyle(on ? Color.appBlue : .primary)
                     .accessibilityLabel(on ? "Hide the daf" : "Show the daf")
             } else if hasNotes {
-                Button { showNotes = true } label: { headerIcon("text.alignleft") }
-                    .foregroundStyle(.primary)
-                    .accessibilityLabel("About this shiur")
+                let on = showNotes && !watching
+                Button {
+                    if watching { listen(); showNotes = true } else { withAnimation(.snappy) { showNotes.toggle() } }
+                } label: { headerIcon("text.alignleft") }
+                    .foregroundStyle(on ? Color.appBlue : .primary)
+                    .accessibilityLabel(on ? "Hide the description" : "Show the description")
             }
             if video != nil {
                 Button { if watching { listen() } else { watch() } } label: {
@@ -396,29 +401,28 @@ private struct HeaderCircle: ViewModifier {
     }
 }
 
-/// What the shiur covers: its SoundCloud description.
-private struct NotesView: View {
+/// What the shiur covers: its SoundCloud description, in place of the artwork.
+private struct NotesPane: View {
     let episode: Episode
-    @Environment(\.dismiss) private var dismiss
+    /// The same setting as the daf's text; a step smaller, since this isn't vowelled Hebrew.
+    let size: Int
+    private static let fonts: [Font] = [.subheadline, .body, .title3, .title2]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(episode.title).font(.headline)
-                    ForEach(Array(episode.noteLines.enumerated()), id: \.offset) { _, line in
-                        Text(linked(line)).textSelection(.enabled)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(episode.title).font(.headline)
+                ForEach(Array(episode.noteLines.enumerated()), id: \.offset) { _, line in
+                    Text(linked(line)).font(Self.fonts[min(max(size, 0), Self.fonts.count - 1)]).lineSpacing(4)
+                        .textSelection(.enabled)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
             }
-            .navigationTitle("About this shiur")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .appBackground()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
         }
-        .presentationDetents([.medium, .large])
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A new shiur starts at the top.
+        .id(episode.id)
     }
 
     /// Makes secure web addresses in the text tappable.
