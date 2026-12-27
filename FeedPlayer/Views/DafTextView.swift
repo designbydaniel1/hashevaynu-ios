@@ -2,7 +2,11 @@ import SwiftUI
 
 /// The Gemara in the player, in place of the artwork.
 struct DafTextView: View {
+    /// Text styles, so they also follow the phone's text size.
+    static let sizes: [Font] = [.body, .title3, .title2, .title]
+
     let reference: DafText.Reference
+    var size = 2
     @State private var amudim: [DafText.Amud] = []
     @State private var failed = false
     @State private var attempt = 0
@@ -42,7 +46,7 @@ struct DafTextView: View {
                 ForEach(amudim, id: \.name) { amud in
                     Text("Daf \(amud.name)").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary)
                     ForEach(Array(amud.lines.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.title3).lineSpacing(6)
+                        Text(line).font(Self.sizes[min(max(size, 0), Self.sizes.count - 1)]).lineSpacing(8)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .environment(\.layoutDirection, .rightToLeft)

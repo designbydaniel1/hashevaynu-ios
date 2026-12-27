@@ -133,7 +133,9 @@ struct RootView: View {
                     playlists.playlists.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }?
                         .episodes.max { Shiurim.when($0) < Shiurim.when($1) }
                 } ?? Shiurim.recent(feed: feed, playlists: playlists).first
-                if let ep = pick { player.play(ep); nav.showPlayer = true }
+                // `-demoDaf YES` plays today's daf, whose text the player then shows.
+                let daf = d.bool(forKey: "demoDaf") ? Shiurim.latestDaf(feed: feed, playlists: playlists) : nil
+                if let ep = daf ?? pick { player.play(ep); nav.showPlayer = true }
             }
         }
         // Widgets open hashevaynu://daf/<track id> (today's daf) and hashevaynu://play/<SoundCloud track id>.

@@ -18,21 +18,26 @@ struct PlayerView: View {
     @State private var showNotes = false
     /// The daf's text is showing in place of the artwork. Stays on from one daf to the next.
     @State private var showDaf = false
+    /// The daf's text size, one of `DafTextView.sizes`.
+    @AppStorage("daf.textSize") private var dafTextSize = 2
 
     var body: some View {
         if let ep = player.current {
             let daf = Shiurim.isDaf(ep, playlists: playlists) ? DafText.reference(in: ep.title) : nil
             GeometryReader { g in
                 // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
-                if g.size.width > g.size.height && g.size.width >= 600 {
+                if showDaf, let daf {
+                    // Reading the daf: the text gets the room, over a slim playback bar.
+                    VStack(spacing: 12) {
+                        header(ep, daf: daf)
+                        DafTextView(reference: daf, size: dafTextSize)
+                        readingBar
+                    }
+                } else if g.size.width > g.size.height && g.size.width >= 600 {
                     VStack(spacing: 0) {
                         header(ep, daf: daf)
                         HStack(spacing: 40) {
-                            if showDaf, let daf {
-                                DafTextView(reference: daf)
-                            } else {
-                                artwork(ep, size: max(120, min(g.size.height - 120, 340)))
-                            }
+                            artwork(ep, size: max(120, min(g.size.height - 120, 340)))
                             VStack(spacing: 18) {
                                 titles(ep, align: .leading)
                                 scrubber
@@ -47,14 +52,9 @@ struct PlayerView: View {
                     VStack(spacing: 0) {
                         header(ep, daf: daf)
                         Spacer(minLength: 12)
-                        if showDaf, let daf {
-                            // The text takes the room of the artwork and title.
-                            DafTextView(reference: daf)
-                        } else {
-                            artwork(ep, size: min(300, g.size.width - 48))
-                            Spacer(minLength: 12)
-                            titles(ep, align: .center)
-                        }
+                        artwork(ep, size: min(300, g.size.width - 48))
+                        Spacer(minLength: 12)
+                        titles(ep, align: .center)
                         Spacer(minLength: 12)
                         scrubber
                         Spacer(minLength: 12)
@@ -72,6 +72,8 @@ struct PlayerView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
             .sheet(isPresented: $showNotes) { NotesView(episode: withNotes(ep)) }
+            // Screenshot mode: `-demoDaf YES` opens the player on the daf's text.
+            .onAppear { if UserDefaults.standard.bool(forKey: "demoDaf") { showDaf = true } }
         }
     }
 
@@ -98,6 +100,30 @@ struct PlayerView: View {
                 .font(.subheadline).foregroundStyle(Color.appSecondary)
         }
         .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .center)
+    }
+
+    /// Play, the scrubber and skip back, in one row under the daf's text.
+    private var readingBar: some View {
+        HStack(spacing: 12) {
+            Button { player.togglePlayPause() } label: {
+                SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.title3)
+                    .frame(width: 52, height: 52)
+                    .background(Color.appBlueFill, in: Circle())
+                    .foregroundStyle(.white)
+            }
+            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            scrubber
+            Button { player.skip(by: -15); backTaps += 1 } label: {
+                Image(systemName: "gobackward.15").font(.title2)
+            }
+            .buttonStyle(ShrinkOnPress())
+            .sensoryFeedback(.impact(weight: .light), trigger: backTaps)
+            .accessibilityLabel("Skip back 15 seconds")
+        }
+        .foregroundStyle(.primary)
+        .padding(10)
+        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 28))
     }
 
     private var scrubber: some View {
@@ -148,7 +174,8 @@ struct PlayerView: View {
     }
 
     private func header(_ ep: Episode, daf: DafText.Reference?) -> some View {
-        HStack {
+        let reading = showDaf && daf != nil
+        return HStack {
             // The daf's text, or the description, for the shiurim that have one.
             // Keeps the label centred either way.
             if daf != nil {
@@ -174,9 +201,23 @@ struct PlayerView: View {
             } else {
                 Color.clear.frame(width: 44, height: 44)
             }
+            // Balances the text size button, so the label stays in the middle.
+            if reading { Color.clear.frame(width: 44, height: 44) }
             Spacer()
             Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
             Spacer()
+            if reading {
+                Button { dafTextSize = (dafTextSize + 1) % DafTextView.sizes.count } label: {
+                    Text("אA").font(.subheadline.weight(.bold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .frame(width: 36, height: 36)
+                        .background(Color.secondary.opacity(0.12), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(.primary)
+                .accessibilityLabel("Text size")
+                .accessibilityValue("\(dafTextSize + 1) of \(DafTextView.sizes.count)")
+            }
             Button { dismiss() } label: {
                 Image(systemName: "chevron.down").font(.headline)
                     .frame(width: 36, height: 36)

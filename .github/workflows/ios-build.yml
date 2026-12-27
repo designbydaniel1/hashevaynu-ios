@@ -114,6 +114,7 @@ jobs:
             shot donate $mode -startTab more -demoMore donate
             shot notifications $mode -startTab more -demoMore notifications
             shot player $mode -demoPlayer YES
+            shot player-daf $mode -demoPlayer YES -demoDaf YES
             shot search $mode -demoSearch YES
             shot search-results $mode -demoSearch YES -demoQuery daf
           done
