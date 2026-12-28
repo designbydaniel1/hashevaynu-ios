@@ -314,6 +314,8 @@ final class AudioPlayer {
         ]
         if let artwork { info[MPMediaItemPropertyArtwork] = artwork }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        DafActivityController.update(current: ep, playing: isPlaying, time: currentTime, duration: duration,
+                                     rate: rate, finished: library.finished)
     }
 
     private static let defaultArtwork: MPMediaItemArtwork? = UIImage(named: "DefaultThumb").map { image in

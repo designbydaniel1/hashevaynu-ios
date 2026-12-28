@@ -424,6 +424,7 @@ struct HashevaynuWidgets: WidgetBundle {
         PlayerWidget()
         TodayDafWidget()
         LatestWidget()
+        DafLiveActivity()
     }
 }
 

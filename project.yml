@@ -21,6 +21,8 @@ targets:
       - Brand
       # The widgets' play button runs inside the app.
       - Widgets/PlayShiurIntent.swift
+      # Today's daf on the Lock Screen: the app starts it, the widgets draw it.
+      - Widgets/DafActivity.swift
       # A copy of the playlists shipped in the app, shown until a download succeeds.
       - path: data/playlists.json
         buildPhase: resources
@@ -60,6 +62,7 @@ targets:
       path: FeedPlayer/Info.plist
       properties:
         UIBackgroundModes: [audio, fetch, remote-notification]
+        NSSupportsLiveActivities: true
         # OneSignal App ID (OneSignal dashboard > Settings > Keys & IDs). Not a secret:
         # it's in every copy of the app. Empty = OneSignal off.
         OneSignalAppID: "130a1d45-2e66-41c1-9919-0d47b06bbf99"
