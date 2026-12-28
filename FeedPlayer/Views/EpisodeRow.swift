@@ -51,7 +51,7 @@ struct EpisodeRow: View {
     private var saveSwipe: RowSwipe.Action {
         let saved = library.isSaved(episode)
         let title: String = saved ? "Unsave" : "Save"
-        let symbol: String = saved ? "bookmark.slash.fill" : "bookmark.fill"
+        let symbol: String = saved ? "bookmark.fill" : "bookmark"
         let tint: Color = saved ? Color.red : Color.appBlue
         return RowSwipe.Action(title: title, symbol: symbol, tint: tint, run: toggleSaved)
     }
@@ -71,7 +71,7 @@ struct EpisodeRow: View {
     @ViewBuilder private var menuItems: some View {
         Button { player.play(episode, from: source) } label: { Label("Play", systemImage: "play") }
         if library.isSaved(episode) {
-            Button(role: .destructive, action: toggleSaved) { Label("Unsave", systemImage: "bookmark.slash") }
+            Button(role: .destructive, action: toggleSaved) { Label("Unsave", systemImage: "bookmark.fill") }
         } else {
             Button(action: toggleSaved) { Label("Save", systemImage: "bookmark") }
         }
@@ -88,7 +88,7 @@ struct EpisodeRow: View {
     private func toggleSaved() {
         let wasSaved = library.isSaved(episode)
         library.toggleSaved(episode)
-        toasts.show(wasSaved ? "Removed from Saved" : "Saved for later", symbol: wasSaved ? "bookmark.slash" : "bookmark.fill")
+        toasts.show(wasSaved ? "Removed from Saved" : "Saved for later", symbol: wasSaved ? "bookmark" : "bookmark.fill")
     }
 
     /// Download it; if it's downloading, stop; if it's downloaded, remove it.

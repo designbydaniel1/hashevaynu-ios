@@ -399,7 +399,7 @@ struct PlayerView: View {
             Button {
                 library.toggleSaved(ep)
                 let saved = library.isSaved(ep)
-                toasts.show(saved ? "Saved for later" : "Removed from Saved", symbol: saved ? "bookmark.fill" : "bookmark.slash")
+                toasts.show(saved ? "Saved for later" : "Removed from Saved", symbol: saved ? "bookmark.fill" : "bookmark")
             } label: {
                 ActionTile { SwapIcon(name: library.isSaved(ep) ? "bookmark.fill" : "bookmark") }
                     .foregroundStyle(library.isSaved(ep) ? Color.appBlue : .primary)
