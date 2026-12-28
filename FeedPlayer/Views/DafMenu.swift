@@ -1,14 +1,14 @@
-import SafariServices
 import SwiftUI
 
 /// A tapped daf's menu, laid out like an iOS menu: names on the left, icons on the right.
 struct DafMenu: View {
     let title: String
-    /// The daf's text online, when there is one.
-    let page: URL?
     /// Nil until the shiur is uploaded.
     let episode: Episode?
     let series: String
+    /// Each nil when there's nothing to show.
+    let viewDaf: (() -> Void)?
+    let playVideo: (() -> Void)?
     let close: () -> Void
 
     @Environment(AudioPlayer.self) private var player
@@ -16,7 +16,6 @@ struct DafMenu: View {
     @Environment(DownloadStore.self) private var downloads
     @Environment(ToastCenter.self) private var toasts
     @State private var height: CGFloat = 420
-    @State private var reading = false
 
     private var played: Bool { episode.flatMap { library.progress(for: $0) } == 1 }
 
@@ -26,9 +25,13 @@ struct DafMenu: View {
                 header
                 group {
                     if let episode { playRow(episode) }
-                    if page != nil {
+                    if let viewDaf {
                         if episode != nil { separator }
-                        row("View Daf", "book") { reading = true }
+                        row("View Daf", "book", action: viewDaf)
+                    }
+                    if let playVideo {
+                        separator
+                        row("Play Video", "play.rectangle", action: playVideo)
                     }
                 }
                 if let episode { group { keepRows(episode) } }
@@ -47,9 +50,6 @@ struct DafMenu: View {
         .frame(idealWidth: 340, idealHeight: height)
         .presentationDetents([.height(height), .large])
         .presentationDragIndicator(.visible)
-        .fullScreenCover(isPresented: $reading) {
-            if let page { SafariPage(url: page).ignoresSafeArea() }
-        }
     }
 
     private var header: some View {
@@ -88,7 +88,7 @@ struct DafMenu: View {
         let playing: Bool = player.current?.id == ep.id && player.isPlaying
         let progress: Double = library.progress(for: ep) ?? 0
         let title: String = playing ? "Pause" : progress >= 1 ? "Play Again" : progress > 0 ? "Resume" : "Play"
-        return row(title, playing ? "pause" : "play") {
+        return row(title, playing ? "pause" : "headphones") {
             if playing { player.pause() }
             else if player.current?.id == ep.id { player.play() }
             else { player.play(ep, from: .series(series)) }
@@ -153,11 +153,4 @@ struct DafMenu: View {
         }
         .buttonStyle(.plain)
     }
-}
-
-/// A web page inside the app, with Safari's controls.
-struct SafariPage: UIViewControllerRepresentable {
-    let url: URL
-    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
-    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }

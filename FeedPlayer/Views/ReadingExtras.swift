@@ -133,6 +133,8 @@ private struct ScreenAwake: ViewModifier {
 @MainActor
 enum ScreenRotation {
     private(set) static var held = false
+    /// How the phone was turned before, to go back to.
+    private static var before = UIInterfaceOrientationMask.portrait
 
     static var allowed: UIInterfaceOrientationMask {
         if UIDevice.current.userInterfaceIdiom == .pad { return .all }
@@ -143,12 +145,21 @@ enum ScreenRotation {
         guard UIDevice.current.userInterfaceIdiom == .phone,
               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
         else { return }
+        if on, !held {
+            switch scene.effectiveGeometry.interfaceOrientation {
+            case .landscapeLeft: before = .landscapeLeft
+            case .landscapeRight: before = .landscapeRight
+            default: before = .portrait
+            }
+        }
         held = on
+        // Already sideways: stay that way up rather than flipping over.
+        let target: UIInterfaceOrientationMask = !on ? before : before == .portrait ? .landscapeRight : before
         var controller = scene.keyWindow?.rootViewController
         while let c = controller {
             c.setNeedsUpdateOfSupportedInterfaceOrientations()
             controller = c.presentedViewController
         }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: on ? .landscapeRight : .portrait)) { _ in }
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: target)) { _ in }
     }
 }

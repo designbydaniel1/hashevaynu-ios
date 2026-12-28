@@ -18,6 +18,8 @@ enum DafPages {
         "Keritot": "kereisos", "Meilah": "meilah", "Niddah": "niddah"
     ]
 
+    static func has(_ ref: DafText.Reference) -> Bool { names[ref.masechta] != nil }
+
     /// Both sides of each daf, as one document to scroll through.
     static func load(_ ref: DafText.Reference) async throws -> PDFDocument {
         guard let masechta = names[ref.masechta] else { throw URLError(.resourceUnavailable) }

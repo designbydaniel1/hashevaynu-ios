@@ -463,41 +463,6 @@ private struct IconSegment<Icon: View>: View {
     }
 }
 
-/// The daf on the whole screen, turned sideways on iPhone so the lines are wider.
-private struct FullScreenDaf: View {
-    let reference: DafText.Reference
-    let textSize: Int
-    @Environment(AudioPlayer.self) private var player
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 4) {
-            HStack {
-                Button { player.togglePlayPause() } label: {
-                    SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.headline)
-                        .frame(width: 44, height: 44)
-                        .background(Color.appBlueFill, in: Circle())
-                        .foregroundStyle(.white)
-                }
-                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.headline).modifier(HeaderCircle())
-                }
-                .foregroundStyle(.primary)
-                .accessibilityLabel("Close full screen")
-            }
-            DafReader(reference: reference, textSize: textSize)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .appBackground()
-        .onAppear { ScreenRotation.sideways(true) }
-        .onDisappear { ScreenRotation.sideways(false) }
-    }
-}
-
 /// The round grey button at the top of the player, with a full-size tap area.
 private struct HeaderCircle: ViewModifier {
     func body(content: Content) -> some View {

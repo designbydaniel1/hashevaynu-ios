@@ -12,6 +12,18 @@ struct MasechtaMapView: View {
     @Environment(Library.self) private var library
     @Environment(AudioPlayer.self) private var player
     @State private var selected: Int?
+    /// The daf whose page is filling the screen.
+    @State private var viewing: Viewing?
+    /// Its menu, to open again on the way back.
+    @State private var returnTo: Int?
+    @Environment(AppNavigation.self) private var nav
+    @Environment(VideoStore.self) private var videos
+    @AppStorage("daf.textSize") private var textSize = 2
+
+    private struct Viewing: Identifiable {
+        let id: Int
+        let reference: DafText.Reference
+    }
     @Environment(\.isWide) private var wide
     /// The open iPhone Duo held upright: a narrower side panel and 7 dafim across
     /// (the iPhone count), so each daf stays about 42 pt.
@@ -46,6 +58,7 @@ struct MasechtaMapView: View {
         let dafim = Array(2...lastDaf)
         let learned = dafim.filter { if case .learned = state($0) { return true }; return false }.count
         let started = dafim.compactMap { d -> Int? in if case .started = state(d) { return d }; return nil }
+        ScrollViewReader { proxy in
         Group {
             if wide {
                 // Wide windows: progress and the tapped daf in a panel beside a wider map.
@@ -73,6 +86,22 @@ struct MasechtaMapView: View {
                 }
             }
         }
+        // Out here rather than in the menu, so turning the phone can't close it.
+        .fullScreenCover(item: $viewing, onDismiss: {
+            guard let d = returnTo else { return }
+            returnTo = nil
+            // Once the phone has turned back: the same place on the map, menu open.
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                proxy.scrollTo(d, anchor: .center)
+                try? await Task.sleep(for: .milliseconds(100))
+                selected = d
+            }
+        }) { v in
+            FullScreenDaf(reference: v.reference, textSize: textSize, episode: byDaf[v.id],
+                          source: .series(series.id), layout: .page, canPlay: byDaf[v.id] != nil)
+        }
+        }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .withMiniPlayer()
@@ -87,10 +116,40 @@ struct MasechtaMapView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Daf \(d), \(label(state(d)))")
                     .popover(isPresented: Binding(get: { selected == d }, set: { if !$0, selected == d { selected = nil } })) {
-                        DafMenu(title: "\(name) \(d)a–\(d)b", page: DafYomi.page(name, d), episode: byDaf[d],
-                                series: series.id) { selected = nil }
+                        DafMenu(title: "\(name) \(d)a–\(d)b", episode: byDaf[d], series: series.id,
+                                viewDaf: viewDaf(d), playVideo: playVideo(d)) { selected = nil }
                             .presentationCompactAdaptation(.sheet)
                     }
+            }
+        }
+    }
+
+    /// Nil where there's no printed page to show (Shekalim).
+    private func viewDaf(_ d: Int) -> (() -> Void)? {
+        guard let ref = DafText.reference(in: "\(name) \(d)"), DafPages.has(ref) else { return nil }
+        return {
+            selected = nil
+            returnTo = d
+            // The menu has to be gone before another screen can open.
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                viewing = Viewing(id: d, reference: ref)
+            }
+        }
+    }
+
+    /// Nil when the daf has no video, which hides the row.
+    private func playVideo(_ d: Int) -> (() -> Void)? {
+        guard let ep = byDaf[d], videos.videoID(for: ep) != nil else { return nil }
+        return {
+            selected = nil
+            // The player opens on its Video tab, from where the audio had got to.
+            UserDefaults.standard.set("video", forKey: "player.mode")
+            player.play(ep, from: .series(series.id))
+            player.pause()
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                nav.showPlayer = true
             }
         }
     }
@@ -202,29 +261,6 @@ enum DafYomi {
         "zevachim": 120, "menachos": 110, "chullin": 142, "bechoros": 61, "eirachin": 34, "arachin": 34,
         "temurah": 34, "kerisus": 28, "kereisos": 28, "meilah": 22, "niddah": 73
     ]
-
-    /// Sefaria's spelling, for the masechtos it has page by page. (Not Shekalim,
-    /// whose daf yomi pages are from the Yerushalmi.)
-    private static let sefaria: [String: String] = [
-        "brachos": "Berakhot", "berachos": "Berakhot", "shabbos": "Shabbat", "eiruvin": "Eruvin", "eruvin": "Eruvin",
-        "pesachim": "Pesachim", "yoma": "Yoma", "succah": "Sukkah", "sukkah": "Sukkah", "beitzah": "Beitzah",
-        "roshhashana": "Rosh_Hashanah", "roshhashanah": "Rosh_Hashanah", "taanis": "Taanit", "megillah": "Megillah",
-        "moedkatan": "Moed_Katan", "chagigah": "Chagigah", "yevamos": "Yevamot", "kesubos": "Ketubot",
-        "nedarim": "Nedarim", "nazir": "Nazir", "sota": "Sotah", "sotah": "Sotah", "gittin": "Gittin",
-        "kiddushin": "Kiddushin", "babakamma": "Bava_Kamma", "bavakamma": "Bava_Kamma",
-        "babametziah": "Bava_Metzia", "bavametzia": "Bava_Metzia", "babametzia": "Bava_Metzia",
-        "bavabasra": "Bava_Batra", "babasra": "Bava_Batra", "sanhedrin": "Sanhedrin", "makkos": "Makkot",
-        "shavuos": "Shevuot", "shevuos": "Shevuot", "avodahzara": "Avodah_Zarah", "avodahzarah": "Avodah_Zarah",
-        "horayos": "Horayot", "zevachim": "Zevachim", "menachos": "Menachot", "chullin": "Chullin",
-        "bechoros": "Bekhorot", "eirachin": "Arakhin", "arachin": "Arakhin", "temurah": "Temurah",
-        "kerisus": "Keritot", "kereisos": "Keritot", "meilah": "Meilah", "niddah": "Niddah"
-    ]
-
-    /// The daf's page (amud alef) on Sefaria.
-    static func page(_ masechta: String, _ daf: Int) -> URL? {
-        sefaria[masechta.lowercased().filter(\.isLetter)]
-            .flatMap { URL(string: "https://www.sefaria.org/\($0).\(daf)a") }
-    }
 
     static func lastDaf(_ masechta: String) -> Int? {
         last[masechta.lowercased().filter(\.isLetter)]
