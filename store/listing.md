@@ -1,6 +1,6 @@
-# App Store listing — Hashevaynu 1.0
+# App Store listing — Hashevaynu 1.2
 
-Paste into App Store Connect > Hashevaynu > iOS App 1.0 (and App Information for name/subtitle).
+Paste into App Store Connect > Hashevaynu > iOS App 1.2 (and App Information for name/subtitle).
 
 ## Name (30 max)
 Hashevaynu
@@ -12,7 +12,7 @@ Daf Yomi, Halacha & Shiurim
 Every Hashevaynu shiur in one place: today's daf the moment it's posted, Purim and Yom Tov shiurim, and new series every week.
 
 ## Description (4000 max)
-Hashevaynu brings every shiur from Hashevaynu of Queens to your phone — Daf Yomi, Halacha, Machshava and Mussar, Gemara and Yomim Tovim — free, with nothing to sign up for.
+Hashevaynu brings every shiur from Hashevaynu to your phone — Daf Yomi, Halacha, Machshava and Mussar, Gemara and Yomim Tovim — free, with nothing to sign up for.
 
 KEEP UP WITH THE DAF
 • Today's daf at the top of the app, the moment it's posted
