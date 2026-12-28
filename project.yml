@@ -24,6 +24,9 @@ targets:
       # A copy of the playlists shipped in the app, shown until a download succeeds.
       - path: data/playlists.json
         buildPhase: resources
+      # The same for the list of shiurim with a video.
+      - path: data/videos.json
+        buildPhase: resources
     dependencies:
       - target: HashevaynuWatch
       - target: HashevaynuWidgets
