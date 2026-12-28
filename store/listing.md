@@ -21,7 +21,7 @@ KEEP UP WITH THE DAF
 
 LISTEN ANYWHERE
 • Download shiurim to listen with no connection — or have the newest ones download on their own
-• Plays in the background, on the Lock Screen, through AirPods, in the car with CarPlay, and on Apple Watch
+• Plays in the background, on the Lock Screen, through AirPods and on Apple Watch
 • Skip back 15 or ahead 30 seconds, and change the speed
 • When a shiur ends, the next one starts, so the learning never stops
 
