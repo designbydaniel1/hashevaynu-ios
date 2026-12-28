@@ -5,7 +5,7 @@ import Foundation
 /// or when it (or its playlist) has the tag "topic: <name>" on SoundCloud.
 /// "notopic: <name>" keeps it out. A tag with a name that isn't a topic yet makes
 /// a new topic, with no app update. (scripts/sync_playlists.py reads the tags.)
-struct Topic: Identifiable, Hashable {
+struct Topic: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let pattern: String

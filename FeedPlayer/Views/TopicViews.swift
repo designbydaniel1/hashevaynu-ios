@@ -75,7 +75,7 @@ struct TopicsSection: View {
 
 /// Value for the All Topics screen, so it is pushed by value like everything else on
 /// the stack (a closure link inside the lazy Series list kept popping back to it).
-struct AllTopicsRoute: Hashable {}
+struct AllTopicsRoute: Hashable, Codable {}
 
 struct AllTopicsView: View {
     @Environment(PlaylistStore.self) private var playlists

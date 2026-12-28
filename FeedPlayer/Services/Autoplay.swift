@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Where a shiur was started from, so autoplay knows what comes next.
-enum PlaySource: Equatable {
+enum PlaySource: Equatable, Codable {
     /// The main feed (Shiurim tab, search, saved, topics, widgets): next is the
     /// shiur below it in the feed, newest first.
     case feed

@@ -12,6 +12,9 @@ final class Library {
     /// Episode ids the listener finished.
     private(set) var finished: Set<String> = []
 
+    /// Episode ids in the order they were last listened to, latest first.
+    private(set) var recent: [String] = []
+
     private let defaults = UserDefaults.standard
 
     init() {
@@ -19,6 +22,7 @@ final class Library {
            let list = try? JSONDecoder().decode([Episode].self, from: data) { saved = list }
         positions = defaults.dictionary(forKey: "positions") as? [String: TimeInterval] ?? [:]
         finished = Set(defaults.stringArray(forKey: "finished") ?? [])
+        recent = defaults.stringArray(forKey: "recent") ?? []
     }
 
     // MARK: Save for later
@@ -32,6 +36,12 @@ final class Library {
     }
 
     // MARK: Resume where you left off
+
+    /// Call when a shiur is played, so Continue listening lists it first.
+    func listened(to ep: Episode) {
+        recent = Array(([ep.id] + recent.filter { $0 != ep.id }).prefix(100))
+        defaults.set(recent, forKey: "recent")
+    }
 
     func position(for ep: Episode) -> TimeInterval { positions[ep.id] ?? 0 }
 
