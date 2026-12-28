@@ -81,16 +81,15 @@ struct MasechtaMapView: View {
     private func grid(_ dafim: [Int], columns: Int) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 10) {
             ForEach(dafim, id: \.self) { d in
-                // The tapped daf opens in a small popover pointing at it, in every
-                // orientation, so nothing covers the player or the rest of the map.
-                // Tap outside (or the X) to close it.
+                // The tapped daf opens its menu: a bottom sheet on iPhone, a popover
+                // pointing at the daf where there's room (iPad).
                 Button { selected = selected == d ? nil : d } label: { cell(d) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Daf \(d), \(label(state(d)))")
                     .popover(isPresented: Binding(get: { selected == d }, set: { if !$0, selected == d { selected = nil } })) {
-                        dafCard(d)
-                            .frame(idealWidth: 340, maxWidth: 380)
-                            .presentationCompactAdaptation(.popover)
+                        DafMenu(title: "\(name) \(d)a–\(d)b", page: DafYomi.page(name, d), episode: byDaf[d],
+                                series: series.id) { selected = nil }
+                            .presentationCompactAdaptation(.sheet)
                     }
             }
         }
@@ -189,53 +188,6 @@ struct MasechtaMapView: View {
         case .coming: return "not uploaded yet"
         }
     }
-
-    /// The card for a tapped daf: play it, or mark it learned.
-    private func dafCard(_ d: Int) -> some View {
-        let ep = byDaf[d]
-        let st = state(d)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(name) \(d)a–\(d)b").font(.headline)
-                    Text(ep == nil ? "Coming soon" : label(st).capitalized(with: nil)).font(.subheadline).foregroundStyle(Color.appSecondary)
-                }
-                Spacer()
-                Button { selected = nil } label: {
-                    Image(systemName: "xmark").font(.footnote.weight(.bold)).frame(width: 30, height: 30)
-                        .background(Color.secondary.opacity(0.15), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
-            }
-            if let ep {
-                HStack(spacing: 10) {
-                    let playing = player.current?.id == ep.id && player.isPlaying
-                    Button {
-                        if playing { player.pause() }
-                        else if player.current?.id == ep.id { player.play() }
-                        else { player.play(ep, from: .series(series.id)) }
-                    } label: {
-                        HStack(spacing: 8) {
-                            SwapIcon(name: playing ? "pause.fill" : "play.fill")
-                            Text(playing ? "Pause" : isLearned(st) ? "Listen again" : "Play")
-                        }
-                        .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
-                        .background(Color.appBlueFill, in: Capsule()).foregroundStyle(.white)
-                    }
-                    Button { library.markFinished(ep, !isLearned(st)) } label: {
-                        Text(isLearned(st) ? "Mark not learned" : "Mark learned")
-                            .font(.headline).frame(maxWidth: .infinity).frame(height: 44)
-                            .background(Color.secondary.opacity(0.15), in: Capsule()).foregroundStyle(.primary)
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(16)
-    }
 }
 
 /// Daf Yomi facts: how many dafim each masechta has, and the daf in a shiur title.
@@ -250,6 +202,29 @@ enum DafYomi {
         "zevachim": 120, "menachos": 110, "chullin": 142, "bechoros": 61, "eirachin": 34, "arachin": 34,
         "temurah": 34, "kerisus": 28, "kereisos": 28, "meilah": 22, "niddah": 73
     ]
+
+    /// Sefaria's spelling, for the masechtos it has page by page. (Not Shekalim,
+    /// whose daf yomi pages are from the Yerushalmi.)
+    private static let sefaria: [String: String] = [
+        "brachos": "Berakhot", "berachos": "Berakhot", "shabbos": "Shabbat", "eiruvin": "Eruvin", "eruvin": "Eruvin",
+        "pesachim": "Pesachim", "yoma": "Yoma", "succah": "Sukkah", "sukkah": "Sukkah", "beitzah": "Beitzah",
+        "roshhashana": "Rosh_Hashanah", "roshhashanah": "Rosh_Hashanah", "taanis": "Taanit", "megillah": "Megillah",
+        "moedkatan": "Moed_Katan", "chagigah": "Chagigah", "yevamos": "Yevamot", "kesubos": "Ketubot",
+        "nedarim": "Nedarim", "nazir": "Nazir", "sota": "Sotah", "sotah": "Sotah", "gittin": "Gittin",
+        "kiddushin": "Kiddushin", "babakamma": "Bava_Kamma", "bavakamma": "Bava_Kamma",
+        "babametziah": "Bava_Metzia", "bavametzia": "Bava_Metzia", "babametzia": "Bava_Metzia",
+        "bavabasra": "Bava_Batra", "babasra": "Bava_Batra", "sanhedrin": "Sanhedrin", "makkos": "Makkot",
+        "shavuos": "Shevuot", "shevuos": "Shevuot", "avodahzara": "Avodah_Zarah", "avodahzarah": "Avodah_Zarah",
+        "horayos": "Horayot", "zevachim": "Zevachim", "menachos": "Menachot", "chullin": "Chullin",
+        "bechoros": "Bekhorot", "eirachin": "Arakhin", "arachin": "Arakhin", "temurah": "Temurah",
+        "kerisus": "Keritot", "kereisos": "Keritot", "meilah": "Meilah", "niddah": "Niddah"
+    ]
+
+    /// The daf's page (amud alef) on Sefaria.
+    static func page(_ masechta: String, _ daf: Int) -> URL? {
+        sefaria[masechta.lowercased().filter(\.isLetter)]
+            .flatMap { URL(string: "https://www.sefaria.org/\($0).\(daf)a") }
+    }
 
     static func lastDaf(_ masechta: String) -> Int? {
         last[masechta.lowercased().filter(\.isLetter)]

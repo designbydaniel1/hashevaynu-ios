@@ -329,5 +329,8 @@ struct ContinueCard: View {
         .padding(12)
         .frame(width: min(width, 360))
         .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+        // Tapping anywhere on the card carries on listening (never pauses; the button does).
+        .contentShape(RoundedRectangle(cornerRadius: 16))
+        .onTapGesture { isCurrent ? player.play() : player.play(episode) }
     }
 }
