@@ -12,6 +12,7 @@ struct FeedPlayerApp: App {
     @State private var playlists = AppServices.playlists
     @State private var announcements = AppServices.announcements
     @State private var downloads = AppServices.downloads
+    @State private var videos = AppServices.videos
 
     private let notificationDelegate = NotificationDelegate()
 
@@ -31,6 +32,7 @@ struct FeedPlayerApp: App {
                 .environment(playlists)
                 .environment(announcements)
                 .environment(downloads)
+                .environment(videos)
         }
     }
 }
@@ -42,6 +44,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         MainActor.assumeIsolated { PushService.start(launchOptions: launchOptions) }
         return true
+    }
+
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        MainActor.assumeIsolated { ScreenRotation.allowed }
     }
 
     /// iOS wakes the app when auto-downloads finish in the background.

@@ -16,6 +16,9 @@ on:
         description: "Also run the app in the Simulator and take screenshots (adds several minutes)"
         type: boolean
         default: false
+      only:
+        description: "With screenshots: only the ones whose name matches this (e.g. player-video). Empty takes them all"
+        default: ""
       appstore:
         description: "Take App Store screenshots: iPhone 6.9-inch, iPad 13-inch, Apple Watch (adds several minutes)"
         type: boolean
@@ -31,7 +34,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode
@@ -59,6 +62,7 @@ jobs:
       - name: Run in the Simulator and take screenshots
         if: inputs.screenshots
         env:
+          ONLY: ${{ inputs.only }}
           # Intel Macs are slower, so wait longer before each screenshot.
           SHOT_WAIT: ${{ contains(inputs.runner, 'intel') && '30' || '14' }}
         run: |
@@ -76,6 +80,7 @@ jobs:
             xcrun simctl spawn "$DEV" defaults write org.hashevaynu.app notify.asked -bool YES || true
           }
           shot() { name=$1; mode=$2; shift 2
+            if [ -n "$ONLY" ] && ! [[ "$name" =~ $ONLY ]]; then return 0; fi
             xcrun simctl ui "$DEV" appearance $mode
             xcrun simctl terminate "$DEV" org.hashevaynu.app || true
             xcrun simctl launch "$DEV" org.hashevaynu.app "$@"
@@ -113,7 +118,13 @@ jobs:
             shot section $mode -startTab series -demoSection YES
             shot donate $mode -startTab more -demoMore donate
             shot notifications $mode -startTab more -demoMore notifications
+            shot disclosures $mode -startTab more -demoMore disclosures
             shot player $mode -demoPlayer YES
+            shot player-daf $mode -demoPlayer YES -demoDaf YES
+            shot player-notes $mode -demoPlayer YES -demoPlaylist "Assorted Halachos" -demoNotes YES
+            shot player-page $mode -demoPlayer YES -demoDaf YES -daf.layout page
+            shot player-video $mode -demoPlayer YES -demoVideo YES -daf.layout text
+            shot player-video-page $mode -demoPlayer YES -demoVideo YES -daf.layout page
             shot search $mode -demoSearch YES
             shot search-results $mode -demoSearch YES -demoQuery daf
           done
@@ -139,7 +150,12 @@ jobs:
           shot iphone-land-playlist dark -landscape YES -startTab series -demoSeries "Parsha And Machshava"
           shot iphone-land-section light -landscape YES -startTab series -demoSection YES
           shot iphone-land-donate light -landscape YES -startTab more -demoMore donate
+          shot iphone-land-disclosures light -landscape YES -startTab more -demoMore disclosures
           shot iphone-land-player light -landscape YES -demoPlayer YES
+          shot iphone-land-player-daf light -landscape YES -demoPlayer YES -demoDaf YES -daf.layout text
+          shot iphone-land-player-notes light -landscape YES -demoPlayer YES -demoPlaylist "Assorted Halachos" -demoNotes YES
+          shot iphone-land-player-page light -landscape YES -demoPlayer YES -demoDaf YES -daf.layout page
+          shot iphone-land-player-video light -landscape YES -demoPlayer YES -demoVideo YES -daf.layout text
           shot iphone-land-search light -landscape YES -demoSearch YES
           shot iphone-land-search-results light -landscape YES -demoSearch YES -demoQuery parsha
           ROT=
@@ -155,6 +171,7 @@ jobs:
             shot small-playlist light -startTab series -demoSeries "Parsha And Machshava"
             shot small-map light -startTab daf -demoMap YES
             shot small-player light -demoPlayer YES
+            shot small-player-video light -demoPlayer YES -demoVideo YES -daf.layout text
             shot small-search light -demoSearch YES
             ROT=1
             shot small-land-home light -landscape YES
@@ -162,6 +179,8 @@ jobs:
             shot small-land-saved light -landscape YES -startTab saved
             shot small-land-playlist light -landscape YES -startTab series -demoSeries "Parsha And Machshava"
             shot small-land-player light -landscape YES -demoPlayer YES
+            shot small-land-player-daf light -landscape YES -demoPlayer YES -demoDaf YES -daf.layout text
+            shot small-land-player-video light -landscape YES -demoPlayer YES -demoVideo YES -daf.layout page
             ROT=
             xcrun simctl shutdown "$DEV" || true
           else
@@ -181,6 +200,9 @@ jobs:
             shot ipad-playlist light -startTab series -demoSeries "Parsha And Machshava"
             shot ipad-section light -startTab series -demoSection YES
             shot ipad-player light -demoPlayer YES
+            shot ipad-player-daf light -demoPlayer YES -demoDaf YES -daf.layout text
+            shot ipad-player-video light -demoPlayer YES -demoVideo YES -daf.layout page
+            shot ipad-disclosures light -startTab more -demoMore disclosures
             # iPadOS ignores an app's request to rotate, so rotate the simulator itself
             # (Device > Rotate Left in the Simulator app). If that isn't allowed on this
             # Mac, the shots stay portrait and are saved as they are.
@@ -204,6 +226,8 @@ jobs:
             shot ipad-land-saved light -startTab saved
             shot ipad-land-more light -startTab more
             shot ipad-land-player light -demoPlayer YES
+            shot ipad-land-player-daf light -demoPlayer YES -demoDaf YES -daf.layout page
+            shot ipad-land-player-video light -demoPlayer YES -demoVideo YES -daf.layout text
             shot ipad-land-search light -demoSearch YES
           fi
           xcrun simctl shutdown "$DEV" || true

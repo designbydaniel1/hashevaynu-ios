@@ -18,6 +18,26 @@ struct Episode: Identifiable, Hashable, Codable {
     var uploaded: Date? = nil
 }
 
+extension Episode {
+    /// The SoundCloud description, when it says more than the title does; else empty.
+    /// Same rule as description_of in scripts/sync_playlists.py.
+    var notes: String {
+        let text = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        func words(_ s: String) -> String { String(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
+        let core = words(text.replacingOccurrences(of: "\\s*\\bby (rabbi|r['’]) [^.\n]*$", with: "",
+                                                   options: [.regularExpression, .caseInsensitive]))
+        return core.isEmpty || words(title).contains(core) ? "" : text
+    }
+
+    /// The notes a line at a time, with each numbered point ("1) …, 2) …") on its own.
+    var noteLines: [String] {
+        notes.replacingOccurrences(of: "(?<![0-9])(?=[0-9]{1,2}\\) )", with: "\n", options: .regularExpression)
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",; \t")) }
+            .filter { !$0.isEmpty }
+    }
+}
+
 struct Podcast: Codable {
     var title: String
     var author: String

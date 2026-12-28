@@ -6,6 +6,9 @@ struct PlayerView: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(ToastCenter.self) private var toasts
+    @Environment(FeedStore.self) private var feed
+    @Environment(PlaylistStore.self) private var playlists
+    @Environment(VideoStore.self) private var videos
     @Environment(\.dismiss) private var dismiss
     private let rates: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
     /// Transport icons grow with the user's text size, up to a limit that still fits.
@@ -13,14 +16,62 @@ struct PlayerView: View {
     @ScaledMetric(relativeTo: .title) private var playButton: CGFloat = 80
     @State private var backTaps = 0
     @State private var forwardTaps = 0
+    /// Listen, read or watch: the listener's last choice. A shiur without a video (or
+    /// anything to read) plays as audio, and the choice is kept for the next one.
+    @AppStorage("player.mode") private var mode = Mode.listen
+    /// Audio was started from the lock screen or headphones during a video: stay with it.
+    @State private var audioElsewhere = false
+    /// The daf is filling the screen.
+    @State private var fullScreen = false
+    /// Full screen was opened from the video, so closing it goes back there.
+    @State private var videoBehindFullScreen = false
+    @Environment(\.scenePhase) private var scenePhase
+    /// Watching the video instead of listening. Never both: the audio stops while this is on.
+    @State private var watching = false
+    /// Where the video has got to, so the audio can carry on from there.
+    @State private var videoTime: TimeInterval = 0
+    /// Whether the video is running (not paused by the viewer), so the audio does the same.
+    @State private var videoPlaying = true
+    /// The daf's text size, one of `DafTextView.sizes`.
+    @AppStorage("daf.textSize") private var dafTextSize = 2
+    @AppStorage("daf.layout") private var dafLayout = DafReader.Layout.text
+
+    private enum Mode: String { case listen, read, video }
 
     var body: some View {
         if let ep = player.current {
+            let daf = Shiurim.isDaf(ep, playlists: playlists) ? DafText.reference(in: ep.title) : nil
+            let video = videos.videoID(for: ep)
+            let reading = mode == .read && (daf != nil || !withNotes(ep).notes.isEmpty)
             GeometryReader { g in
+                if watching, let video {
+                    watchingView(ep, video: video, daf: daf, size: g.size)
+                } else if reading, g.size.width > g.size.height, g.size.width >= 600 {
+                    // Reading in landscape: the controls beside the text, which gets the full height.
+                    VStack(spacing: 8) {
+                        header(ep, daf: daf, video: video, width: g.size.width)
+                        HStack(spacing: 24) {
+                            VStack(spacing: 14) {
+                                titles(ep, align: .center)
+                                scrubber
+                                transport
+                            }
+                            .frame(width: min(320, g.size.width * 0.4))
+                            .frame(maxHeight: .infinity)
+                            readingPane(ep, daf: daf)
+                        }
+                    }
+                } else if reading {
+                    // Reading the daf or the description: the text gets the room, over a slim playback bar.
+                    VStack(spacing: 12) {
+                        header(ep, daf: daf, video: video, width: g.size.width)
+                        readingPane(ep, daf: daf)
+                        readingBar
+                    }
                 // Landscape (iPhone sideways, or a wide iPad sheet): artwork on the left, controls on the right.
-                if g.size.width > g.size.height && g.size.width >= 600 {
+                } else if g.size.width > g.size.height && g.size.width >= 600 {
                     VStack(spacing: 0) {
-                        header(ep)
+                        header(ep, daf: daf, video: video, width: g.size.width)
                         HStack(spacing: 40) {
                             artwork(ep, size: max(120, min(g.size.height - 120, 340)))
                             VStack(spacing: 18) {
@@ -35,7 +86,7 @@ struct PlayerView: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        header(ep)
+                        header(ep, daf: daf, video: video, width: g.size.width)
                         Spacer(minLength: 12)
                         artwork(ep, size: min(300, g.size.width - 48))
                         Spacer(minLength: 12)
@@ -56,7 +107,133 @@ struct PlayerView: View {
             // Like Apple's own players: past this size the controls ran off the screen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .presentationDragIndicator(.visible)
+            // Screenshot mode: `-demoDaf YES` opens the player on the daf's text,
+            // `-demoVideo YES` on the video, `-demoNotes YES` on the description.
+            .onAppear {
+                let demo = UserDefaults.standard
+                if demo.bool(forKey: "demoNotes") || demo.bool(forKey: "demoDaf") { mode = .read }
+                if demo.bool(forKey: "demoVideo") { mode = .video }
+                resumeVideo()
+            }
+            // The audio was started some other way (lock screen, headphones, another shiur).
+            .onChange(of: player.isPlaying) { _, playing in
+                if playing, watching { watching = false; audioElsewhere = true }
+            }
+            .onChange(of: ep.id) {
+                watching = false
+                audioElsewhere = false
+                // After the other changes from the new shiur have landed.
+                Task { resumeVideo() }
+            }
+            // The list of videos can arrive after the player opens.
+            .onChange(of: video) { old, new in if old == nil, new != nil { resumeVideo() } }
+            .onDisappear { if watching, !fullScreen { listen() } }
+            .fullScreenCover(isPresented: $fullScreen, onDismiss: {
+                if videoBehindFullScreen { watch() }
+                videoBehindFullScreen = false
+            }) {
+                if let daf { FullScreenDaf(reference: daf, textSize: dafTextSize) }
+            }
         }
+    }
+
+    // MARK: Video
+
+    /// Opens on the video when that was the last choice. Only while the app is in front,
+    /// so audio that carries on in the background is never stopped.
+    private func resumeVideo() {
+        guard mode == .video, !audioElsewhere, !fullScreen, scenePhase == .active,
+              let ep = player.current, videos.videoID(for: ep) != nil else { return }
+        watch()
+    }
+
+    private func select(_ new: Mode) {
+        audioElsewhere = false
+        if new == .video {
+            mode = .video
+            watch()
+        } else {
+            listen()
+            withAnimation(.snappy) { mode = new }
+        }
+    }
+
+    /// Full screen has no video on it (YouTube doesn't allow playing out of sight),
+    /// so a video carries on as audio from the same place.
+    private func openFullScreen() {
+        videoBehindFullScreen = watching
+        listen()
+        fullScreen = true
+    }
+
+    /// Stops the audio and opens the video at the same place.
+    private func watch() {
+        guard !watching else { return }
+        player.pause()
+        // Finished: from the beginning, as the audio does.
+        let atEnd = player.duration > 0 && player.currentTime >= player.duration - 30
+        videoTime = atEnd ? 0 : player.currentTime
+        videoPlaying = true
+        watching = true
+    }
+
+    /// Back to the audio from where the video got to. It carries on playing, unless
+    /// the video was paused.
+    private func listen() {
+        guard watching else { return }
+        watching = false
+        if videoTime > 0 { player.seek(to: videoTime) }
+        if videoPlaying { player.play() } else { player.pause() }   // pausing saves the place
+    }
+
+    /// The video on top and the daf under it. No audio controls: the video has its own.
+    @ViewBuilder
+    private func watchingView(_ ep: Episode, video: String, daf: DafText.Reference?, size: CGSize) -> some View {
+        let wide = size.width > size.height && size.width >= 600
+        // Beside the daf, or across the whole screen above it (the page has 24 points each side).
+        let videoWidth = wide ? min((size.width - 20) * 0.55, (size.height - 130) * 16 / 9)
+                              : min(size.width + 48, size.height * 0.45 * 16 / 9)
+        VStack(spacing: 12) {
+            header(ep, daf: daf, video: video, width: size.width)
+            // One layout for both ways round, so turning the phone doesn't restart the video.
+            let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(spacing: 12))
+            layout {
+                YouTubePlayer(id: video, start: videoTime,
+                              onTime: { videoTime = $0 },
+                              onPlaying: { videoPlaying = $0 },
+                              onError: {
+                                  // Screenshot mode: YouTube turns away the build machine, so keep the page up.
+                                  if UserDefaults.standard.bool(forKey: "demoVideo") { return }
+                                  listen()
+                                  videos.markBroken(video)
+                                  toasts.show("This video isn’t available. Audio only.", symbol: "video.slash")
+                              })
+                    .id(video)
+                    .frame(width: videoWidth, height: videoWidth * 9 / 16)
+                    // Edge to edge in portrait: YouTube asks for a player at least 200 points tall.
+                    .padding(.horizontal, wide ? 0 : -24)
+                readingPane(ep, daf: daf)
+            }
+        }
+    }
+
+    /// The daf, or the shiur's description.
+    @ViewBuilder
+    private func readingPane(_ ep: Episode, daf: DafText.Reference?) -> some View {
+        if let daf {
+            // Full screen has its own copy.
+            DafReader(reference: daf, textSize: dafTextSize)
+        } else {
+            NotesPane(episode: withNotes(ep), size: dafTextSize)
+        }
+    }
+
+    /// A shiur played from a playlist or Saved may not carry its description; the feed may.
+    private func withNotes(_ ep: Episode) -> Episode {
+        guard ep.notes.isEmpty, let live = feed.podcast?.episodes.first(where: { $0.id == ep.id }) else { return ep }
+        var copy = ep
+        copy.summary = live.summary
+        return copy
     }
 
     private func artwork(_ ep: Episode, size: CGFloat) -> some View {
@@ -74,6 +251,30 @@ struct PlayerView: View {
                 .font(.subheadline).foregroundStyle(Color.appSecondary)
         }
         .frame(maxWidth: .infinity, alignment: align == .leading ? .leading : .center)
+    }
+
+    /// Play, the scrubber and skip back, in one row under the text.
+    private var readingBar: some View {
+        HStack(spacing: 12) {
+            Button { player.togglePlayPause() } label: {
+                SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.title3)
+                    .frame(width: 52, height: 52)
+                    .background(Color.appBlueFill, in: Circle())
+                    .foregroundStyle(.white)
+            }
+            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            scrubber
+            Button { player.skip(by: -15); backTaps += 1 } label: {
+                Image(systemName: "gobackward.15").font(.title2)
+            }
+            .buttonStyle(ShrinkOnPress())
+            .sensoryFeedback(.impact(weight: .light), trigger: backTaps)
+            .accessibilityLabel("Skip back 15 seconds")
+        }
+        .foregroundStyle(.primary)
+        .padding(10)
+        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 28))
     }
 
     private var scrubber: some View {
@@ -123,23 +324,59 @@ struct PlayerView: View {
         .foregroundStyle(.primary)
     }
 
-    private func header(_ ep: Episode) -> some View {
-        HStack {
-            Color.clear.frame(width: 44, height: 44)
-            Spacer()
-            Text(seriesLabel(ep)).font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
-            Spacer()
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.down").font(.headline)
-                    .frame(width: 36, height: 36)
-                    .background(Color.secondary.opacity(0.12), in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+    /// Listen, read or watch on the left. On the right, text or printed page, full screen
+    /// and minimize. The title only where there's room for it.
+    private func header(_ ep: Episode, daf: DafText.Reference?, video: String?, width: CGFloat) -> some View {
+        let hasNotes = daf == nil && !withNotes(ep).notes.isEmpty
+        let shown: Mode = watching ? .video : mode == .read && (daf != nil || hasNotes) ? .read : .listen
+        let dafShowing = daf != nil && shown != .listen
+        return HStack(spacing: 6) {
+            if daf != nil || hasNotes || video != nil {
+                IconSwitch {
+                    IconSegment(on: shown == .listen, label: "Listen", action: { select(.listen) }) {
+                        Image(systemName: "headphones")
+                    }
+                    if daf != nil || hasNotes {
+                        IconSegment(on: shown == .read, label: daf != nil ? "Daf" : "Description",
+                                    action: { select(.read) }) {
+                            Image(systemName: daf != nil ? "book" : "text.alignleft")
+                        }
+                    }
+                    if video != nil {
+                        IconSegment(on: shown == .video, label: "Video", action: { select(.video) }) {
+                            Image(systemName: "play.rectangle")
+                        }
+                    }
+                }
             }
-            .foregroundStyle(.primary)
-            .accessibilityLabel("Minimize player")
+            Text(width >= 600 ? seriesLabel(ep) : "")
+                .font(.footnote.weight(.semibold)).tracking(0.6).foregroundStyle(Color.appSecondary)
+                .lineLimit(1).frame(maxWidth: .infinity)
+            if dafShowing {
+                IconSwitch {
+                    IconSegment(on: dafLayout == .text, label: "Text", action: { dafLayout = .text }) {
+                        Text("א").font(.system(size: 20, weight: .bold))
+                    }
+                    IconSegment(on: dafLayout == .page, label: "Printed page", action: { dafLayout = .page }) {
+                        Image(systemName: "doc.text")
+                    }
+                }
+                // Left out where the row would be too tight (very narrow or zoomed screens).
+                if width >= 310 {
+                    Button { openFullScreen() } label: { headerIcon("arrow.up.left.and.arrow.down.right") }
+                        .foregroundStyle(.primary)
+                        .accessibilityLabel("Full screen")
+                }
+            }
+            Button { dismiss() } label: { headerIcon("chevron.down") }
+                .foregroundStyle(.primary)
+                .accessibilityLabel("Minimize player")
         }
         .padding(.top, 16)
+    }
+
+    private func headerIcon(_ name: String) -> some View {
+        Image(systemName: name).font(.headline).modifier(HeaderCircle())
     }
 
     /// Share, Download, Save, then Speed on the right.
@@ -190,6 +427,126 @@ struct PlayerView: View {
     }
 
     private func rateLabel(_ r: Float) -> String { r == r.rounded() ? "\(Int(r))×" : "\(r.formatted())×" }
+}
+
+/// A small row of icons where the chosen one is filled blue.
+private struct IconSwitch<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        HStack(spacing: 0) { content }
+            .padding(.horizontal, 2)
+            .background(Color.secondary.opacity(0.12), in: Capsule().inset(by: 3))
+            // A fixed row height, so the icons don't outgrow it.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+private struct IconSegment<Icon: View>: View {
+    let on: Bool
+    let label: String
+    let action: () -> Void
+    @ViewBuilder let icon: Icon
+
+    var body: some View {
+        Button(action: action) {
+            icon
+                .font(.headline)
+                .foregroundStyle(on ? Color.white : .primary)
+                .frame(width: 38, height: 34)
+                .background(on ? Color.appBlueFill : .clear, in: Capsule())
+                .frame(height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// The daf on the whole screen, turned sideways on iPhone so the lines are wider.
+private struct FullScreenDaf: View {
+    let reference: DafText.Reference
+    let textSize: Int
+    @Environment(AudioPlayer.self) private var player
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack {
+                Button { player.togglePlayPause() } label: {
+                    SwapIcon(name: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.headline)
+                        .frame(width: 44, height: 44)
+                        .background(Color.appBlueFill, in: Circle())
+                        .foregroundStyle(.white)
+                }
+                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.headline).modifier(HeaderCircle())
+                }
+                .foregroundStyle(.primary)
+                .accessibilityLabel("Close full screen")
+            }
+            DafReader(reference: reference, textSize: textSize)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .appBackground()
+        .onAppear { ScreenRotation.sideways(true) }
+        .onDisappear { ScreenRotation.sideways(false) }
+    }
+}
+
+/// The round grey button at the top of the player, with a full-size tap area.
+private struct HeaderCircle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(width: 36, height: 36)
+            .background(Color.secondary.opacity(0.12), in: Circle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// What the shiur covers: its SoundCloud description, in place of the artwork.
+private struct NotesPane: View {
+    let episode: Episode
+    /// The same setting as the daf's text; a step smaller, since this isn't vowelled Hebrew.
+    let size: Int
+    private static let fonts: [Font] = [.subheadline, .body, .title3, .title2]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(episode.title).font(.headline)
+                ForEach(Array(episode.noteLines.enumerated()), id: \.offset) { _, line in
+                    Text(linked(line)).font(Self.fonts[min(max(size, 0), Self.fonts.count - 1)]).lineSpacing(4)
+                        .textSelection(.enabled)
+                        .textSizeActions()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A new shiur starts at the top.
+        .id(episode.id)
+        .pinchesTextSize()
+        .pinchTip()
+    }
+
+    /// Makes secure web addresses in the text tappable.
+    private func linked(_ line: String) -> AttributedString {
+        var out = AttributedString(line)
+        let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        for match in detector?.matches(in: line, range: NSRange(line.startIndex..., in: line)) ?? [] {
+            guard let url = match.url, url.isSecureWebLink,
+                  let range = Range(match.range, in: line), let target = Range(range, in: out) else { continue }
+            out[target].link = url
+        }
+        return out
+    }
 }
 
 /// Skip back / forward: the icon shrinks while pressed and springs back on release,

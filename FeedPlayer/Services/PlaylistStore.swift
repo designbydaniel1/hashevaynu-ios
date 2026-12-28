@@ -74,6 +74,7 @@ final class PlaylistStore {
     }
     private struct Track: Decodable {
         let id: String, title: String, link: URL?, date: String?, uploaded: String?, duration: Double?, audio: URL?, artwork: URL?
+        let description: String?
         let topics: [String]?, notTopics: [String]?
     }
 
@@ -103,7 +104,7 @@ final class PlaylistStore {
                 return Episode(
                     // Same id format as the RSS feed, so saved shiurim and resume positions match.
                     guid: "tag:soundcloud,2010:tracks/\(t.id)",
-                    title: t.title, summary: "",
+                    title: t.title, summary: t.description ?? "",
                     pubDate: t.date.flatMap(dateFormat.date(from:)),
                     duration: t.duration, audioURL: audio,
                     imageURL: t.artwork ?? p.artwork, link: t.link.flatMap { $0.isSecureWebLink ? $0 : nil },

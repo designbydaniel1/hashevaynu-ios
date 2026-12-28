@@ -207,11 +207,45 @@ struct SearchView: View {
         return lists.flatMap(\.episodes).filter { seen.insert($0.id).inserted }.sorted { Shiurim.when($0) > Shiurim.when($1) }
     }
 
+    /// Ignores capitals, accents and the kind of apostrophe ("V’Sein" finds "V'Sein").
+    private func fold(_ s: String) -> String {
+        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: "’", with: "'")
+    }
+
+    /// Every typed word is in the text, in any order.
+    private func matches(_ text: String, _ q: String) -> Bool {
+        let text = fold(text)
+        return fold(q).split(separator: " ").allSatisfy { text.contains($0) }
+    }
+
+    /// Shiurim whose description has every typed word in one line or numbered point, with
+    /// that line. Leaves out those already found by title.
+    private func mentioned(_ q: String, in all: [Episode], besides found: [Episode]) -> [(episode: Episode, line: String)] {
+        guard q.count >= 3 else { return [] }
+        let words = fold(q).split(separator: " ")
+        let skip = Set(found.map(\.id))
+        // Playlist copies may not carry the description yet; the feed's do.
+        var live: [String: String] = [:]
+        for ep in feed.podcast?.episodes ?? [] { live[ep.id] = ep.summary }
+        return all.compactMap { ep in
+            guard !skip.contains(ep.id) else { return nil }
+            var full = ep
+            if full.summary.isEmpty { full.summary = live[ep.id] ?? "" }
+            let line = full.noteLines.first { line in
+                let text = fold(line)
+                return words.allSatisfy { text.contains($0) }
+            }
+            return line.map { (ep, $0) }
+        }
+    }
+
     @ViewBuilder private var results: some View {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         let base = scoped(filter == nil ? Shiurim.all(feed: feed, playlists: playlists) : [])
-        let lists = q.isEmpty ? base.lists : base.lists.filter { $0.name.lowercased().contains(q) }
-        let shiurim = q.isEmpty ? base.shiurim : base.shiurim.filter { $0.title.lowercased().contains(q) }
+        let lists = q.isEmpty ? base.lists : base.lists.filter { matches($0.name, q) }
+        let shiurim = q.isEmpty ? base.shiurim : base.shiurim.filter { matches($0.title, q) }
+        let mentions = scope == .playlists ? [] : mentioned(q, in: base.shiurim, besides: shiurim)
         // Topics only when searching everything; a filter already picked the subject.
         let topics = filter != nil ? [] : TopicIndex.ranked(in: playlists).filter { $0.name.lowercased().contains(q) }
         let speakers = filter == .speakers ? Speaker.all.filter { q.isEmpty || $0.name.lowercased().contains(q) } : []
@@ -283,7 +317,18 @@ struct SearchView: View {
             Text("SHIURIM · \(shiurim.count.formatted())").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal).padding(.top, 14)
             ForEach(shiurim.prefix(40)) { EpisodeRow(episode: $0).padding(.horizontal) }
         }
-        if lists.isEmpty && shiurim.isEmpty && topics.isEmpty && speakers.isEmpty {
+        if !mentions.isEmpty {
+            Text("IN DESCRIPTIONS · \(mentions.count.formatted())").font(.footnote.weight(.bold)).foregroundStyle(Color.appSecondary).padding(.horizontal).padding(.top, 14)
+            ForEach(mentions.prefix(40), id: \.episode.id) { hit in
+                VStack(alignment: .leading, spacing: 2) {
+                    EpisodeRow(episode: hit.episode)
+                    Text(hit.line).font(.subheadline).foregroundStyle(Color.appSecondary).lineLimit(3)
+                        .padding(.leading, 68).padding(.bottom, 8)
+                }
+                .padding(.horizontal)
+            }
+        }
+        if lists.isEmpty && shiurim.isEmpty && mentions.isEmpty && topics.isEmpty && speakers.isEmpty {
             ContentUnavailableView.search(text: query).padding(.top, 40)
         }
     }

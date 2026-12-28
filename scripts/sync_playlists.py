@@ -143,6 +143,17 @@ def topic_tags(item):
     return out
 
 
+def description_of(item):
+    """A track's description, when it says more than the title does. Most are just the
+    title again ("… by Rabbi Avi Zakutinsky"), which would only make the file bigger.
+    The app applies the same rule to the podcast feed (Episode.notes)."""
+    def words(s):
+        return re.sub(r"[\W_]+", "", s.lower())
+    text = (item.get("description") or "").replace("\r\n", "\n").strip()
+    core = words(re.sub(r"\s*\bby (rabbi|r['’]) [^.\n]*$", "", text, flags=re.I))
+    return {"description": text} if core not in words(item.get("title") or "") else {}
+
+
 def track_json(t, user_permalink):
     tid = t.get("id")
     link = clean_link(t.get("permalink_url"))
@@ -159,6 +170,7 @@ def track_json(t, user_permalink):
         # Same stream address the podcast feed uses, so the app can play older shiurim too.
         "audio": f"https://feeds.soundcloud.com/stream/{tid}-{user_permalink}-{permalink}.mp3" if permalink else None,
         "artwork": big_artwork(t.get("artwork_url")),
+        **description_of(t),
         **topic_tags(t),
     }
 

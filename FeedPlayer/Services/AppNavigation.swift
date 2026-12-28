@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor @Observable
 final class AppNavigation {
     enum Tab: Hashable { case shiurim, daf, series, saved, more }
-    enum MoreRoute: Hashable { case donate, notifications }
+    enum MoreRoute: Hashable { case donate, notifications, disclosures }
 
     var tab: Tab = .shiurim
     var morePath: [MoreRoute] = []

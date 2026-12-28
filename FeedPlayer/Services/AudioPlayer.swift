@@ -82,6 +82,8 @@ final class AudioPlayer {
         if current?.id == episode.id { play(); return }
         savePosition()
         current = episode
+        // A daf's text and printed page, ready before they're asked for.
+        DafPages.prefetch(for: episode)
         let resumeAt = library.position(for: episode)
         currentTime = resumeAt
         lastSaved = resumeAt
