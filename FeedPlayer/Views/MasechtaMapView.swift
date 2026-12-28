@@ -12,7 +12,7 @@ struct MasechtaMapView: View {
     @Environment(Library.self) private var library
     @Environment(AudioPlayer.self) private var player
     @State private var selected: Int?
-    /// The daf whose page is filling the screen.
+    /// The daf being read.
     @State private var viewing: Viewing?
     /// Its menu, to open again on the way back.
     @State private var returnTo: Int?
@@ -87,10 +87,10 @@ struct MasechtaMapView: View {
             }
         }
         // Out here rather than in the menu, so turning the phone can't close it.
-        .fullScreenCover(item: $viewing, onDismiss: {
+        .sheet(item: $viewing, onDismiss: {
             guard let d = returnTo else { return }
             returnTo = nil
-            // Once the phone has turned back: the same place on the map, menu open.
+            // Back to the same place on the map, menu open.
             Task {
                 try? await Task.sleep(for: .milliseconds(450))
                 proxy.scrollTo(d, anchor: .center)
@@ -98,8 +98,8 @@ struct MasechtaMapView: View {
                 selected = d
             }
         }) { v in
-            FullScreenDaf(reference: v.reference, textSize: textSize, episode: byDaf[v.id],
-                          source: .series(series.id), layout: .page, canPlay: byDaf[v.id] != nil)
+            DafSheet(title: "\(name) \(v.id)", reference: v.reference, textSize: textSize,
+                     episode: byDaf[v.id], source: .series(series.id))
         }
         }
         .navigationTitle(name)

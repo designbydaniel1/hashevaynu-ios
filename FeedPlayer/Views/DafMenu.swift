@@ -14,27 +14,33 @@ struct DafMenu: View {
     @Environment(AudioPlayer.self) private var player
     @Environment(Library.self) private var library
     @Environment(DownloadStore.self) private var downloads
-    @Environment(ToastCenter.self) private var toasts
+    /// iPhone sideways: the two groups sit side by side.
+    @Environment(\.verticalSizeClass) private var heightClass
     @State private var height: CGFloat = 420
 
     private var played: Bool { episode.flatMap { library.progress(for: $0) } == 1 }
 
+    private var sideBySide: Bool { heightClass == .compact && episode != nil }
+
     var body: some View {
+        let groups = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
         ScrollView {
             VStack(spacing: 10) {
                 header
-                group {
-                    if let episode { playRow(episode) }
-                    if let viewDaf {
-                        if episode != nil { separator }
-                        row("View Daf", "book", action: viewDaf)
+                groups {
+                    group {
+                        if let episode { playRow(episode) }
+                        if let viewDaf {
+                            if episode != nil { separator }
+                            row("View Daf", "book", action: viewDaf)
+                        }
+                        if let playVideo {
+                            separator
+                            row("Play Video", "play.rectangle", action: playVideo)
+                        }
                     }
-                    if let playVideo {
-                        separator
-                        row("Play Video", "play.rectangle", action: playVideo)
-                    }
+                    if let episode { group { keepRows(episode) } }
                 }
-                if let episode { group { keepRows(episode) } }
             }
             .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 12)
             // The sheet is only as tall as what's in it.
@@ -47,9 +53,9 @@ struct DafMenu: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(idealWidth: 340, idealHeight: height)
-        .presentationDetents([.height(height), .large])
-        .presentationDragIndicator(.visible)
+        .frame(idealWidth: sideBySide ? 640 : 340, idealHeight: height)
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.hidden)
     }
 
     private var header: some View {
@@ -96,39 +102,28 @@ struct DafMenu: View {
         }
     }
 
-    /// Download, Bookmark and Played: each turns into its undo once done.
+    /// Download, Bookmark and Played: each turns into its undo once done. The menu
+    /// stays open, and the row that changed says it worked.
     @ViewBuilder private func keepRows(_ ep: Episode) -> some View {
         switch downloads.status(ep) {
         case .none, .failed:
-            row("Download", "arrow.down.circle") { done("Downloading…", "arrow.down.circle") { downloads.start(ep) } }
+            row("Download", "arrow.down.circle") { downloads.start(ep) }
         case .downloading:
-            row("Cancel Download", "stop.circle") { done("Download stopped", "stop.circle") { downloads.cancel(ep) } }
+            row("Cancel Download", "stop.circle") { downloads.cancel(ep) }
         case .downloaded:
-            row("Remove Download", "trash", tint: .red) { done("Download removed", "trash") { downloads.remove(ep) } }
+            row("Remove Download", "trash", tint: .red) { downloads.remove(ep) }
         }
         separator
         if library.isSaved(ep) {
             // Filled and blue, as on the player.
-            row("Remove Bookmark", "bookmark.fill", iconTint: .appBlue) {
-                done("Removed from Saved", "bookmark.slash") { library.toggleSaved(ep) }
-            }
+            row("Remove Bookmark", "bookmark.fill", iconTint: .appBlue) { library.toggleSaved(ep) }
         } else {
-            row("Bookmark", "bookmark") { done("Saved for later", "bookmark.fill") { library.toggleSaved(ep) } }
+            row("Bookmark", "bookmark") { library.toggleSaved(ep) }
         }
         separator
         row(played ? "Mark as Unplayed" : "Mark as Played", played ? "minus.circle" : "checkmark.circle") {
-            let now = !played
-            done(now ? "Marked as played" : "Marked as unplayed", now ? "checkmark.circle" : "minus.circle") {
-                library.markFinished(ep, now)
-            }
+            library.markFinished(ep, !played)
         }
-    }
-
-    /// Like a menu: do it, say so, and close.
-    private func done(_ message: String, _ symbol: String, _ action: () -> Void) {
-        action()
-        close()
-        toasts.show(message, symbol: symbol)
     }
 
     private func group<C: View>(@ViewBuilder _ rows: () -> C) -> some View {

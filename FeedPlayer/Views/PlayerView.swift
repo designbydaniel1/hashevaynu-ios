@@ -430,7 +430,7 @@ struct PlayerView: View {
 }
 
 /// A small row of icons where the chosen one is filled blue.
-private struct IconSwitch<Content: View>: View {
+struct IconSwitch<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         HStack(spacing: 0) { content }
@@ -441,7 +441,7 @@ private struct IconSwitch<Content: View>: View {
     }
 }
 
-private struct IconSegment<Icon: View>: View {
+struct IconSegment<Icon: View>: View {
     let on: Bool
     let label: String
     let action: () -> Void
@@ -464,7 +464,7 @@ private struct IconSegment<Icon: View>: View {
 }
 
 /// The round grey button at the top of the player, with a full-size tap area.
-private struct HeaderCircle: ViewModifier {
+struct HeaderCircle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(width: 36, height: 36)

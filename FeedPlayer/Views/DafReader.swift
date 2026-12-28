@@ -156,6 +156,61 @@ private final class FittedPDFView: PDFView {
     }
 }
 
+/// "View Daf" from the map: the daf in a sheet, with full screen a tap away.
+struct DafSheet: View {
+    let title: String
+    let reference: DafText.Reference
+    let textSize: Int
+    var episode: Episode?
+    var source = PlaySource.feed
+    @Environment(AudioPlayer.self) private var player
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("daf.layout") private var chosen = DafReader.Layout.text
+    @State private var fullScreen = false
+
+    private var playing: Bool { player.current?.id == episode?.id && player.isPlaying }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                if let episode {
+                    Button {
+                        if player.current?.id != episode.id { player.play(episode, from: source) }
+                        else { player.togglePlayPause() }
+                    } label: { icon(playing ? "pause.fill" : "play.fill") }
+                        .accessibilityLabel(playing ? "Pause" : "Play")
+                }
+                Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                IconSwitch {
+                    IconSegment(on: chosen == .text, label: "Text", action: { chosen = .text }) {
+                        Text("א").font(.system(size: 20, weight: .bold))
+                    }
+                    IconSegment(on: chosen == .page, label: "Printed page", action: { chosen = .page }) {
+                        Image(systemName: "doc.text")
+                    }
+                }
+                Button { fullScreen = true } label: { icon("arrow.up.left.and.arrow.down.right") }
+                    .accessibilityLabel("Full screen")
+                Button { dismiss() } label: { icon("xmark") }
+                    .accessibilityLabel("Close")
+            }
+            .buttonStyle(.plain)
+            DafReader(reference: reference, textSize: textSize)
+        }
+        .padding(.horizontal, 16).padding(.top, 12)
+        .background(Color.appBackground)
+        .fullScreenCover(isPresented: $fullScreen) {
+            FullScreenDaf(reference: reference, textSize: textSize, episode: episode,
+                          source: source, canPlay: episode != nil)
+        }
+    }
+
+    private func icon(_ name: String) -> some View {
+        SwapIcon(name: name).font(.headline).modifier(HeaderCircle())
+    }
+}
+
 /// The daf on the whole screen, turned sideways on iPhone so the lines are wider.
 struct FullScreenDaf: View {
     let reference: DafText.Reference
@@ -174,25 +229,25 @@ struct FullScreenDaf: View {
 
     var body: some View {
         GeometryReader { g in
-            // iPhone sideways has empty strips down both sides: the buttons go there, off the page.
-            let gutters = min(g.safeAreaInsets.leading, g.safeAreaInsets.trailing) >= 44
+            // iPhone sideways: the page is wide, so it starts right at the top.
+            let sideways = min(g.safeAreaInsets.leading, g.safeAreaInsets.trailing) >= 44
             let onPaper = (layout ?? chosen) == .page
             ZStack(alignment: .top) {
                 (onPaper ? Color.white : Color.appBackground).ignoresSafeArea()
                 DafReader(reference: reference, textSize: textSize, edgeToEdge: true,
-                          topInset: gutters ? 0 : 56 + (onPaper ? g.safeAreaInsets.top : 0),
+                          topInset: sideways && onPaper ? 0 : 56 + (onPaper ? g.safeAreaInsets.top : 0),
                           sideInset: max(g.safeAreaInsets.leading, g.safeAreaInsets.trailing), fixed: layout)
                 HStack {
                     if canPlay {
                         Button(action: toggle) {
-                            // Headphones, as on the player's Listen button.
-                            SwapIcon(name: playing ? "pause.fill" : "headphones")
+                            // Play and pause, as on the player.
+                            SwapIcon(name: playing ? "pause.fill" : "play.fill")
                                 .font(.headline)
                                 .frame(width: 44, height: 44)
                                 .background(Color.appBlueFill, in: Circle())
                                 .foregroundStyle(.white)
                         }
-                        .accessibilityLabel(playing ? "Pause" : "Listen")
+                        .accessibilityLabel(playing ? "Pause" : "Play")
                     }
                     Spacer()
                     Button { dismiss() } label: {
@@ -204,9 +259,9 @@ struct FullScreenDaf: View {
                     }
                     .accessibilityLabel("Close full screen")
                 }
-                .padding(.horizontal, gutters ? 8 : 16)
-                .padding(.top, 8)
-                .ignoresSafeArea(edges: gutters ? .horizontal : [])
+                // Inside the safe area, so the phone's corners and island never cut them off.
+                .padding(.horizontal, 16)
+                .padding(.top, sideways ? 16 : 8)
             }
         }
         .onAppear { ScreenRotation.sideways(true) }
