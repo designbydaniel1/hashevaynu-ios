@@ -14,9 +14,9 @@ struct EpisodeRow: View {
     var body: some View {
         // Tap the row (or its play button) to play; swipe or long-press to save or download.
         spokenRow
-            // Swipe right to save, left to download: let go past the mark and it's done
-            // (on every screen, as most of them are scroll views, not Lists).
-            .rowSwipe(right: saveSwipe, left: downloadSwipe)
+            // Swipe right for Save and Download, like Mail: tap one, or swipe all the way to save.
+            // (Our own, not List's swipeActions, as most of these screens are scroll views.)
+            .rowSwipe([saveSwipe, downloadSwipe])
             // Long press: Play, Save, Download (each turns into its undo once done).
             .contextMenu { menuItems }
     }
@@ -30,7 +30,8 @@ struct EpisodeRow: View {
         let playName: String = playing ? "Pause" : "Play"
         let playedName: String = played ? "Mark as Unplayed" : "Mark as Played"
         let saveName: String = library.isSaved(episode) ? "Unsave" : "Save"
-        let row = Button { player.play(episode, from: source) } label: { content }
+        // A swipe that ends over the row must not also play it.
+        let row = Button { if !SwipedRows.shared.blocksTap { player.play(episode, from: source) } } label: { content }
             .buttonStyle(.plain)
         let labelled = row
             .accessibilityElement(children: .ignore)
@@ -49,20 +50,22 @@ struct EpisodeRow: View {
 
     private var saveSwipe: RowSwipe.Action {
         let saved = library.isSaved(episode)
+        let title: String = saved ? "Unsave" : "Save"
         let symbol: String = saved ? "bookmark.slash.fill" : "bookmark.fill"
         let tint: Color = saved ? Color.red : Color.appBlue
-        return RowSwipe.Action(symbol: symbol, tint: tint, run: toggleSaved)
+        return RowSwipe.Action(title: title, symbol: symbol, tint: tint, run: toggleSaved)
     }
 
     private var downloadSwipe: RowSwipe.Action {
+        let title: String
         let symbol: String
         let tint: Color
         switch downloads.status(episode) {
-        case .downloaded: (symbol, tint) = ("trash.fill", Color.red)
-        case .downloading: (symbol, tint) = ("stop.fill", Color.red)
-        case .none, .failed: (symbol, tint) = ("arrow.down.circle.fill", Color.green)
+        case .downloaded: (title, symbol, tint) = ("Remove", "trash.fill", Color.red)
+        case .downloading: (title, symbol, tint) = ("Stop", "stop.fill", Color.red)
+        case .none, .failed: (title, symbol, tint) = ("Download", "arrow.down", Color.green)
         }
-        return RowSwipe.Action(symbol: symbol, tint: tint, run: toggleDownload)
+        return RowSwipe.Action(title: title, symbol: symbol, tint: tint, run: toggleDownload)
     }
 
     @ViewBuilder private var menuItems: some View {
@@ -233,71 +236,5 @@ struct ProgressRing: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// A row that slides sideways: past the mark, letting go runs that side's action,
-/// with a tap of haptic feedback when the mark is crossed.
-struct RowSwipe: ViewModifier {
-    struct Action {
-        let symbol: String
-        let tint: Color
-        let run: () -> Void
-    }
-
-    /// Shown when the row is dragged right, and left.
-    let right: Action
-    let left: Action
-
-    @State private var offset: CGFloat = 0
-    /// Decided at the start of each drag, so vertical scrolling is left alone.
-    @State private var horizontal: Bool?
-    private let mark: CGFloat = 90
-
-    private var armed: Bool { abs(offset) >= mark }
-
-    func body(content: Content) -> some View {
-        content
-            .offset(x: offset)
-            .background { reveal.accessibilityHidden(true) }
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 20)
-                    .onChanged { v in
-                        if horizontal == nil {
-                            horizontal = abs(v.translation.width) > abs(v.translation.height) * 1.5
-                        }
-                        guard horizontal == true else { return }
-                        // Follows the finger, then slows down past the mark.
-                        let x = v.translation.width
-                        offset = abs(x) <= mark ? x : (x > 0 ? 1 : -1) * (mark + (abs(x) - mark) * 0.35)
-                    }
-                    .onEnded { _ in
-                        if horizontal == true, armed { (offset > 0 ? right : left).run() }
-                        horizontal = nil
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { offset = 0 }
-                    }
-            )
-            .sensoryFeedback(.impact(weight: .medium), trigger: armed) { _, now in now }
-    }
-
-    @ViewBuilder private var reveal: some View {
-        if offset != 0 {
-            let action = offset > 0 ? right : left
-            let progress = min(abs(offset) / mark, 1)
-            RoundedRectangle(cornerRadius: 14)
-                .fill(action.tint.opacity(armed ? 1 : 0.35 + 0.45 * progress))
-                .overlay(alignment: offset > 0 ? .leading : .trailing) {
-                    Image(systemName: action.symbol)
-                        .font(.title3.weight(.semibold)).foregroundStyle(.white)
-                        .scaleEffect(armed ? 1.15 : 0.8 + 0.2 * progress)
-                        .frame(width: max(abs(offset), 44))
-                }
-        }
-    }
-}
-
-extension View {
-    func rowSwipe(right: RowSwipe.Action, left: RowSwipe.Action) -> some View {
-        modifier(RowSwipe(right: right, left: left))
     }
 }
