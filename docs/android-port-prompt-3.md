@@ -186,16 +186,13 @@ just Lists:
 `SwipeToDismissBox`, because the row must spring back):
 - Decide at the start of each drag: horizontal only if the sideways movement is more than 1.5× the
   vertical one. Otherwise leave it to the list's scrolling.
-- **Only swipe right** does anything. The row follows the finger and lifts into a rounded card, uncovering
-  two buttons, **Save** then **Download**: round-ended, white icon, name underneath. Each grows and fades in
-  as it is uncovered.
-- Letting go more than half way to the buttons' width (or flicking that way) leaves them **open**; less
-  closes the row. Tapping a button runs it and closes the row. Tapping the row, scrolling, or opening another
-  row also closes it.
-- Swiping past **60% of the row's width** stretches Save across, with one haptic tap; letting go there runs it.
-- Move with a soft spring, as Material's swipe-to-reveal does.
-- **Save**: blue bookmark. If already saved: **Unsave**, red, bookmark-slash.
-- **Download**: green download icon. While downloading: **Stop**, red. If downloaded: **Remove**, red, trash.
+- The row follows the finger up to a mark at **90 dp**, then moves at a third of the speed.
+- Behind it, a rounded rectangle (14 dp corners) with a white icon. It fades from 35% to full colour as it
+  nears the mark, and the icon grows slightly when the mark is crossed.
+- Crossing the mark gives one haptic tap (`HapticFeedbackType.LongPress`, or `performHapticFeedback`).
+- Letting go past the mark runs the action. Either way, the row springs back.
+- **Swipe right = Save**: blue bookmark icon. If already saved: **Unsave**, red, bookmark-slash icon.
+- **Swipe left = Download**: green download icon. While downloading: **stop**, red. If downloaded: **remove**, red, trash icon.
 - Show a short toast/snackbar: "Saved for later" / "Removed from Saved".
 - This replaces the old Share swipe and the Saved tab's own swipe.
 
@@ -280,6 +277,6 @@ word "Downloaded".
   downloaded myself is never deleted.
 - `adb shell am start -a android.intent.action.VIEW -d "hashevaynu://daf/<id>"` plays that exact daf.
 - A OneSignal test push with a SoundCloud shiur link as Launch URL plays that shiur. One with `tel:` does nothing.
-- Swiping a row right part way leaves Save and Download open. Swiping all the way saves it (with a haptic
-  tap), and doing it again unsaves it.
+- Swiping a row right saves it (with a haptic tap at the mark), swiping again unsaves it. Swiping left
+  downloads, and swiping again removes the download.
 - Long-pressing a row shows Play, Save and Download.

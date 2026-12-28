@@ -58,3 +58,7 @@ The design lives in the claude.ai design canvas, and the working preview is the
 ## Later (Day 2)
 - Full notification center (days, times, topics), Daf streak with daily reminder and auto-download,
   smart speed, sleep timer, exact Shabbos times.
+- iCloud sync of bookmarks, learned dafim and listening places across a listener's devices
+  (newest change wins; downloads stay per device). Needs iCloud turned on for the App ID.
+- Transcripts of the shiur audio, to compare with the daf text: scroll the daf along with the
+  shiur and search what was said. Try one shiur first (mixed English, Hebrew and Aramaic).
