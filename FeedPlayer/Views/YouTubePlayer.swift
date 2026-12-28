@@ -8,6 +8,8 @@ struct YouTubePlayer: UIViewRepresentable {
     let start: TimeInterval
     /// The video's position, about once a second.
     var onTime: (TimeInterval) -> Void
+    /// The video started or was paused.
+    var onPlaying: (Bool) -> Void
     /// YouTube can't play it here.
     var onError: () -> Void
 
@@ -54,6 +56,8 @@ struct YouTubePlayer: UIViewRepresentable {
             playerVars: { playsinline: 1, autoplay: 1, rel: 0, start: \(Int(max(0, start))), origin: '\(Self.origin)' },
             events: {
               onReady: function (e) { e.target.playVideo(); },
+              // 1: playing. 2: paused. 0: ended.
+              onStateChange: function (e) { if (e.data >= 0 && e.data <= 2) send({ playing: e.data === 1 }); },
               onError: function (e) { send({ error: e.data }); }
             }
           });
@@ -75,6 +79,7 @@ struct YouTubePlayer: UIViewRepresentable {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             guard let body = message.body as? [String: Any] else { return }
             if let time = body["time"] as? Double, time > 0 { parent.onTime(time) }
+            if let playing = body["playing"] as? Bool { parent.onPlaying(playing) }
             // 100: removed or private. 101 and 150: not allowed outside YouTube.
             if let code = body["error"] as? Int, [100, 101, 150].contains(code) { parent.onError() }
         }

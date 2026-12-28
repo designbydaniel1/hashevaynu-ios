@@ -46,6 +46,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        MainActor.assumeIsolated { ScreenRotation.allowed }
+    }
+
     /// iOS wakes the app when auto-downloads finish in the background.
     /// The download store files them, then tells iOS it's done.
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,

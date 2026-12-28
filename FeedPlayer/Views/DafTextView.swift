@@ -48,6 +48,7 @@ struct DafTextView: View {
                     ForEach(Array(amud.lines.enumerated()), id: \.offset) { _, line in
                         Text(line).font(Self.sizes[min(max(size, 0), Self.sizes.count - 1)]).lineSpacing(8)
                             .textSelection(.enabled)
+                            .textSizeActions()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .environment(\.layoutDirection, .rightToLeft)
                     }

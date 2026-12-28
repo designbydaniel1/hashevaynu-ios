@@ -34,6 +34,14 @@ enum DafPages {
         return all
     }
 
+    /// Fetches both forms of a daf yomi shiur's daf into the phone's copy.
+    static func prefetch(for ep: Episode) {
+        guard ep.title.localizedCaseInsensitiveContains("daf yomi"),
+              let ref = DafText.reference(in: ep.title) else { return }
+        DafText.keep(for: ep)
+        Task(priority: .utility) { _ = try? await load(ref) }
+    }
+
     /// Nil if there's no such side (a masechta can end on side a).
     private static func page(_ masechta: String, _ daf: Int, _ side: String) async throws -> Data? {
         let file = folder.appendingPathComponent("\(masechta)_\(daf)\(side).pdf")

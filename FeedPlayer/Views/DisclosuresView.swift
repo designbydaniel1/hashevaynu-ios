@@ -25,7 +25,7 @@ struct DisclosuresView: View {
                     Text("Thank you for the edition these pages come from.").font(.caption).foregroundStyle(Color.appSecondary)
                 }
                 row("License: HebrewBooks", "Scanned Shas, redistributed free for non-commercial, educational use", "https://web.archive.org/web/20101028043253/http://hebrewbooks.org/media/terms.html")
-            } header: { title("Tzuras HaDaf") } footer: {
+            } header: { title("Printed page") } footer: {
                 Text("The text and pages are free here, for learning only. They may not be sold or used commercially.")
                     .foregroundStyle(Color.appSecondary)
             }

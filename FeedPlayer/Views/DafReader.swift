@@ -11,20 +11,20 @@ struct DafReader: View {
     @AppStorage("daf.layout") private var layout = Layout.text
 
     var body: some View {
-        VStack(spacing: 10) {
-            Picker("Daf layout", selection: $layout) {
-                Text("Text").tag(Layout.text)
-                Text("Tzuras HaDaf").tag(Layout.page)
-            }
-            .pickerStyle(.segmented)
+        Group {
             switch layout {
-            case .text: DafTextView(reference: reference, size: textSize)
-            case .page: DafPagesView(reference: reference)
+            case .text:
+                DafTextView(reference: reference, size: textSize)
+                    .pinchesTextSize()
+                    .pinchTip()
+            case .page:
+                DafPagesView(reference: reference)
+                    .pinchTip()
             }
         }
-        // The screen stays on while someone is reading along.
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        // The tip shows again after switching between text and page.
+        .id(layout)
+        .keepsScreenAwake()
     }
 }
 
