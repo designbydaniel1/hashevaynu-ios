@@ -30201,9 +30201,9 @@
    "color": "#1D4E89",
    "link": "https://soundcloud.com/user-964674366-190790323/sets/34-daf-yomi-temurah",
    "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg",
-   "trackCount": 10,
+   "trackCount": 11,
    "created": "2026-12-22",
-   "lastModified": "2026-12-31",
+   "lastModified": "2027-01-01",
    "pinned": false,
    "tracks": [
     {
@@ -30304,6 +30304,16 @@
      "uploaded": "2026-12-31T15:21:28Z",
      "duration": 2142,
      "audio": "https://feeds.soundcloud.com/stream/2467844979-user-964674366-190790323-temurah-11a-11b-daf-yomi.mp3",
+     "artwork": null
+    },
+    {
+     "id": "2468294202",
+     "title": "Temurah 12a-12b (Daf Yomi)",
+     "link": "https://soundcloud.com/user-964674366-190790323/temurah-12a-12b-daf-yomi",
+     "date": "2027-01-01",
+     "uploaded": "2027-01-01T13:17:31Z",
+     "duration": 1372,
+     "audio": "https://feeds.soundcloud.com/stream/2468294202-user-964674366-190790323-temurah-12a-12b-daf-yomi.mp3",
      "artwork": null
     }
    ]
@@ -56260,5 +56270,5 @@
    ]
   }
  ],
- "updated": "2026-12-31T17:59:01Z"
+ "updated": "2027-01-01T16:49:49Z"
 }
