@@ -1,18 +1,27 @@
 {
- "updated": "2027-01-01T16:49:49Z",
+ "updated": "2027-01-01T23:52:51Z",
  "today": {
-  "id": "2468294202",
-  "title": "Temurah 12a-12b (Daf Yomi)",
+  "id": "2468380287",
+  "title": "Temurah 13a-13b (Daf Yomi)",
   "playlist": "Temurah",
-  "uploaded": "2027-01-01T13:17:31Z",
-  "duration": 1372,
-  "audio": "https://feeds.soundcloud.com/stream/2468294202-user-964674366-190790323-temurah-12a-12b-daf-yomi.mp3",
+  "uploaded": "2027-01-01T17:35:19Z",
+  "duration": 1298,
+  "audio": "https://feeds.soundcloud.com/stream/2468380287-user-964674366-190790323-temurah-13a-13b-daf-yomi.mp3",
   "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg"
  },
  "masechta": {
   "title": "Temurah",
   "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg",
   "shiurim": [
+   {
+    "id": "2468380287",
+    "title": "Temurah 13a-13b (Daf Yomi)",
+    "playlist": "Temurah",
+    "uploaded": "2027-01-01T17:35:19Z",
+    "duration": 1298,
+    "audio": "https://feeds.soundcloud.com/stream/2468380287-user-964674366-190790323-temurah-13a-13b-daf-yomi.mp3",
+    "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg"
+   },
    {
     "id": "2468294202",
     "title": "Temurah 12a-12b (Daf Yomi)",
@@ -115,6 +124,15 @@
   ]
  },
  "latest": [
+  {
+   "id": "2468380287",
+   "title": "Temurah 13a-13b (Daf Yomi)",
+   "playlist": "Temurah",
+   "uploaded": "2027-01-01T17:35:19Z",
+   "duration": 1298,
+   "audio": "https://feeds.soundcloud.com/stream/2468380287-user-964674366-190790323-temurah-13a-13b-daf-yomi.mp3",
+   "artwork": "https://i1.sndcdn.com/artworks-4f7TW63De6KU7sPr-IArRdw-t500x500.jpg"
+  },
   {
    "id": "2468294202",
    "title": "Temurah 12a-12b (Daf Yomi)",
@@ -465,15 +483,6 @@
    "duration": 2026,
    "audio": "https://feeds.soundcloud.com/stream/2454064755-user-964674366-190790323-eirachin-23a-23b-daf-yomi.mp3",
    "artwork": "https://i1.sndcdn.com/artworks-hv7Es92ia6sxUEk9-ugKs1A-t500x500.jpg"
-  },
-  {
-   "id": "2453670573",
-   "title": "Mikeitz-Chanukah 5787 - moonLight of Emuna - R' Dov Elias",
-   "playlist": "moonLight of Emuna - R' Dov Elias 5787",
-   "uploaded": "2026-12-09T21:26:37Z",
-   "duration": 992,
-   "audio": "https://feeds.soundcloud.com/stream/2453670573-user-964674366-190790323-mikeitz-chanukah-5787.mp3",
-   "artwork": "https://i1.sndcdn.com/artworks-elPTz1wnCay9SS6L-ppo6HQ-t500x500.jpg"
   }
  ]
 }
